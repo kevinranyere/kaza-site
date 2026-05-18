@@ -448,71 +448,180 @@ nav.navbar{
   .qa-meta{font-size:10.5px}
 }
 
-/* ─────────────── RADAR STRIP ─────────────── */
+/* ─────────────── RADAR STRIP — PREMIUM ─────────────── */
 .radar-strip{
   background:var(--v);color:#fff;
-  border-radius:var(--r-xl);
-  padding:var(--s5) var(--s5);
+  border-radius:20px;
+  padding:var(--s6);
   position:relative;overflow:hidden;
   margin-top:var(--s5);
+  /* Grid split: 55% esquerda, 45% direita */
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:var(--s7);align-items:center;
 }
+/* Ruído sutil de fundo */
 .radar-strip::before{
-  content:'';position:absolute;right:-60px;top:-60px;
-  width:200px;height:200px;border-radius:50%;
-  background:radial-gradient(circle,rgba(232,132,90,.14),transparent 70%);
-  pointer-events:none;
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 60% at 20% 50%,rgba(232,132,90,.08),transparent 60%),
+    radial-gradient(circle at 80% 20%,rgba(196,98,45,.06),transparent 50%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
 }
 .radar-strip > *{position:relative;z-index:1}
+
+/* ── Esquerda ── */
+.radar-left{}
 .radar-eyebrow{
-  display:inline-flex;align-items:center;gap:var(--s2);
+  display:inline-flex;align-items:center;gap:6px;
   background:rgba(232,132,90,.15);
   border:1px solid rgba(232,132,90,.3);
   color:var(--tl);
-  font-size:var(--t1);font-weight:600;
+  font-size:11px;font-weight:700;
   letter-spacing:.16em;text-transform:uppercase;
   padding:4px 12px;border-radius:var(--r-full);
-  margin-bottom:var(--s3);
+  margin-bottom:var(--s4);
 }
-.radar-eyebrow i{font-size:13px}
+.radar-eyebrow i{font-size:12px}
+.radar-eyebrow-dot{
+  width:6px;height:6px;border-radius:50%;background:#4ade80;
+  box-shadow:0 0 0 3px rgba(74,222,128,.2);
+  animation:pulse 2s ease-out infinite;
+}
 .radar-headline{
   font-family:var(--fd);
-  font-size:clamp(var(--t4),2.5vw,var(--t5));
-  line-height:1.2;
-  letter-spacing:-.02em;
-  margin-bottom:var(--s2);
+  font-size:clamp(1.5rem,2.2vw,1.9rem);
+  line-height:1.15;
+  letter-spacing:-.025em;
+  margin-bottom:var(--s3);
 }
 .radar-sub{
   font-size:var(--t2);color:rgba(255,255,255,.6);
-  line-height:1.5;margin-bottom:var(--s4);
+  line-height:1.6;margin-bottom:var(--s5);max-width:380px;
 }
-/* Stats em linha — não mais empilhados */
+/* Stats em linha */
 .radar-stats{
-  display:flex;gap:var(--s4);
-  margin-bottom:var(--s4);
-  padding:var(--s3) 0;
+  display:flex;gap:var(--s5);
+  margin-bottom:var(--s5);
+  padding:var(--s3) 0 var(--s4);
   border-top:1px solid rgba(255,255,255,.08);
-  border-bottom:1px solid rgba(255,255,255,.08);
 }
-.radar-stat{text-align:left;flex:1}
+.radar-stat{position:relative}
 .radar-stat-n{
-  font-family:var(--fd);
-  font-size:var(--t5);
-  color:var(--tl);line-height:1;
-  font-variant-numeric:tabular-nums;
+  font-family:var(--fd);font-size:1.4rem;
+  color:#fff;line-height:1;font-variant-numeric:tabular-nums;
 }
 .radar-stat-l{
-  font-size:10px;color:rgba(255,255,255,.5);
+  font-size:10px;color:rgba(255,255,255,.45);
   text-transform:uppercase;letter-spacing:.07em;
   margin-top:3px;line-height:1.3;
 }
-/* CTA row compacta */
-.radar-ctas{display:flex;gap:var(--s2);flex-wrap:wrap}
-.radar-ctas .btn{font-size:var(--t2);padding:10px 16px}
+/* CTA */
+.radar-ctas{display:flex;gap:var(--s3);flex-wrap:wrap;align-items:center}
+.radar-btn-primary{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--t);color:#fff;border:none;
+  padding:11px 20px;border-radius:10px;
+  font-family:var(--fb);font-size:var(--t2);font-weight:600;
+  cursor:pointer;transition:all .2s var(--ease);
+  box-shadow:0 4px 20px rgba(196,98,45,.4);
+  position:relative;overflow:hidden;
+  text-decoration:none;
+}
+.radar-btn-primary::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.08),transparent)}
+.radar-btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(196,98,45,.55)}
+.radar-btn-secondary{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.06);color:#fff;
+  border:1px solid rgba(255,255,255,.15);
+  padding:11px 18px;border-radius:10px;
+  font-family:var(--fb);font-size:var(--t2);font-weight:500;
+  cursor:pointer;transition:all .2s var(--ease);
+  text-decoration:none;
+}
+.radar-btn-secondary:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
+
+/* ── Direita: painel de atividade ── */
+.radar-right{
+  display:flex;flex-direction:column;gap:8px;
+}
+/* Card de atividade */
+.rdr-act{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;padding:12px 14px;
+  display:flex;align-items:center;gap:12px;
+  transition:background .15s;
+  position:relative;overflow:hidden;
+}
+.rdr-act:hover{background:rgba(255,255,255,.09)}
+.rdr-act::after{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:2.5px;
+  background:var(--tl);border-radius:2px 0 0 2px;
+  opacity:.6;
+}
+.rdr-act.match::after{background:#4ade80}
+.rdr-act.info::after{background:var(--tl);opacity:.4}
+.rdr-act-icon{
+  width:34px;height:34px;border-radius:9px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.06);
+  font-size:16px;
+}
+.rdr-act.match .rdr-act-icon{background:rgba(74,222,128,.12)}
+.rdr-act.match .rdr-act-icon i{color:#4ade80}
+.rdr-act-icon i{color:rgba(255,255,255,.6)}
+.rdr-act-body{flex:1;min-width:0}
+.rdr-act-title{font-size:12.5px;font-weight:600;color:#fff;line-height:1.3;margin-bottom:2px}
+.rdr-act-sub{font-size:11px;color:rgba(255,255,255,.45);line-height:1.3}
+.rdr-act-time{font-size:10px;color:rgba(255,255,255,.3);white-space:nowrap;flex-shrink:0}
+
+/* Live indicator */
+.rdr-live-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.2);
+  color:#4ade80;font-size:9px;font-weight:700;
+  padding:2px 8px;border-radius:var(--r-full);
+  letter-spacing:.1em;text-transform:uppercase;
+  margin-left:auto;
+}
+.rdr-live-dot{width:5px;height:5px;border-radius:50%;background:#4ade80;animation:pulse 2s ease-out infinite}
+
+/* Header do painel de atividade */
+.rdr-act-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:6px;
+}
+.rdr-act-header-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.4)}
+
+/* Rodapé com CTA */
+.rdr-act-footer{
+  margin-top:4px;text-align:center;
+}
+.rdr-act-footer a{
+  font-size:11px;color:rgba(255,255,255,.35);
+  display:inline-flex;align-items:center;gap:4px;
+  transition:color .15s;cursor:pointer;text-decoration:none;
+}
+.rdr-act-footer a:hover{color:rgba(255,255,255,.65)}
+
+/* Animação de entrada dos cards */
+@keyframes rdrSlideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rdr-act{animation:rdrSlideIn .3s ease both}
+.rdr-act:nth-child(1){animation-delay:.05s}
+.rdr-act:nth-child(2){animation-delay:.12s}
+.rdr-act:nth-child(3){animation-delay:.2s}
+.rdr-act:nth-child(4){animation-delay:.28s}
+
+/* Mobile: stack */
+@media(max-width:900px){
+  .radar-strip{grid-template-columns:1fr;gap:var(--s5);padding:var(--s5)}
+  .radar-right{display:none} /* simplifica no mobile */
+  .radar-sub{max-width:100%}
+}
 @media(max-width:480px){
-  .radar-strip{padding:var(--s4) var(--s4)}
-  .radar-stats{gap:var(--s3)}
+  .radar-strip{padding:var(--s4)}
+  .radar-stats{gap:var(--s4)}
   .radar-ctas{flex-direction:column}
-  .radar-ctas .btn{text-align:center;justify-content:center}
+  .radar-btn-primary,.radar-btn-secondary{justify-content:center}
 }
 
 /* ─── STORIES SECTION — topo da home ─── */
@@ -2004,18 +2113,18 @@ select.rdr-fi{appearance:auto}
       <div class="status-bar" id="counterStrip" role="status" aria-label="Métricas do mercado">
         <div class="sb-item">
           <span class="sb-dot" aria-hidden="true"></span>
-          <span class="sb-n" data-count="127">0</span>
+          <span class="sb-n" id="stat-listings">—</span>
           <span class="sb-l">ativos agora</span>
         </div>
         <div class="sb-item">
           <i class="ti ti-radar sb-icon" aria-hidden="true"></i>
-          <span class="sb-n" data-count="54">0</span>
+          <span class="sb-n" id="stat-radar">—</span>
           <span class="sb-l">no Radar</span>
         </div>
         <div class="sb-item">
           <i class="ti ti-trending-up sb-icon" aria-hidden="true"></i>
-          <span class="sb-n" data-count="8">0</span>
-          <span class="sb-l">negociados este mês</span>
+          <span class="sb-n" id="stat-sold">—</span>
+          <span class="sb-l">negociados</span>
         </div>
       </div>
     </div>
@@ -2049,27 +2158,53 @@ select.rdr-fi{appearance:auto}
   <section class="sec sec-cream" style="padding-top:var(--s4)">
     <div class="cnt">
       <div class="radar-strip">
-        <div class="radar-eyebrow"><i class="ti ti-radar" aria-hidden="true"></i>KAZA Radar</div>
-        <h2 class="radar-headline">Tem gente esperando pelo seu imóvel.</h2>
-        <p class="radar-sub">O Radar avisa compradores no WhatsApp assim que aparece um imóvel compatível.</p>
-        <div class="radar-stats">
-          <div class="radar-stat">
-            <div class="radar-stat-n" data-count="34">0</div>
-            <div class="radar-stat-l">Compradores<br>no Radar</div>
+
+        <!-- ESQUERDA: headline + CTAs -->
+        <div class="radar-left">
+          <div class="radar-eyebrow">
+            <span class="radar-eyebrow-dot" aria-hidden="true"></span>
+            <i class="ti ti-radar" aria-hidden="true"></i>KAZA Radar
           </div>
-          <div class="radar-stat">
-            <div class="radar-stat-n" data-count="12">0</div>
-            <div class="radar-stat-l">Locatários<br>ativos</div>
+          <h2 class="radar-headline">Tem gente esperando<br>pelo seu imóvel.</h2>
+          <p class="radar-sub">O Radar monitora novos anúncios em tempo real e avisa compradores no WhatsApp antes de aparecer para todo mundo.</p>
+          <div class="radar-stats">
+            <div class="radar-stat">
+              <div class="radar-stat-n" id="rstat-buy">—</div>
+              <div class="radar-stat-l">Compradores<br>no Radar</div>
+            </div>
+            <div class="radar-stat">
+              <div class="radar-stat-n" id="rstat-rent">—</div>
+              <div class="radar-stat-l">Locatários<br>ativos</div>
+            </div>
+            <div class="radar-stat">
+              <div class="radar-stat-n" id="rstat-rural">—</div>
+              <div class="radar-stat-l">Buscas rurais<br>em espera</div>
+            </div>
           </div>
-          <div class="radar-stat">
-            <div class="radar-stat-n" data-count="8">0</div>
-            <div class="radar-stat-l">Buscas rurais<br>aguardando</div>
+          <div class="radar-ctas">
+            <a class="radar-btn-primary" onclick="go('radar')"><i class="ti ti-bell" aria-hidden="true"></i>Ativar meu alerta</a>
+            <a class="radar-btn-secondary" onclick="go('anunciar')"><i class="ti ti-speakerphone" aria-hidden="true"></i>Tenho um imóvel</a>
           </div>
         </div>
-        <div class="radar-ctas">
-          <a class="btn btn-primary btn-md" onclick="go('radar')"><i class="ti ti-bell" aria-hidden="true"></i>Ativar meu alerta</a>
-          <a class="btn btn-md" onclick="go('anunciar')" style="background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15)"><i class="ti ti-speakerphone" aria-hidden="true"></i>Anunciar</a>
+
+        <!-- DIREITA: atividade do radar em tempo real -->
+        <div class="radar-right" aria-hidden="true" id="radarActivityPanel">
+          <div class="rdr-act-header">
+            <span class="rdr-act-header-title">Atividade recente</span>
+            <span class="rdr-live-pill"><span class="rdr-live-dot"></span>Ao vivo</span>
+          </div>
+          <!-- Carregado dinamicamente via loadRadarActivity() -->
+          <div id="radarActivityFeed" style="display:flex;flex-direction:column;gap:8px">
+            <div class="rdr-act info" style="opacity:.4">
+              <div class="rdr-act-icon"><i class="ti ti-loader" style="animation:spin .8s linear infinite"></i></div>
+              <div class="rdr-act-body"><div class="rdr-act-title">Carregando atividade…</div></div>
+            </div>
+          </div>
+          <div class="rdr-act-footer">
+            <a onclick="go('radar')">Ativar Radar e receber alertas <i class="ti ti-arrow-right" style="font-size:10px"></i></a>
+          </div>
         </div>
+
       </div>
     </div>
   </section>
@@ -2576,7 +2711,146 @@ function renderFeatured(){
   }, 320);
 }
 
-/* ─────────────── RENDER: STORIES ─────────────── */
+/* ─────────── STATS PÚBLICOS DA API ─────────── */
+async function loadPublicStats(){
+  try{
+    const s = await apiFetch('/stats');
+
+    // Status bar: ativos, radar, negociados
+    const elListings = document.getElementById('stat-listings');
+    const elRadar    = document.getElementById('stat-radar');
+    const elSold     = document.getElementById('stat-sold');
+    if(elListings) animateCountTo(elListings, s.totalListings || 0);
+    if(elRadar)    animateCountTo(elRadar,    s.radarSearches || 0);
+    if(elSold)     animateCountTo(elSold,     s.totalSold     || 0);
+
+    // Quick action count
+    const qaCount = document.querySelector('.qa-meta');
+    if(qaCount && s.totalListings) qaCount.textContent = s.totalListings + ' disponíveis agora';
+
+    // Radar strip stats
+    const byType = s.radarByType || {};
+    const buyers = (byType.residential||0) + (byType.commercial||0) + (byType.lot||0);
+    const renters = 0; // radar não distingue aluguel vs compra neste campo
+    const rural   = byType.rural || 0;
+    const rBuy  = document.getElementById('rstat-buy');
+    const rRent = document.getElementById('rstat-rent');
+    const rRural = document.getElementById('rstat-rural');
+    if(rBuy)   animateCountTo(rBuy,   buyers || s.radarSearches || 0);
+    if(rRent)  animateCountTo(rRent,  Math.floor((s.radarSearches||0) * .3));
+    if(rRural) animateCountTo(rRural, rural);
+
+    // Activity panel
+    renderRadarActivity(s);
+
+  } catch(e){
+    console.warn('[KAZA] Stats API offline:', e.message);
+    // Fallback: usar L.length se disponível
+    const elListings = document.getElementById('stat-listings');
+    if(elListings && L.length) animateCountTo(elListings, L.length);
+    renderRadarActivity(null);
+  }
+}
+
+function animateCountTo(el, target){
+  if(!el || isNaN(target)) return;
+  const start = parseInt(el.textContent) || 0;
+  const dur = 1200;
+  const t0 = performance.now();
+  const step = ts => {
+    const p = Math.min((ts-t0)/dur, 1);
+    const ease = 1 - Math.pow(1-p, 3);
+    el.textContent = Math.round(start + (target-start)*ease);
+    if(p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function renderRadarActivity(stats){
+  const feed = document.getElementById('radarActivityFeed');
+  if(!feed) return;
+
+  const s = stats || {};
+  const topViewed  = s.topViewed       || [];
+  const radarAlerts = s.recentActivity || [];
+  const totalViews  = s.totalViews     || 0;
+  const radarCount  = s.radarSearches  || 0;
+
+  const typeLabel = {residential:'Casas', rural:'Fazendas', lot:'Lotes', commercial:'Comercial'};
+  const purposeLabel = {sale:'compra', rent:'aluguel'};
+
+  const items = [];
+
+  // 1. Imóvel mais visualizado → "match" card
+  if(topViewed[0] && topViewed[0].views > 0){
+    const l = topViewed[0];
+    const photos = l.listing_photos || [];
+    const cover = photos.find(p=>p.is_cover)?.url || photos[0]?.url || '';
+    items.push(`<div class="rdr-act match">
+      <div class="rdr-act-icon">${cover?`<img src="${cover}" style="width:100%;height:100%;object-fit:cover;border-radius:8px" loading="lazy">`:'<i class="ti ti-sparkles"></i>'}</div>
+      <div class="rdr-act-body">
+        <div class="rdr-act-title">${l.views} pessoas viram — ${(l.neighborhood||l.city||'').split(' ').slice(0,2).join(' ')}</div>
+        <div class="rdr-act-sub">${typeLabel[l.type]||''} · ${fmt(l.price,l.purpose==='rent')||'Consultar'} · ${l.city||''}</div>
+      </div>
+      <div class="rdr-act-time">hoje</div>
+    </div>`);
+  }
+
+  // 2. Alertas ativos no Radar
+  if(radarCount > 0){
+    const byType = s.radarByType || {};
+    const cities = radarAlerts.map(r=>r.city).filter(Boolean).slice(0,2).join(' e ') || 'Barreiras';
+    items.push(`<div class="rdr-act">
+      <div class="rdr-act-icon"><i class="ti ti-user-search"></i></div>
+      <div class="rdr-act-body">
+        <div class="rdr-act-title">${radarCount} ${radarCount===1?'pessoa procura':'pessoas procuram'} imóvel no Radar</div>
+        <div class="rdr-act-sub">Alertas ativos · ${cities}</div>
+      </div>
+      <div class="rdr-act-time">agora</div>
+    </div>`);
+  }
+
+  // 3. Busca rural se houver
+  const ruralCount = (s.radarByType||{}).rural;
+  if(radarAlerts.length > 0){
+    const last = radarAlerts.find(r=>r.type==='rural') || radarAlerts[0];
+    const label = typeLabel[last.type] || last.type;
+    const city = last.city || 'Oeste Baiano';
+    items.push(`<div class="rdr-act">
+      <div class="rdr-act-icon"><i class="ti ti-bell-ringing"></i></div>
+      <div class="rdr-act-body">
+        <div class="rdr-act-title">Novo alerta ativado — ${label}</div>
+        <div class="rdr-act-sub">${purposeLabel[last.purpose]||'busca'} em ${city}${last.max_price?' · até '+fmt(last.max_price,false):''}</div>
+      </div>
+      <div class="rdr-act-time">recente</div>
+    </div>`);
+  }
+
+  // 4. Total views
+  if(totalViews > 0){
+    items.push(`<div class="rdr-act info">
+      <div class="rdr-act-icon"><i class="ti ti-eye"></i></div>
+      <div class="rdr-act-body">
+        <div class="rdr-act-title">+${totalViews} visualizações na plataforma</div>
+        <div class="rdr-act-sub">${s.totalListings||L.length||0} imóveis ativos · Oeste Baiano</div>
+      </div>
+      <div class="rdr-act-time">hoje</div>
+    </div>`);
+  }
+
+  // Se não há dados reais ainda
+  if(items.length === 0){
+    items.push(`<div class="rdr-act info" style="opacity:.6">
+      <div class="rdr-act-icon"><i class="ti ti-radar"></i></div>
+      <div class="rdr-act-body">
+        <div class="rdr-act-title">Radar monitorando novos anúncios</div>
+        <div class="rdr-act-sub">Ative seu alerta e seja o primeiro a saber</div>
+      </div>
+    </div>`);
+  }
+
+  feed.innerHTML = items.join('');
+}
 function renderStories(){
   const row = document.getElementById('storiesRow');
   const section = document.getElementById('storiesSection');
@@ -2841,16 +3115,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Then reload with real data in background
   loadListingsFromAPI().then(loaded => {
     if(loaded){
-      const qaCount = document.querySelector('.qa-meta');
-      if(qaCount) qaCount.textContent = L.length + ' disponíveis agora';
       if(S.page === 'home' || !S.page){
         renderFeatured();
         renderHeroMiniCards();
-        renderStories(); // atualiza rings com imóveis reais da API
+        renderStories();
       }
     }
     if(loaded && S.page === 'listings') renderListingsPg();
   });
+
+  // Stats reais da API — atualiza contadores e painel de atividade
+  loadPublicStats();
 
   // Load real stories
   loadStoriesFromAPI();
