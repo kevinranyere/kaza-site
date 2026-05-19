@@ -4633,7 +4633,16 @@ async function renderPainelPg(){
       +'<div class="painel-listing-info"><div class="painel-listing-title">'+l.title+'</div>'
       +'<div class="painel-listing-meta"><span>'+(l.city||'')+'</span>'
       +'<span><i class="ti ti-eye" style="font-size:12px" aria-hidden="true"></i> '+(l.views||0)+' visitas</span>'
-      +'<span style="color:'+(l.status==='active'?'#059669':l.status==='sold'?'#1d4ed8':'var(--cz)')+'">● '+(l.status==='active'?'Ativo':l.status==='sold'?'Vendido/Alugado':'Pausado')+'</span></div></div>'
+      +'<span style="color:'+(
+          l.status==='active'  ? '#059669' :
+          l.status==='pending' ? '#b45309' :
+          l.status==='sold'    ? '#1d4ed8' : 'var(--cz)'
+        )+';display:flex;align-items:center;gap:4px">● '+(
+          l.status==='active'  ? 'Ativo' :
+          l.status==='pending' ? 'Aguardando aprovação' :
+          l.status==='sold'    ? 'Vendido/Alugado' :
+          l.status==='paused'  ? 'Pausado' : 'Inativo'
+        )+'</span></div></div>'
       +'<div class="painel-listing-price">'+fmt(l.price,l.purpose==='rent')+'</div>'
       +'<div class="painel-listing-actions">'
       +(l.status==='active'
@@ -4642,6 +4651,17 @@ async function renderPainelPg(){
       +(l.status!=='sold'?'<button onclick="event.stopPropagation();markAsSold(\''+l.id+'\')" title="Marcar como vendido/alugado" style="color:#1d4ed8"><i class="ti ti-check" aria-hidden="true"></i></button>':'')
       +'<button onclick="event.stopPropagation();removeListing(\''+l.id+'\')" style="color:#c62828;border-color:#fca5a5" title="Remover anúncio"><i class="ti ti-trash" aria-hidden="true"></i></button>'
       +'</div></div>').join('');
+
+  // Banner para imóveis pendentes
+  const pendingCount = myListings.filter(l => l.status === 'pending').length;
+  const pendingBanner = pendingCount > 0 ? `
+    <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:12px;padding:var(--s3) var(--s4);margin-bottom:var(--s4);display:flex;align-items:center;gap:var(--s3)">
+      <i class="ti ti-clock" style="color:#b45309;font-size:18px;flex-shrink:0" aria-hidden="true"></i>
+      <div>
+        <div style="font-size:var(--t2);font-weight:600;color:#92400e">${pendingCount} imóvel aguardando aprovação</div>
+        <div style="font-size:var(--t1);color:#b45309;margin-top:2px">Nossa equipe irá revisar e ativar seu anúncio em breve. Você será avisado.</div>
+      </div>
+    </div>` : '';
 
   // Load leads and inject
   const listingIds = myListings.map(l=>l.id);
@@ -4670,6 +4690,7 @@ async function renderPainelPg(){
     +'<div class="painel-stat"><div class="painel-stat-n">'+myListings.filter(l=>l.status==='active').length+'</div><div class="painel-stat-l">No Radar</div><div class="painel-stat-trend up"><i class="ti ti-radar" aria-hidden="true"></i>Ativos</div></div>'
     +'</div>'
     +(myListings.length?'<div class="painel-tip"><i class="ti ti-bulb" style="color:var(--t);font-size:18px;flex-shrink:0" aria-hidden="true"></i><div><strong style="font-size:var(--t2)">Dica do dia:</strong><span style="font-size:var(--t2);color:var(--cz)"> Imóveis com 5+ fotos recebem 3× mais contatos.</span></div></div>':'')
+    +pendingBanner
     +'<div class="painel-listings-head"><div style="font-family:var(--fd);font-size:var(--t5)">Meus anúncios</div>'
     +(myListings.length?'<button class="btn btn-outline btn-sm" onclick="go(\'anunciar\')"><i class="ti ti-plus" aria-hidden="true"></i>Novo</button>':'')
     +'</div>'
