@@ -2600,7 +2600,7 @@ function cardH(l){
     ? `<span class="card-spec"><i class="ti ti-map" aria-hidden="true"></i>${l.area_ha}ha</span>`
     : `<span class="card-spec"><i class="ti ti-ruler-measure" aria-hidden="true"></i>${l.area}m²</span>`;
 
-  return `<article class="card" onclick="openDetail(${l.id})">
+  return `<article class="card" onclick="openDetail('${l.id}')">
     <div class="card-img-wrap">
       <img class="card-img" src="${l.img}" loading="lazy" alt="${l.title}">
       <div class="card-img-overlay" aria-hidden="true"></div>
@@ -2612,7 +2612,7 @@ function cardH(l){
         ${l.featured ? '<span class="badge badge-feat"><i class="ti ti-star" aria-hidden="true"></i>Destaque</span>' : ''}
         ${isNew ? '<span class="badge badge-new"><i class="ti ti-sparkles" aria-hidden="true"></i>Novo</span>' : ''}
       </div>
-      <button class="hrt ${isFav?'on':''}" onclick="event.stopPropagation();toggleFav(${l.id},this)" aria-label="Salvar imóvel" aria-pressed="${isFav}">
+      <button class="hrt ${isFav?'on':''}" onclick="event.stopPropagation();toggleFav('${l.id}',this)" aria-label="Salvar imóvel" aria-pressed="${isFav}">
         <i class="ti ${isFav?'ti-heart-filled':'ti-heart'}" aria-hidden="true"></i>
       </button>
     </div>
@@ -3338,8 +3338,8 @@ function renderDetailPg(id){
             </div>
             <div class="detail-loc"><i class="ti ti-map-pin" aria-hidden="true"></i><span>${l.neigh}, ${l.city} — BA</span></div>
             <div class="detail-actions">
-              <button class="action-pill" onclick="openShare(${l.id})" aria-label="Compartilhar imóvel"><i class="ti ti-share-2" aria-hidden="true"></i>Compartilhar</button>
-              <button class="action-pill ${isFav?'active':''}" id="detailFavBtn" onclick="toggleFavDetail(${l.id})" aria-pressed="${isFav}" aria-label="Salvar imóvel">
+              <button class="action-pill" onclick="openShare('${l.id}')" aria-label="Compartilhar imóvel"><i class="ti ti-share-2" aria-hidden="true"></i>Compartilhar</button>
+              <button class="action-pill ${isFav?'active':''}" id="detailFavBtn" onclick="toggleFavDetail('${l.id}')" aria-pressed="${isFav}" aria-label="Salvar imóvel">
                 <i class="ti ${isFav?'ti-heart-filled':'ti-heart'}" aria-hidden="true"></i>${isFav?'Salvo':'Salvar'}
               </button>
               <button class="action-pill" onclick="showToast('Comparador em breve!','info')" aria-label="Comparar"><i class="ti ti-arrows-diff" aria-hidden="true"></i>Comparar</button>
@@ -3413,7 +3413,7 @@ function renderDetailPg(id){
       <div class="sticky-price-sub">${ppm2?'R$ '+ppm2.toLocaleString('pt-BR')+'/m²':l.city}</div>
     </div>
     <div class="sticky-btns">
-      <button class="btn btn-outline btn-md ${isFav?'active':''}" id="stickyFavBtn" onclick="toggleFavDetail(${l.id})" aria-label="${isFav?'Remover dos salvos':'Salvar imóvel'}">
+      <button class="btn btn-outline btn-md ${isFav?'active':''}" id="stickyFavBtn" onclick="toggleFavDetail('${l.id}')" aria-label="${isFav?'Remover dos salvos':'Salvar imóvel'}">
         <i class="ti ${isFav?'ti-heart-filled':'ti-heart'}" aria-hidden="true"></i>
       </button>
       <a class="btn btn-whatsapp btn-md" href="${buildWaLink(l)}" target="_blank" rel="noopener" aria-label="Contato via WhatsApp">
@@ -4630,7 +4630,7 @@ async function renderPainelPg(){
       +'<button class="btn btn-primary btn-md" onclick="go(\'anunciar\')"><i class="ti ti-plus" aria-hidden="true"></i>Criar primeiro anúncio</button></div>'
     :myListings.map(l=>'<div class="painel-listing-row" onclick="go(\'detail-\'+\''+l.id+'\')">'
       +'<img class="painel-listing-img" src="'+l.img+'" alt="'+l.title+'" loading="lazy" onerror="this.src=\'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=200&q=50\'">'
-      +'<div class="painel-listing-info"><div class="painel-listing-title">'+l.title+'</div>'
+      +'<div class="painel-listing-info"><div class="painel-listing-title" style="cursor:pointer;color:var(--t);text-decoration:underline;text-underline-offset:2px" onclick="event.stopPropagation();go(\'detail-'+l.id+'\')">'+l.title+'</div>'
       +'<div class="painel-listing-meta"><span>'+(l.city||'')+'</span>'
       +'<span><i class="ti ti-eye" style="font-size:12px" aria-hidden="true"></i> '+(l.views||0)+' visitas</span>'
       +'<span style="color:'+(

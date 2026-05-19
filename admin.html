@@ -743,8 +743,11 @@ function pendingRow(l){
       <div style="display:flex;align-items:center;gap:10px">
         ${img ? `<img class="listing-thumb" src="${img}" loading="lazy">` : '<div class="listing-thumb"></div>'}
         <div>
-          <div>${l.title}</div>
-          <div style="font-size:11px;color:var(--text3);margin-top:2px">${l.type} · ${l.purpose==='sale'?'Venda':'Aluguel'}</div>
+          <a href="https://kaza-site.vercel.app/#detail-${l.id}" target="_blank" rel="noopener"
+            style="font-weight:600;color:var(--t);text-decoration:underline;text-underline-offset:2px;font-size:13px">
+            ${l.title}
+          </a>
+          <div style="font-size:11px;color:var(--ct);margin-top:2px">${l.type} · ${l.purpose==='sale'?'Venda':'Aluguel'}</div>
         </div>
       </div>
     </td>
@@ -818,8 +821,11 @@ function listingRow(l){
       <div style="display:flex;align-items:center;gap:10px">
         ${img ? `<img class="listing-thumb" src="${img}" loading="lazy">` : '<div class="listing-thumb"></div>'}
         <div>
-          <div style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.title}</div>
-          <div style="font-size:11px;color:var(--text3)">${l.type}</div>
+          <a href="https://kaza-site.vercel.app/#detail-${l.id}" target="_blank" rel="noopener"
+            style="font-weight:600;color:var(--t);text-decoration:underline;text-underline-offset:2px;font-size:13px;display:block;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${l.title}">
+            ${l.title}
+          </a>
+          <div style="font-size:11px;color:var(--ct)">${l.type}</div>
         </div>
       </div>
     </td>
