@@ -3432,13 +3432,34 @@ function renderDetailPg(id){
     if(bar) setTimeout(() => { bar.style.width = bar.dataset.w; }, 300);
   });
 
-  // Map via IntersectionObserver
+  // Map — sempre mostrar, geocodificar se sem coordenadas
   const mapWrap = document.getElementById('detailMapWrap');
-  if(mapWrap && l.lat && l.lng){
-    const obs = new IntersectionObserver(entries => {
-      if(entries[0].isIntersecting){ initDetailMap(mapWrap, l.lat, l.lng, l.title); obs.disconnect(); }
-    }, {threshold:.2});
-    obs.observe(mapWrap);
+  if(mapWrap){
+    if(l.lat && l.lng){
+      // Coordenadas salvas → iniciar imediatamente sem esperar IntersectionObserver
+      ensureLeaflet(() => initDetailMap(mapWrap, l.lat, l.lng, l.title));
+    } else {
+      // Sem coordenadas → geocodificar pelo endereço/cidade
+      const query = [l.neigh, l.city, 'Bahia', 'Brasil'].filter(Boolean).join(', ');
+      mapWrap.innerHTML = '<div class="map-loading"><div class="sp"></div>Localizando imóvel…</div>';
+      fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(query), {
+        headers:{ 'Accept-Language':'pt-BR' }
+      })
+      .then(r => r.json())
+      .then(data => {
+        if(data && data[0]){
+          const lat = parseFloat(data[0].lat);
+          const lng = parseFloat(data[0].lon);
+          ensureLeaflet(() => initDetailMap(mapWrap, lat, lng, l.title, /*approx*/true));
+        } else {
+          // Fallback: centro de Barreiras-BA
+          ensureLeaflet(() => initDetailMap(mapWrap, -12.1469, -44.9990, l.title, true));
+        }
+      })
+      .catch(() => {
+        ensureLeaflet(() => initDetailMap(mapWrap, -12.1469, -44.9990, l.title, true));
+      });
+    }
   }
 
   // Gallery swipe
@@ -3531,15 +3552,36 @@ function openLightbox(){
   document.addEventListener('keydown', onKey);
 }
 
-function initDetailMap(container, lat, lng, title){
-  container.innerHTML = '<div class="map-loading"><div class="sp"></div>Carregando mapa…</div>';
+function initDetailMap(container, lat, lng, title, approx){
   ensureLeaflet(() => {
     const Lf = window.L_lf;
     container.innerHTML = '';
-    const map = Lf.map(container).setView([lat, lng], 15);
-    Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-    const icon = Lf.divIcon({className:'',html:`<div class="map-marker featured">${title.substring(0,22)}…</div>`,iconSize:[130,28],iconAnchor:[65,14]});
+    const map = Lf.map(container, {scrollWheelZoom:false, zoomControl:true})
+      .setView([lat, lng], approx ? 14 : 16);
+    Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(map);
+    // Marker customizado com cor da KAZA
+    const icon = Lf.divIcon({
+      className:'',
+      html:`<div style="display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))">
+        <div style="background:#C4622D;color:#fff;padding:4px 10px;border-radius:8px;font-family:var(--fb);font-size:12px;font-weight:600;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis">
+          ${title.substring(0,28)}${title.length>28?'…':''}
+        </div>
+        <div style="width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:8px solid #C4622D;margin-top:-1px"></div>
+      </div>`,
+      iconSize:[180,40], iconAnchor:[90,40],
+    });
     Lf.marker([lat,lng],{icon}).addTo(map);
+    // Aviso de localização aproximada
+    if(approx){
+      const info = document.createElement('div');
+      info.style.cssText = 'position:absolute;top:8px;right:8px;z-index:500;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-radius:8px;padding:4px 10px;font-size:11px;color:#6b7280;display:flex;align-items:center;gap:5px;box-shadow:0 1px 4px rgba(0,0,0,.1)';
+      info.innerHTML = '<i class="ti ti-info-circle" style="font-size:12px;color:#b45309"></i>Localização aproximada';
+      container.style.position = 'relative';
+      container.appendChild(info);
+    }
+    // Forçar redimensionamento (garante que os tiles carregam)
+    setTimeout(() => map.invalidateSize(), 200);
   });
 }
 
@@ -4541,73 +4583,57 @@ function wizUpdateMapAddr(){
   }, 800);
 }
 
-let wizMap = null, wizMarker = null;
-
-function wizInitMap(lat, lng){
-  if(!window.L){ wizLoadLeaflet(()=>wizInitMap(lat,lng)); return; }
-  if(wizMap){ wizMap.remove(); wizMap=null; wizMarker=null; }
-  const container = document.getElementById('wizMap');
-  if(!container) return;
-  wizMap = L.map(container, { zoomControl:true, scrollWheelZoom:false }).setView([lat,lng], 16);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    attribution:'© OpenStreetMap',maxZoom:19
-  }).addTo(wizMap);
-  const icon = L.divIcon({
-    className:'',
-    html:`<div style="width:32px;height:40px;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))">
-      <div style="width:32px;height:32px;border-radius:50% 50% 50% 0;background:#C4622D;transform:rotate(-45deg);border:3px solid #fff"></div>
-      <div style="width:2px;height:8px;background:#C4622D;margin-top:-2px"></div>
-    </div>`,
-    iconSize:[32,40], iconAnchor:[16,40],
-  });
-  wizMarker = L.marker([lat,lng],{ icon, draggable:true }).addTo(wizMap);
-  wizMarker.on('dragend', e=>{
-    const p = e.target.getLatLng();
-    WIZ.data.lat = p.lat;
-    WIZ.data.lng = p.lng;
-    wizShowLatLng(p.lat, p.lng);
-  });
-  WIZ.data.lat = lat; WIZ.data.lng = lng;
-  wizShowLatLng(lat, lng);
-}
-
-function wizMovePin(lat, lng){
-  if(!wizMap){ wizInitMap(lat, lng); return; }
-  wizMap.setView([lat,lng], 17, { animate:true });
-  wizMarker?.setLatLng([lat,lng]);
-  WIZ.data.lat = lat; WIZ.data.lng = lng;
-  wizShowLatLng(lat, lng);
-}
-
-function wizShowLatLng(lat, lng){
-  const info = document.getElementById('wizLatLngInfo');
-  const val  = document.getElementById('wizLatLngVal');
-  if(info) info.style.display = 'block';
-  if(val)  val.textContent = lat.toFixed(6) + ', ' + lng.toFixed(6);
-}
-
-function wizLoadLeaflet(cb){
-  if(document.getElementById('leaflet-css')) { cb(); return; }
-  const css = document.createElement('link');
-  css.id   = 'leaflet-css';
-  css.rel  = 'stylesheet';
-  css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-  document.head.appendChild(css);
-  const js = document.createElement('script');
-  js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-  js.onload = cb;
-  document.head.appendChild(js);
-}
-
-// Inicializa mapa ao entrar no step 3
-// (chamado após renderWizStep inserir o HTML)
+// Inicializa mapa ao entrar no step 3 — usa ensureLeaflet (sistema único)
 function wizInitStep3Map(){
   const lat = WIZ.data.lat || -12.1469;
   const lng = WIZ.data.lng || -44.9990;
-  wizLoadLeaflet(()=>{
-    setTimeout(()=>wizInitMap(lat, lng), 100);
+  ensureLeaflet(() => {
+    // setTimeout garante que o DOM do wizard já foi inserido
+    requestAnimationFrame(() => wizInitMap(lat, lng));
   });
 }
+
+function wizInitMap(lat, lng){
+  if(wizMap){ wizMap.remove(); wizMap=null; wizMarker=null; }
+  const container = document.getElementById('wizMap');
+  if(!container) return;
+  const Lf = window.L_lf || window.L;
+  if(!Lf){ console.warn('[KAZA] Leaflet não carregado'); return; }
+  wizMap = Lf.map(container, { zoomControl:true, scrollWheelZoom:false })
+    .setView([lat, lng], WIZ.data.lat ? 16 : 13);
+  Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {attribution:'© OpenStreetMap', maxZoom:19}).addTo(wizMap);
+  const icon = Lf.divIcon({
+    className:'',
+    html:`<div style="width:36px;height:44px;display:flex;flex-direction:column;align-items:center">
+      <div style="width:36px;height:36px;border-radius:50% 50% 50% 0;background:#C4622D;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)"></div>
+      <div style="width:3px;height:8px;background:#C4622D;margin-top:-2px"></div>
+    </div>`,
+    iconSize:[36,44], iconAnchor:[18,44],
+  });
+  wizMarker = Lf.marker([lat,lng],{ icon, draggable:true }).addTo(wizMap);
+  wizMarker.on('dragend', e=>{
+    const p = e.target.getLatLng();
+    WIZ.data.lat = p.lat; WIZ.data.lng = p.lng;
+    wizShowLatLng(p.lat, p.lng);
+  });
+  WIZ.data.lat = WIZ.data.lat || lat;
+  WIZ.data.lng = WIZ.data.lng || lng;
+  wizShowLatLng(WIZ.data.lat, WIZ.data.lng);
+  // Forçar redimensionamento para garantir tiles visíveis
+  setTimeout(() => wizMap?.invalidateSize(), 200);
+}
+
+function wizMovePin(lat, lng){
+  WIZ.data.lat = lat; WIZ.data.lng = lng;
+  wizShowLatLng(lat, lng);
+  if(!wizMap){ wizInitMap(lat, lng); return; }
+  wizMap.setView([lat,lng], 17, { animate:true, duration:.5 });
+  wizMarker?.setLatLng([lat,lng]);
+}
+
+// Remover funções duplicadas de carregamento — usar apenas ensureLeaflet
+function wizLoadLeaflet(cb){ ensureLeaflet(cb); }
 
 function wizStep4(){
   const photos=WIZ.data.photos||[];
