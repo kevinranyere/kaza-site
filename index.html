@@ -2669,7 +2669,7 @@ function renderHeroMiniCards(){
       : l.type === 'lot'   ? 'Lote ' + (l.area||'') + 'm²'
       : l.title.split(' ').slice(0,3).join(' ');
 
-    return `<button class="hmc" onclick="openDetail(${JSON.stringify(l.id)})" aria-label="${l.title}">
+    return `<button class="hmc" onclick="openDetail('${l.id}')" aria-label="${l.title}">
       <div class="hmc-img-wrap">
         <img class="hmc-img" src="${l.img}" alt="${l.title}" loading="lazy"
           onerror="this.style.background='#e5dccc';this.style.display='block'">
