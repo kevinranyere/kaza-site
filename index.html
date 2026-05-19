@@ -4468,222 +4468,243 @@ function wizStep2(){
 }
 
 function wizStep3(){
-  const cities=['Barreiras','São Desidério','Luís Eduardo Magalhães','Correntina','Santa Maria da Vitória','Bom Jesus da Lapa'];
   return '<div class="wiz-title">Localização</div>'
-    +'<div class="wiz-sub">Digite o CEP para preencher o endereço automaticamente.</div>'
+    +'<div class="wiz-sub">Digite o CEP para preencher automaticamente e confirmar no mapa.</div>'
 
-    // CEP field
+    // CEP
     +'<div class="wiz-fg">'
     +'<label class="wiz-fl" for="wizCep">CEP <span style="color:var(--cz);font-weight:400">(obrigatório)</span></label>'
     +'<div style="position:relative">'
     +'<input class="wiz-fi" type="text" id="wizCep" placeholder="00000-000" maxlength="9" inputmode="numeric"'
     +' value="'+(WIZ.data.cep||'')+'"'
-    +' oninput="wizCepMask(this)" onblur="wizBuscaCep(this.value)">'
-    +'<div id="wizCepStatus" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--cz)"></div>'
+    +' oninput="wizCepInput(this)">'
+    +'<div id="wizCepStatus" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px"></div>'
     +'</div>'
-    +'<div id="wizCepErr" style="font-size:var(--t1);color:#c62828;margin-top:4px;display:none"></div>'
+    +'<div id="wizMapStatus" style="font-size:12px;margin-top:5px;min-height:18px"></div>'
     +'</div>'
 
-    // Row: cidade + bairro
+    // Cidade + Bairro
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)">'
     +'<div class="wiz-fg"><label class="wiz-fl" for="wizCity">Cidade</label>'
-    +'<input class="wiz-fi" type="text" id="wizCity" placeholder="Barreiras" value="'+(WIZ.data.city||'')+'" oninput="WIZ.data.city=this.value"></div>'
+    +'<input class="wiz-fi" type="text" id="wizCity" placeholder="Barreiras"'
+    +' value="'+(WIZ.data.city||'')+'"'
+    +' oninput="WIZ.data.city=this.value;wizTriggerGeoDebounce()"></div>'
     +'<div class="wiz-fg"><label class="wiz-fl" for="wizNeigh">Bairro</label>'
-    +'<input class="wiz-fi" type="text" id="wizNeigh" placeholder="Jardins..." value="'+(WIZ.data.neigh||'')+'" oninput="WIZ.data.neigh=this.value"></div>'
+    +'<input class="wiz-fi" type="text" id="wizNeigh" placeholder="Jardins..."'
+    +' value="'+(WIZ.data.neigh||'')+'"'
+    +' oninput="WIZ.data.neigh=this.value;wizTriggerGeoDebounce()"></div>'
     +'</div>'
 
-    // Street + number
-    +'<div style="display:grid;grid-template-columns:1fr auto;gap:var(--s3)">'
+    // Rua + Número
+    +'<div style="display:grid;grid-template-columns:1fr 90px;gap:var(--s3)">'
     +'<div class="wiz-fg"><label class="wiz-fl" for="wizStreet">Rua / Avenida</label>'
-    +'<input class="wiz-fi" type="text" id="wizStreet" placeholder="Nome da rua..." value="'+(WIZ.data.street||'')+'" oninput="WIZ.data.street=this.value;wizUpdateMapAddr()"></div>'
-    +'<div class="wiz-fg" style="width:90px"><label class="wiz-fl" for="wizNum">Número</label>'
-    +'<input class="wiz-fi" type="text" id="wizNum" placeholder="Nº" value="'+(WIZ.data.num||'')+'" oninput="WIZ.data.num=this.value;wizUpdateMapAddr()"></div>'
+    +'<input class="wiz-fi" type="text" id="wizStreet" placeholder="Nome da rua..."'
+    +' value="'+(WIZ.data.street||'')+'"'
+    +' oninput="WIZ.data.street=this.value;wizTriggerGeoDebounce()"></div>'
+    +'<div class="wiz-fg"><label class="wiz-fl" for="wizNum">Nº</label>'
+    +'<input class="wiz-fi" type="text" id="wizNum" placeholder="20"'
+    +' value="'+(WIZ.data.num||'')+'"'
+    +' oninput="WIZ.data.num=this.value;wizTriggerGeoDebounce()"></div>'
     +'</div>'
 
-    // Map
+    // Mapa
     +'<div class="wiz-fg">'
     +'<label class="wiz-fl" style="display:flex;align-items:center;gap:6px">'
-    +'<i class="ti ti-map-pin" style="color:var(--t)" aria-hidden="true"></i>'
-    +'Confirme a localização no mapa'
-    +'<span style="font-weight:400;color:var(--cz);font-size:10px;margin-left:4px">— arraste o alfinete para o local exato</span>'
+    +'<i class="ti ti-map-pin" style="color:var(--t)"></i>Localização no mapa'
     +'</label>'
-    +'<div id="wizMapWrap" style="border-radius:var(--r-lg);overflow:hidden;border:1.5px solid #e5dccc;position:relative">'
-    +'<div id="wizMap" style="height:260px;width:100%;background:#e5dccc"></div>'
-    +'<div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:500;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-radius:20px;padding:4px 12px;font-size:11px;color:var(--cz);pointer-events:none;white-space:nowrap">'
-    +'<i class="ti ti-arrows-move" style="font-size:11px;margin-right:3px"></i>Arraste o alfinete para o local exato</div>'
+    +'<div id="wizMapWrap" style="border-radius:12px;overflow:hidden;border:1.5px solid #e5dccc;position:relative;background:#f0ece6">'
+    +'<div id="wizMap" style="height:260px;width:100%"></div>'
+    +'<div id="wizMapOverlay" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#f0ece6;z-index:1000;transition:opacity .3s">'
+    +'<div style="width:28px;height:28px;border-radius:50%;border:3px solid #e0d0c0;border-top-color:var(--t);animation:spin .8s linear infinite"></div>'
+    +'<div style="font-size:12px;color:var(--cz)">Aguardando endereço…</div>'
     +'</div>'
-    +'<div id="wizLatLngInfo" style="font-size:11px;color:var(--cz);margin-top:5px;display:none">'
-    +'<i class="ti ti-map-pin" style="color:var(--t);font-size:11px"></i> Coordenadas salvas: <span id="wizLatLngVal"></span>'
+    +'</div>'
+    +'<div id="wizCoords" style="font-size:11px;color:var(--cz);margin-top:4px;display:none">'
+    +'<i class="ti ti-check" style="color:#059669;font-size:11px"></i> <span id="wizCoordsVal"></span>'
     +'</div>'
     +'</div>'
 
     +'<div class="wiz-nav">'
-    +'<button class="btn btn-outline btn-md" onclick="wizBack()"><i class="ti ti-arrow-left" aria-hidden="true"></i>Voltar</button>'
-    +'<button class="btn btn-primary btn-md" onclick="wizNext()">Continuar <i class="ti ti-arrow-right" aria-hidden="true"></i></button>'
+    +'<button class="btn btn-outline btn-md" onclick="wizBack()"><i class="ti ti-arrow-left"></i>Voltar</button>'
+    +'<button class="btn btn-primary btn-md" onclick="wizNext()">Continuar <i class="ti ti-arrow-right"></i></button>'
     +'</div>';
 }
 
-/* ─────────── WIZARD MAP — CEP + LEAFLET ─────────── */
-function wizCepMask(el){
+/* ═══════════════════════════════════════
+   WIZARD STEP 3 — CEP + MAPA (definitivo)
+═══════════════════════════════════════ */
+let wizMap = null, wizMarker = null, _wizGeoTimer = null;
+
+/* Máscara + disparo automático ao completar 8 dígitos */
+function wizCepInput(el){
   let v = el.value.replace(/\D/g,'').slice(0,8);
   if(v.length > 5) v = v.slice(0,5) + '-' + v.slice(5);
   el.value = v;
   WIZ.data.cep = v;
+  if(v.replace(/\D/g,'').length === 8) wizBuscaCep(v);
 }
 
+/* Consulta ViaCEP → preenche campos → geocodifica */
 async function wizBuscaCep(cep){
   const digits = cep.replace(/\D/g,'');
   if(digits.length !== 8) return;
-  const status = document.getElementById('wizCepStatus');
-  const errEl  = document.getElementById('wizCepErr');
-  if(status) status.innerHTML = '<i class="ti ti-loader-2" style="animation:spin .6s linear infinite"></i>';
-  if(errEl)  errEl.style.display = 'none';
+  if(digits === WIZ.data._lastCep) return; // evitar chamada dupla
+  WIZ.data._lastCep = digits;
+  WIZ.data.lat = null; WIZ.data.lng = null; // limpar coords antigas
+
+  _wizCepIcon('loading'); _wizStatus('loading','Consultando CEP…');
   try{
-    const res  = await fetch('https://viacep.com.br/ws/' + digits + '/json/');
-    const data = await res.json();
-    if(data.erro){ throw new Error('CEP não encontrado'); }
-
-    // Preencher campos
-    const city   = document.getElementById('wizCity');
-    const neigh  = document.getElementById('wizNeigh');
-    const street = document.getElementById('wizStreet');
-    if(city)   { city.value   = data.localidade; WIZ.data.city   = data.localidade; }
-    if(neigh && data.bairro)     { neigh.value  = data.bairro;      WIZ.data.neigh  = data.bairro;      }
-    if(street && data.logradouro){ street.value = data.logradouro;  WIZ.data.street = data.logradouro;  }
-
-    WIZ.data.cep   = cep;
-    WIZ.data.state = data.uf || 'BA';
-
-    if(status) status.innerHTML = '<i class="ti ti-check" style="color:#059669"></i>';
-
-    // Geocodificar com endereço preciso: logradouro + bairro + cidade + UF + CEP
-    const query = [
-      data.logradouro,
-      data.bairro,
-      data.localidade,
-      data.uf || 'BA',
-      'Brasil',
-      digits,   // CEP ajuda muito a precisão
-    ].filter(Boolean).join(', ');
-
-    await wizGeocode(query);
-
+    const r = await fetch('https://viacep.com.br/ws/'+digits+'/json/');
+    const d = await r.json();
+    if(d.erro) throw new Error('CEP não encontrado');
+    _wizFill('wizCity',   d.localidade); WIZ.data.city   = d.localidade;
+    _wizFill('wizNeigh',  d.bairro||''); WIZ.data.neigh  = d.bairro||'';
+    _wizFill('wizStreet', d.logradouro||''); WIZ.data.street = d.logradouro||'';
+    WIZ.data.state = d.uf||'BA';
+    _wizCepIcon('ok'); _wizStatus('loading','Localizando no mapa…');
+    await wizGeocode({ street:d.logradouro, neigh:d.bairro,
+      city:d.localidade, uf:d.uf||'BA', num:WIZ.data.num });
   } catch(e){
-    if(errEl){ errEl.textContent = e.message || 'CEP inválido.'; errEl.style.display = 'block'; }
-    if(status) status.innerHTML = '<i class="ti ti-x" style="color:#c62828"></i>';
+    _wizCepIcon('error'); _wizStatus('error', e.message||'CEP inválido');
+    if(WIZ.data.city)
+      await wizGeocode({ city:WIZ.data.city, uf:WIZ.data.state||'BA' });
   }
 }
 
-async function wizGeocode(query){
-  try{
-    const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(query);
-    const res  = await fetch(url, { headers:{ 'Accept-Language':'pt-BR' } });
-    const data = await res.json();
-    if(!data.length) return;
-    const lat = parseFloat(data[0].lat);
-    const lng = parseFloat(data[0].lon);
-    wizMovePin(lat, lng);
-  } catch(e){ console.warn('[KAZA] Geocode error:', e); }
-}
-
-function wizUpdateMapAddr(){
-  clearTimeout(WIZ._geoTimer);
-  WIZ._geoTimer = setTimeout(()=>{
-    // Com número + rua + CEP fica muito mais preciso
-    const parts = [
-      WIZ.data.num && WIZ.data.street ? WIZ.data.street + ', ' + WIZ.data.num : WIZ.data.street,
-      WIZ.data.neigh,
-      WIZ.data.city,
-      WIZ.data.state || 'BA',
-      WIZ.data.cep ? WIZ.data.cep.replace(/\D/g,'') : null,
-      'Brasil',
-    ].filter(Boolean);
-    if(parts.length > 2) wizGeocode(parts.join(', '));
+/* Debounce: chamado ao editar cidade/bairro/rua/número manualmente */
+function wizTriggerGeoDebounce(){
+  clearTimeout(_wizGeoTimer);
+  _wizGeoTimer = setTimeout(()=>{
+    if(!WIZ.data.city) return;
+    _wizStatus('loading','Atualizando localização…');
+    wizGeocode({ street:WIZ.data.street, num:WIZ.data.num,
+      neigh:WIZ.data.neigh, city:WIZ.data.city, uf:WIZ.data.state||'BA' });
   }, 700);
 }
 
-// Inicializa mapa ao entrar no step 3 — robusto com retry
-function wizInitStep3Map(){
-  const lat = WIZ.data.lat || -12.1469;
-  const lng = WIZ.data.lng || -44.9990;
+/* Geocodifica em cascata: endereço completo → rua → bairro → cidade */
+async function wizGeocode({ street, num, neigh, city, uf='BA' }){
+  const BR = 'Brasil';
+  const sn = street && num ? street+', '+num : street;
+  const queries = [
+    [sn,     neigh, city, uf, BR],
+    [street, neigh, city, uf, BR],
+    [neigh,  city,  uf,   BR],
+    [city,   uf,    BR],
+  ].map(p => p.filter(Boolean).join(', '))
+   .filter((q,i,a) => q.length>3 && a.indexOf(q)===i);
 
-  // Se já tem mapa ativo com coordenadas, apenas move o pin
-  if(wizMap && wizMarker){
-    wizMovePin(lat, lng);
-    return;
+  for(let i=0; i<queries.length; i++){
+    try{
+      const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q='
+        + encodeURIComponent(queries[i]);
+      const res  = await fetch(url,{headers:{'Accept-Language':'pt-BR'}});
+      const data = await res.json();
+      if(data && data[0]){
+        wizPlacePin(parseFloat(data[0].lat), parseFloat(data[0].lon), i>=2);
+        return;
+      }
+    } catch(e){ /* próxima query */ }
   }
-
-  function tryInit(attempts){
-    const container = document.getElementById('wizMap');
-    if(!container){
-      if(attempts < 20) requestAnimationFrame(() => tryInit(attempts + 1));
-      return;
-    }
-    const Lf = window.L_lf || window.L;
-    if(!Lf){
-      // Leaflet ainda não carregou — espera e tenta de novo
-      if(attempts < 40) setTimeout(() => tryInit(attempts + 1), 150);
-      return;
-    }
-    wizInitMap(lat, lng);
-  }
-
-  ensureLeaflet(() => tryInit(0));
+  wizPlacePin(-12.1469, -44.9990, true); // fallback Barreiras-BA
 }
 
-function wizInitMap(lat, lng){
-  if(wizMap){ try{ wizMap.remove(); }catch(e){} wizMap=null; wizMarker=null; }
-  const container = document.getElementById('wizMap');
-  if(!container){ return; }
-  const Lf = window.L_lf || window.L;
-  if(!Lf){ return; }
-
-  // Garantir que o container tem altura antes de iniciar
-  container.style.height = '260px';
-
-  wizMap = Lf.map(container, { zoomControl:true, scrollWheelZoom:false })
-    .setView([lat, lng], WIZ.data.lat ? 16 : 13);
-  Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    {attribution:'© OpenStreetMap', maxZoom:19}).addTo(wizMap);
-
-  const icon = Lf.divIcon({
-    className:'',
-    html:`<div style="width:36px;height:44px;display:flex;flex-direction:column;align-items:center">
-      <div style="width:36px;height:36px;border-radius:50% 50% 50% 0;background:#C4622D;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)"></div>
-      <div style="width:3px;height:8px;background:#C4622D;margin-top:-2px"></div>
-    </div>`,
-    iconSize:[36,44], iconAnchor:[18,44],
-  });
-  wizMarker = Lf.marker([lat,lng],{ icon, draggable:true }).addTo(wizMap);
-  wizMarker.on('dragend', e=>{
-    const p = e.target.getLatLng();
-    WIZ.data.lat = p.lat; WIZ.data.lng = p.lng;
-    wizShowLatLng(p.lat, p.lng);
-  });
-  WIZ.data.lat = WIZ.data.lat || lat;
-  WIZ.data.lng = WIZ.data.lng || lng;
-  wizShowLatLng(WIZ.data.lat, WIZ.data.lng);
-
-  // Dois invalidateSize: um rápido e um depois para garantir tiles
-  setTimeout(() => wizMap?.invalidateSize(), 100);
-  setTimeout(() => wizMap?.invalidateSize(), 500);
-}
-
-function wizMovePin(lat, lng){
+/* Posiciona/move o alfinete e cria ou atualiza o mapa */
+function wizPlacePin(lat, lng, approx){
   WIZ.data.lat = lat; WIZ.data.lng = lng;
-  wizShowLatLng(lat, lng);
-  if(wizMap && wizMarker){
-    wizMap.setView([lat, lng], 16, { animate:true, duration:.5 });
-    wizMarker.setLatLng([lat, lng]);
-  } else {
-    // Mapa ainda não foi inicializado — inicializar agora
-    ensureLeaflet(() => wizInitMap(lat, lng));
-  }
+  _wizStatus(approx?'warn':'ok',
+    approx ? 'Localização aproximada. Arraste o alfinete para o local exato.'
+           : 'Localização encontrada. Arraste para ajustar se necessário.');
+  const cv = document.getElementById('wizCoordsVal');
+  const ce = document.getElementById('wizCoords');
+  if(cv) cv.textContent = lat.toFixed(6)+', '+lng.toFixed(6);
+  if(ce) ce.style.display = 'block';
+  ensureLeaflet(()=>_wizRender(lat, lng, approx));
 }
 
-// Remover funções duplicadas de carregamento — usar apenas ensureLeaflet
-function wizLoadLeaflet(cb){ ensureLeaflet(cb); }
+function _wizRender(lat, lng, approx){
+  const container = document.getElementById('wizMap');
+  if(!container) return;
+  const Lf = window.L_lf || window.L;
+  if(!Lf) return;
 
+  // Ocultar overlay de espera
+  const ov = document.getElementById('wizMapOverlay');
+  if(ov){ ov.style.opacity='0'; setTimeout(()=>ov.style.display='none',300); }
+
+  const zoom = approx ? 14 : 16;
+  if(!wizMap){
+    container.style.height = '260px';
+    wizMap = Lf.map(container,{zoomControl:true,scrollWheelZoom:false});
+    Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      {attribution:'© OpenStreetMap',maxZoom:19}).addTo(wizMap);
+    wizMarker = Lf.marker([lat,lng],{icon:_wizIcon(Lf),draggable:true}).addTo(wizMap);
+    wizMarker.on('dragend',e=>{
+      const p=e.target.getLatLng();
+      WIZ.data.lat=p.lat; WIZ.data.lng=p.lng;
+      const v=document.getElementById('wizCoordsVal');
+      if(v) v.textContent=p.lat.toFixed(6)+', '+p.lng.toFixed(6);
+    });
+    wizMap.setView([lat,lng],zoom);
+  } else {
+    wizMap.setView([lat,lng],zoom,{animate:true,duration:.4});
+    wizMarker.setLatLng([lat,lng]);
+  }
+  if(approx && wizMarker){
+    wizMarker.bindPopup(
+      '<div style="font-size:12px;color:#b45309;padding:2px"><b>Localização aproximada</b><br>Arraste para o local exato</div>',
+      {closeButton:false}).openPopup();
+    setTimeout(()=>wizMarker?.closePopup(),4000);
+  }
+  setTimeout(()=>wizMap?.invalidateSize(),150);
+  setTimeout(()=>wizMap?.invalidateSize(),600);
+}
+
+function _wizIcon(Lf){
+  return Lf.divIcon({className:'',
+    html:`<div style="display:flex;flex-direction:column;align-items:center">
+      <div style="width:34px;height:34px;border-radius:50% 50% 50% 0;background:#C4622D;
+        transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 8px rgba(196,98,45,.5)"></div>
+      <div style="width:3px;height:8px;background:#C4622D;margin-top:-1px"></div></div>`,
+    iconSize:[34,42],iconAnchor:[17,42]});
+}
+
+/* Inicializa o mapa quando o step 3 é montado */
+function wizInitStep3Map(){
+  if(wizMap){ try{wizMap.remove();}catch(e){} wizMap=null; wizMarker=null; }
+  if(WIZ.data.lat && WIZ.data.lng){
+    wizPlacePin(WIZ.data.lat, WIZ.data.lng, false);
+  } else if(WIZ.data.city){
+    _wizStatus('loading','Localizando…');
+    wizGeocode({street:WIZ.data.street, neigh:WIZ.data.neigh,
+      city:WIZ.data.city, uf:WIZ.data.state||'BA', num:WIZ.data.num});
+  }
+  // Se não tem dados ainda: overlay de espera permanece visível
+}
+
+/* Helpers visuais */
+function _wizFill(id,val){ const el=document.getElementById(id); if(el) el.value=val||''; }
+function _wizCepIcon(s){
+  const el=document.getElementById('wizCepStatus'); if(!el) return;
+  el.innerHTML = s==='loading'
+    ? '<i class="ti ti-loader-2" style="animation:spin .6s linear infinite;color:var(--cz)"></i>'
+    : s==='ok' ? '<i class="ti ti-check" style="color:#059669"></i>'
+    : '<i class="ti ti-x" style="color:#c62828"></i>';
+}
+function _wizStatus(s,msg){
+  const el=document.getElementById('wizMapStatus'); if(!el) return;
+  const c={loading:'var(--cz)',ok:'#059669',warn:'#b45309',error:'#c62828'}[s]||'var(--cz)';
+  const i={loading:'ti-loader-2',ok:'ti-check',warn:'ti-info-circle',error:'ti-alert-circle'}[s]||'ti-info-circle';
+  const sp = s==='loading' ? ' style="animation:spin .6s linear infinite"' : '';
+  el.innerHTML=`<i class="ti ${i}"${sp} style="font-size:11px;margin-right:3px"></i><span style="color:${c}">${msg}</span>`;
+}
+
+/* Aliases de compatibilidade com chamadas anteriores */
+function wizMovePin(lat,lng){ wizPlacePin(lat,lng,false); }
+function wizShowLatLng(lat,lng){ const v=document.getElementById('wizCoordsVal'); if(v) v.textContent=lat.toFixed(6)+', '+lng.toFixed(6); }
+function wizUpdateMapAddr(){ wizTriggerGeoDebounce(); }
+function wizCepMask(el){ wizCepInput(el); }
+function wizLoadLeaflet(cb){ ensureLeaflet(cb); }
 function wizStep4(){
   const photos=WIZ.data.photos||[];
   return '<div class="wiz-title">Fotos do imóvel</div>'
