@@ -3219,10 +3219,14 @@ function route(){
 ═══════════════════════════════════════ */
 function buildWaLink(l){
   const price = fmt(l.price, l.purpose==='rent');
+  const url   = `https://kaza-site.vercel.app/#detail-${l.id}`;
   const msg = encodeURIComponent(
-    `Olá! Vi o imóvel *${l.title}* no portal KAZA Imóveis.\n💰 ${price}\n📍 ${l.neigh}, ${l.city} — BA\n\nGostaria de mais informações e agendar uma visita.`
+    `Olá! Vi o imóvel *${l.title}* no portal KAZA Imóveis.\n` +
+    `💰 ${price}\n` +
+    `📍 ${l.neigh ? l.neigh + ', ' : ''}${l.city} — BA\n` +
+    `🔗 ${url}\n\n` +
+    `Gostaria de mais informações e agendar uma visita.`
   );
-  // Usa telefone do anunciante se disponível, senão número da KAZA
   const phone = (l.advertiser?.phone || '').replace(/\D/g,'') || '5577999999999';
   return `https://wa.me/${phone}?text=${msg}`;
 }
@@ -3369,10 +3373,10 @@ function renderDetailPg(id){
               <div class="contact-price">${price}</div>
               <div class="contact-price-sub">${ppm2?'R$ '+ppm2.toLocaleString('pt-BR')+'/m² · ':''} ${l.area_ha?l.area_ha+' ha':l.area?l.area+' m²':''}</div>
               <div class="contact-advertiser">
-                <div class="contact-av">K</div>
+                <div class="contact-av">${l.advertiser?.avatar_url ? `<img src="${l.advertiser.avatar_url}" alt="${l.advertiser.name}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` : (l.advertiser?.name || l.advertiser?.agency_name || 'K').substring(0,1).toUpperCase()}</div>
                 <div>
-                  <div class="contact-av-name">KAZA Imóveis</div>
-                  <div class="contact-av-creci"><i class="ti ti-rosette-discount-check" aria-hidden="true"></i>CRECI verificado</div>
+                  <div class="contact-av-name">${l.advertiser?.agency_name || l.advertiser?.name || 'Anunciante KAZA'}</div>
+                  <div class="contact-av-creci">${l.advertiser?.verified ? `<i class="ti ti-rosette-discount-check" aria-hidden="true"></i>Verificado pela KAZA` : `<i class="ti ti-user" aria-hidden="true"></i>${l.advertiser?.type === 'agency' ? 'Imobiliária' : 'Proprietário'}`}</div>
                 </div>
               </div>
               <div class="contact-form">
