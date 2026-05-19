@@ -4543,18 +4543,26 @@ async function wizBuscaCep(cep){
     const city   = document.getElementById('wizCity');
     const neigh  = document.getElementById('wizNeigh');
     const street = document.getElementById('wizStreet');
-    if(city   && !WIZ.data.city)   { city.value   = data.localidade; WIZ.data.city   = data.localidade; }
-    else if(city && city.value === '') { city.value = data.localidade; WIZ.data.city  = data.localidade; }
-    if(neigh  && data.bairro)  { neigh.value  = data.bairro;     WIZ.data.neigh  = data.bairro;     }
-    if(street && data.logradouro) { street.value = data.logradouro; WIZ.data.street = data.logradouro; }
+    if(city)   { city.value   = data.localidade; WIZ.data.city   = data.localidade; }
+    if(neigh && data.bairro)     { neigh.value  = data.bairro;      WIZ.data.neigh  = data.bairro;      }
+    if(street && data.logradouro){ street.value = data.logradouro;  WIZ.data.street = data.logradouro;  }
 
     WIZ.data.cep   = cep;
     WIZ.data.state = data.uf || 'BA';
 
     if(status) status.innerHTML = '<i class="ti ti-check" style="color:#059669"></i>';
 
-    // Geocodificar e mover o mapa
-    await wizGeocode(`${data.logradouro||''} ${data.bairro||''} ${data.localidade} ${data.uf||'BA'} Brasil`);
+    // Geocodificar com endereço preciso: logradouro + bairro + cidade + UF + CEP
+    const query = [
+      data.logradouro,
+      data.bairro,
+      data.localidade,
+      data.uf || 'BA',
+      'Brasil',
+      digits,   // CEP ajuda muito a precisão
+    ].filter(Boolean).join(', ');
+
+    await wizGeocode(query);
 
   } catch(e){
     if(errEl){ errEl.textContent = e.message || 'CEP inválido.'; errEl.style.display = 'block'; }
@@ -4575,12 +4583,19 @@ async function wizGeocode(query){
 }
 
 function wizUpdateMapAddr(){
-  // Debounce: reageocodifica quando rua ou número muda
   clearTimeout(WIZ._geoTimer);
   WIZ._geoTimer = setTimeout(()=>{
-    const addr = [WIZ.data.num, WIZ.data.street, WIZ.data.neigh, WIZ.data.city, WIZ.data.state||'BA'].filter(Boolean).join(', ');
-    if(addr.length > 10) wizGeocode(addr + ', Brasil');
-  }, 800);
+    // Com número + rua + CEP fica muito mais preciso
+    const parts = [
+      WIZ.data.num && WIZ.data.street ? WIZ.data.street + ', ' + WIZ.data.num : WIZ.data.street,
+      WIZ.data.neigh,
+      WIZ.data.city,
+      WIZ.data.state || 'BA',
+      WIZ.data.cep ? WIZ.data.cep.replace(/\D/g,'') : null,
+      'Brasil',
+    ].filter(Boolean);
+    if(parts.length > 2) wizGeocode(parts.join(', '));
+  }, 700);
 }
 
 // Inicializa mapa ao entrar no step 3 — usa ensureLeaflet (sistema único)
