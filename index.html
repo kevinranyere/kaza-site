@@ -4509,64 +4509,77 @@ async function wizPublish(){
   const root = document.getElementById('page-anunciar');
   const d = WIZ.data;
 
-  // Show loading state
-  const btn = root.querySelector('.btn-primary.btn-lg');
-  if(btn){ btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader-2" style="animation:spin .8s linear infinite"></i>Publicando...'; }
+  if(!S.token){
+    showToast('Faça login para publicar','error');
+    go('login');
+    return;
+  }
 
-  // Build payload matching API schema
+  const btn = root.querySelector('.btn-primary.btn-lg');
+  if(btn){ btn.disabled=true; btn.innerHTML='<i class="ti ti-loader-2" style="animation:spin .8s linear infinite"></i>Enviando...'; }
+
+  // Zeros são inválidos no schema (positive()) — enviar null/undefined
   const payload = {
-    title:       d.title,
-    type:        d.type,
-    purpose:     d.purpose || 'sale',
-    price:       +(d.price || 0),
-    city:        d.city,
-    neighborhood:d.neigh || '',
-    state:       'BA',
-    area_m2:     d.type !== 'rural' ? +(d.area || 0) : null,
-    area_ha:     d.type === 'rural'  ? +(d.area || 0) : null,
-    bedrooms:    d.beds  ? +d.beds  : null,
-    bathrooms:   d.baths ? +d.baths : null,
-    parking:     d.park  ? +d.park  : null,
-    description: d.desc || '',
-    status:      'active',
-    images:      d.photos || [],
+    title:        d.title,
+    type:         d.type,
+    purpose:      d.purpose || 'sale',
+    price:        d.price && +d.price > 0 ? +d.price : undefined,
+    city:         d.city,
+    neighborhood: d.neigh   || undefined,
+    state:        'BA',
+    area_m2:      d.type !== 'rural' && d.area && +d.area > 0 ? +d.area : undefined,
+    area_ha:      d.type === 'rural'  && d.area && +d.area > 0 ? +d.area : undefined,
+    bedrooms:     d.beds  && +d.beds  > 0 ? +d.beds  : undefined,
+    bathrooms:    d.baths && +d.baths > 0 ? +d.baths : undefined,
+    parking:      d.park  && +d.park  > 0 ? +d.park  : undefined,
+    description:  d.desc  || undefined,
+    status:       'pending', // vai para aprovação do admin
   };
 
-  let newListing;
   try{
     const res = await apiFetch('/listings', {
       method:'POST',
       body: JSON.stringify(payload)
     });
-    newListing = mapListing(res.listing || res);
-    // Refresh global array
-    L.unshift(newListing);
-    showToast('Anúncio publicado com sucesso!','success');
-  } catch(e){
-    // Fallback: save locally
-    console.warn('[KAZA] Publish API error, saving locally:', e.message);
-    newListing = {
-      id:'user-'+Date.now(), ...d,
-      price:+(d.price||0), area:+(d.area||0), views:0, leads:0,
-      created_at:new Date().toISOString().split('T')[0],
-      img:(d.photos&&d.photos[0])||'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=900&q=75',
-      status:'active',
-    };
-    const saved = JSON.parse(localStorage.getItem('kaza_my_listings')||'[]');
-    saved.unshift(newListing);
-    localStorage.setItem('kaza_my_listings', JSON.stringify(saved));
-    showToast('Anúncio salvo localmente — será sincronizado quando online','info');
-  }
 
-  root.innerHTML='<div class="wiz-wrap page-enter" style="display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 64px)">'
-    +'<div class="wiz-card" style="max-width:480px"><div class="wiz-success">'
-    +'<div class="wiz-success-icon"><i class="ti ti-check" aria-hidden="true"></i></div>'
-    +'<div style="font-family:var(--fd);font-size:var(--t6);margin-bottom:var(--s3);letter-spacing:-.02em">Anúncio publicado!</div>'
-    +'<p style="font-size:var(--t3);color:var(--cz);line-height:1.7;margin-bottom:var(--s5)">Seu imóvel já está no ar. Compradores com Radar ativo serão notificados agora.</p>'
-    +'<div style="display:flex;flex-direction:column;gap:var(--s3)">'
-    +'<button class="btn btn-primary btn-lg btn-block" onclick="go(\'painel\')"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Ver no meu painel</button>'
-    +'<button class="btn btn-outline btn-md btn-block" onclick="go(\'listings\')"><i class="ti ti-search" aria-hidden="true"></i>Ver todos os imóveis</button>'
-    +'</div></div></div></div>';
+    const listingId = res.listing?.id || res.id;
+
+    // Upload das fotos reais se houver
+    if(WIZ.data.photoFiles?.length && listingId){
+      try{
+        const formData = new FormData();
+        WIZ.data.photoFiles.forEach(f => formData.append('photos', f));
+        await fetch(API_BASE + '/listings/' + listingId + '/photos', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + S.token },
+          body: formData,
+        });
+      } catch(photoErr){
+        console.warn('[KAZA] Erro no upload de fotos:', photoErr.message);
+      }
+    }
+
+    // Sucesso — tela de confirmação com mensagem de aprovação
+    root.innerHTML='<div class="wiz-wrap page-enter" style="display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 64px)">'
+      +'<div class="wiz-card" style="max-width:480px"><div class="wiz-success">'
+      +'<div class="wiz-success-icon" style="background:linear-gradient(135deg,var(--v),#2a5c40)"><i class="ti ti-clock-check" aria-hidden="true"></i></div>'
+      +'<div style="font-family:var(--fd);font-size:var(--t6);margin-bottom:var(--s3);letter-spacing:-.02em">Anúncio enviado!</div>'
+      +'<div style="background:#fff8f5;border:1px solid rgba(196,98,45,.2);border-radius:var(--r-lg);padding:var(--s4);margin-bottom:var(--s4);text-align:left">'
+      +'<div style="display:flex;align-items:center;gap:var(--s2);font-size:var(--t2);font-weight:700;color:var(--t);margin-bottom:var(--s2)"><i class="ti ti-info-circle"></i>Aguardando aprovação</div>'
+      +'<p style="font-size:var(--t2);color:var(--cz);line-height:1.6;margin:0">Seu imóvel foi recebido e será revisado pela equipe KAZA. Após a aprovação ele ficará visível para compradores automaticamente.</p>'
+      +'</div>'
+      +'<p style="font-size:var(--t2);color:var(--cz);margin-bottom:var(--s5)">Compradores com Radar ativo serão notificados assim que seu anúncio for aprovado.</p>'
+      +'<div style="display:flex;gap:var(--s3);justify-content:center;flex-wrap:wrap">'
+      +'<button class="btn btn-primary btn-md" onclick="go(\'painel\')"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Ver meu painel</button>'
+      +'<button class="btn btn-outline btn-md" onclick="go(\'home\')">Voltar ao início</button>'
+      +'</div></div></div></div>';
+
+  } catch(e){
+    // Mostrar erro real ao usuário — NÃO silenciar
+    showToast('Erro ao criar anúncio: ' + (e.message || 'Tente novamente'), 'error');
+    if(btn){ btn.disabled=false; btn.innerHTML='<i class="ti ti-check" aria-hidden="true"></i>Publicar anúncio'; }
+    console.error('[KAZA] wizPublish error:', e);
+  }
 }
 
 /* ═══════════════════════════════════════

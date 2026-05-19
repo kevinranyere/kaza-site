@@ -1276,19 +1276,19 @@ async function deleteUser(id, name){
 function openEditListingModal(l){
   const m = document.createElement('div');
   m.className = 'modal-bg';
-  m.innerHTML = `<div class="modal" style="max-width:560px;max-height:90vh;overflow-y:auto">
-    <div class="modal-title"><i class="ti ti-home-edit" style="color:var(--tl)"></i>Editar imóvel</div>
+  m.innerHTML = `<div class="modal" style="max-width:580px;max-height:92vh;overflow-y:auto">
+    <div class="modal-title"><i class="ti ti-home-edit" style="color:var(--t)"></i>Editar imóvel</div>
 
-    <label class="login-label" style="font-size:10px;color:var(--text3);margin-bottom:5px;display:block">Título</label>
+    <label class="login-label" style="font-size:10px;color:var(--cs);margin-bottom:5px;display:block">Título</label>
     <input class="modal-fi" id="el_title" value="${(l.title||'').replace(/"/g,'&quot;')}" placeholder="Título do anúncio">
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div>
-        <label class="login-label" style="font-size:10px;color:var(--text3);margin-bottom:5px;display:block">Preço (R$)</label>
+        <label class="login-label" style="font-size:10px;color:var(--cs);margin-bottom:5px;display:block">Preço (R$)</label>
         <input class="modal-fi" id="el_price" type="number" value="${l.price||''}" placeholder="Ex: 380000">
       </div>
       <div>
-        <label class="login-label" style="font-size:10px;color:var(--text3);margin-bottom:5px;display:block">Status</label>
+        <label class="login-label" style="font-size:10px;color:var(--cs);margin-bottom:5px;display:block">Status</label>
         <select class="modal-fi" id="el_status">
           ${['active','pending','paused','sold','rented','rejected'].map(s=>
             `<option value="${s}" ${l.status===s?'selected':''}>${{active:'Ativo',pending:'Pendente',paused:'Pausado',sold:'Vendido',rented:'Alugado',rejected:'Rejeitado'}[s]}</option>`
@@ -1299,18 +1299,18 @@ function openEditListingModal(l){
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div>
-        <label class="login-label" style="font-size:10px;color:var(--text3);margin-bottom:5px;display:block">Cidade</label>
+        <label class="login-label" style="font-size:10px;color:var(--cs);margin-bottom:5px;display:block">Cidade</label>
         <input class="modal-fi" id="el_city" value="${l.city||''}" placeholder="Barreiras">
       </div>
       <div>
-        <label class="login-label" style="font-size:10px;color:var(--text3);margin-bottom:5px;display:block">Bairro</label>
+        <label class="login-label" style="font-size:10px;color:var(--cs);margin-bottom:5px;display:block">Bairro</label>
         <input class="modal-fi" id="el_neigh" value="${l.neighborhood||''}" placeholder="Bairro / Localidade">
       </div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
       <div>
-        <label class="login-label" style="font-size:10px;color:var(--text3);margin-bottom:5px;display:block">Tipo</label>
+        <label class="login-label" style="font-size:10px;color:var(--cs);margin-bottom:5px;display:block">Tipo</label>
         <select class="modal-fi" id="el_type">
           ${['residential','rural','lot','commercial'].map(t=>
             `<option value="${t}" ${l.type===t?'selected':''}>${{residential:'Residencial',rural:'Rural',lot:'Lote',commercial:'Comercial'}[t]}</option>`
@@ -1318,32 +1318,55 @@ function openEditListingModal(l){
         </select>
       </div>
       <div>
-        <label class="login-label" style="font-size:10px;color:var(--text3);margin-bottom:5px;display:block">Finalidade</label>
+        <label class="login-label" style="font-size:10px;color:var(--cs);margin-bottom:5px;display:block">Finalidade</label>
         <select class="modal-fi" id="el_purpose">
           <option value="sale" ${l.purpose==='sale'?'selected':''}>Venda</option>
           <option value="rent" ${l.purpose==='rent'?'selected':''}>Aluguel</option>
         </select>
       </div>
       <div>
-        <label class="login-label" style="font-size:10px;color:var(--text3);margin-bottom:5px;display:block">Quartos</label>
+        <label class="login-label" style="font-size:10px;color:var(--cs);margin-bottom:5px;display:block">Quartos</label>
         <input class="modal-fi" id="el_beds" type="number" value="${l.bedrooms||''}" placeholder="—" min="0">
       </div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div>
-        <label class="login-label" style="font-size:10px;color:var(--text3);margin-bottom:5px;display:block">Área m²</label>
+        <label class="login-label" style="font-size:10px;color:var(--cs);margin-bottom:5px;display:block">Área m²</label>
         <input class="modal-fi" id="el_area" type="number" value="${l.area_m2||''}" placeholder="—">
       </div>
       <div>
-        <label class="login-label" style="font-size:10px;color:var(--text3);margin-bottom:5px;display:block">Área ha (rural)</label>
+        <label class="login-label" style="font-size:10px;color:var(--cs);margin-bottom:5px;display:block">Área ha (rural)</label>
         <input class="modal-fi" id="el_ha" type="number" value="${l.area_ha||''}" placeholder="—">
       </div>
     </div>
 
     <div style="display:flex;align-items:center;gap:8px;margin:10px 0 16px">
       <input type="checkbox" id="el_featured" ${l.is_featured?'checked':''} style="width:15px;height:15px;accent-color:var(--t)">
-      <label for="el_featured" style="font-size:13px;color:var(--text2);cursor:pointer">Imóvel em destaque</label>
+      <label for="el_featured" style="font-size:13px;color:var(--cm);cursor:pointer">Imóvel em destaque</label>
+    </div>
+
+    <!-- FOTOS -->
+    <div style="border-top:1px solid var(--border);padding-top:16px;margin-top:4px">
+      <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--cs);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between">
+        <span><i class="ti ti-photo" style="margin-right:5px"></i>Fotos</span>
+        <label style="background:var(--v);color:#fff;border:none;padding:5px 12px;border-radius:5px;font-size:12px;cursor:pointer;font-weight:500;font-family:var(--font)">
+          <i class="ti ti-upload"></i> Adicionar foto
+          <input type="file" accept="image/*" multiple style="display:none" onchange="adminUploadPhotos('${l.id}',this)">
+        </label>
+      </div>
+      <div id="adminPhotoGrid_${l.id}" style="display:flex;gap:8px;flex-wrap:wrap">
+        ${(l.listing_photos||[]).map(p=>`
+          <div style="position:relative;width:80px;height:60px;border-radius:6px;overflow:hidden;border:1px solid var(--border)">
+            <img src="${p.url}" style="width:100%;height:100%;object-fit:cover" loading="lazy">
+            <button onclick="adminDeletePhoto('${l.id}','${p.id||''}','${p.url}')" title="Remover foto"
+              style="position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);border:none;color:#fff;border-radius:4px;width:20px;height:20px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center">
+              <i class="ti ti-x"></i>
+            </button>
+            ${p.is_cover?`<div style="position:absolute;bottom:2px;left:2px;background:var(--t);color:#fff;font-size:8px;font-weight:700;padding:1px 5px;border-radius:3px">CAPA</div>`:''}
+          </div>`).join('')}
+        ${(l.listing_photos||[]).length===0?`<div style="font-size:12px;color:var(--ct);padding:12px 0">Nenhuma foto ainda.</div>`:''}
+      </div>
     </div>
 
     <div class="modal-actions">
@@ -1377,6 +1400,52 @@ async function saveListing(id, btn){
     btn.closest('.modal-bg').remove();
     renderListings();
   } catch(e){ toast(e.message,'e'); btn.disabled=false; btn.innerHTML='<i class="ti ti-check"></i>Salvar alterações'; }
+}
+
+async function adminUploadPhotos(listingId, input){
+  const files = Array.from(input.files || []);
+  if(!files.length) return;
+  const formData = new FormData();
+  files.forEach(f => formData.append('photos', f));
+  try{
+    const h = { Authorization: 'Bearer ' + ADM.token };
+    const res = await fetch(API + '/listings/' + listingId + '/photos', {
+      method:'POST', headers:h, body:formData, mode:'cors'
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error||'Erro no upload');
+    toast('Foto(s) adicionada(s) ✓','s');
+    // Atualiza o grid de fotos
+    const grid = document.getElementById('adminPhotoGrid_' + listingId);
+    if(grid && data.photos){
+      data.photos.forEach(p => {
+        const div = document.createElement('div');
+        div.style.cssText='position:relative;width:80px;height:60px;border-radius:6px;overflow:hidden;border:1px solid var(--border)';
+        div.innerHTML=`<img src="${p.url}" style="width:100%;height:100%;object-fit:cover" loading="lazy">
+          <button onclick="adminDeletePhoto('${listingId}','${p.id}','${p.url}')" title="Remover foto"
+            style="position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);border:none;color:#fff;border-radius:4px;width:20px;height:20px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center">
+            <i class="ti ti-x"></i></button>`;
+        grid.appendChild(div);
+      });
+    }
+  } catch(e){ toast(e.message,'e'); }
+  input.value = '';
+}
+
+async function adminDeletePhoto(listingId, photoId, photoUrl){
+  if(!confirm('Remover esta foto?')) return;
+  try{
+    if(photoId){
+      await api(`/listings/${listingId}/photos/${photoId}`, {method:'DELETE'});
+    } else {
+      // Fallback: delete by matching URL in listing_photos via admin patch
+      await api(`/admin/listings/${listingId}`, {method:'PATCH', body:JSON.stringify({_deletePhotoUrl: photoUrl})});
+    }
+    toast('Foto removida','i');
+    // Remove do grid
+    const btn = document.querySelector(`button[onclick*="${photoUrl.substring(0,20)}"]`);
+    btn?.closest('div[style*="position:relative"]')?.remove();
+  } catch(e){ toast(e.message,'e'); }
 }
 
 /* ═══════════════════════════════════════
