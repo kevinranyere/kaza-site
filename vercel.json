@@ -1,13 +1,21 @@
 {
-  "version": 2,
-  "builds": [
-    { "src": "*.html", "use": "@vercel/static" },
-    { "src": "vercel.json", "use": "@vercel/static" }
+  "rewrites": [
+    { "source": "/comprar",   "destination": "/index.html" },
+    { "source": "/alugar",    "destination": "/index.html" },
+    { "source": "/rurais",    "destination": "/index.html" },
+    { "source": "/radar",     "destination": "/index.html" },
+    { "source": "/anunciar",  "destination": "/index.html" },
+    { "source": "/painel",    "destination": "/index.html" },
+    { "source": "/imovel/:slug", "destination": "/index.html" },
+    { "source": "/(.*)",      "destination": "/index.html" }
   ],
-  "routes": [
-    { "src": "/admin", "dest": "/admin.html" },
-    { "src": "/admin.html", "dest": "/admin.html" },
-    { "src": "/", "dest": "/index.html" },
-    { "src": "/(.*)", "dest": "/index.html" }
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    }
   ]
 }
