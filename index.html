@@ -1301,6 +1301,7 @@ footer.kz-footer{
   border:3px solid #e5dccc;border-top-color:var(--t);
   animation:spin .8s linear infinite;
 }
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .leaflet-popup-content{font-family:var(--fb)!important;margin:8px 12px!important}
 .leaflet-popup-content .map-pop-title{font-weight:600;font-size:var(--t2);margin-bottom:2px;color:var(--ch)}
@@ -4418,17 +4419,20 @@ function initListingMap(res){
 const WIZ = { step:1, total:5, data:{} };
 
 function renderAnunciarPg(){
-  // Pré-carregar Leaflet imediatamente ao abrir o wizard
-  // (vai estar pronto quando o usuário chegar no step 3)
+  // Pré-carregar Leaflet imediatamente (estará pronto quando chegar no step 3)
   ensureLeaflet(() => {});
-  wizMap = null; wizMarker = null; // limpar mapa anterior se existir
-  const userName = localStorage.getItem('kaza_user_name');
-  if(!userName){
-    localStorage.setItem('kaza_after_login','#anunciar');
-    showToast('Entre ou crie sua conta para anunciar','info');
-    go('login'); return;
+  wizMap = null; wizMarker = null;
+
+  // Restaurar dados de wizard salvo (após login mid-flow)
+  const saved = localStorage.getItem('kaza_pending_listing');
+  if(saved){
+    try{ WIZ.data = JSON.parse(saved); WIZ.step = WIZ.data._step || 1; }
+    catch(e){ WIZ.step = 1; WIZ.data = {}; }
+    localStorage.removeItem('kaza_pending_listing');
+  } else {
+    WIZ.step = 1; WIZ.data = {};
   }
-  WIZ.step = 1; WIZ.data = {};
+
   renderWizStep();
 }
 
@@ -4763,23 +4767,32 @@ function wizStep4(){
 function wizStep5(){
   const d=WIZ.data;
   const price=d.price?fmt(+d.price,d.purpose==='rent'):'—';
+  const loggedIn = !!S.token;
+  const loginNotice = loggedIn ? '' :
+    '<div style="background:#fff8f5;border:1px solid rgba(196,98,45,.2);border-radius:var(--r-lg);padding:var(--s4);margin-bottom:var(--s4);display:flex;align-items:flex-start;gap:10px">'
+    +'<i class="ti ti-lock" style="color:var(--t);font-size:18px;flex-shrink:0;margin-top:1px"></i>'
+    +'<div><div style="font-size:var(--t2);font-weight:600;color:var(--ch);margin-bottom:3px">Conta necessária para publicar</div>'
+    +'<div style="font-size:var(--t1);color:var(--cz);line-height:1.5">Ao clicar em Publicar, pediremos apenas seu nome, e-mail e senha. <strong style="color:var(--ch)">Seus dados estão salvos.</strong></div>'
+    +'</div></div>';
+
   return '<div class="wiz-title">Revisar e publicar</div>'
     +'<div class="wiz-sub">Confira os dados antes de publicar seu anúncio.</div>'
-    +'<div style="background:var(--a);border-radius:var(--r-lg);padding:var(--s5);margin-bottom:var(--s5)">'
+    +'<div style="background:var(--a);border-radius:var(--r-lg);padding:var(--s5);margin-bottom:var(--s4)">'
     +'<div style="font-size:var(--t2);font-weight:700;color:var(--ch);margin-bottom:var(--s3)">'+(d.title||'Sem título')+'</div>'
     +'<div style="display:flex;flex-wrap:wrap;gap:var(--s4);font-size:var(--t2);color:var(--cz)">'
     +'<span><strong style="color:var(--t)">'+price+'</strong></span>'
-    +'<span>'+( d.neigh||'—')+', '+(d.city||'—')+'</span>'
-    +'<span>'+(d.area||'—')+' '+(d.type==='rural'?'ha':'m²')+'</span>'
+    +'<span>'+(d.neigh||'—')+', '+(d.city||'—')+'</span>'
+    +(d.area?'<span>'+(d.area)+' '+(d.type==='rural'?'ha':'m²')+'</span>':'')
     +(d.beds?'<span>'+d.beds+' quartos</span>':'')
     +'</div></div>'
+    +loginNotice
     +'<div class="painel-tip">'
     +'<i class="ti ti-bolt" style="color:var(--t);font-size:18px;flex-shrink:0" aria-hidden="true"></i>'
     +'<div><div style="font-weight:600;font-size:var(--t2);margin-bottom:3px">Compradores no Radar serão notificados</div>'
-    +'<div style="font-size:var(--t1);color:var(--cz)">Existem '+L.length+' imóveis similares com interesse ativo.</div></div></div>'
+    +'<div style="font-size:var(--t1);color:var(--cz)">'+L.length+' imóveis similares com interesse ativo.</div></div></div>'
     +'<div class="wiz-nav">'
     +'<button class="btn btn-outline btn-md" onclick="wizBack()"><i class="ti ti-arrow-left" aria-hidden="true"></i>Voltar</button>'
-    +'<button class="btn btn-primary btn-lg" onclick="wizPublish()"><i class="ti ti-check" aria-hidden="true"></i>Publicar anúncio</button>'
+    +'<button class="btn btn-primary btn-lg" onclick="wizPublish()"><i class="ti ti-check" aria-hidden="true"></i>'+(loggedIn?'Publicar anúncio':'Publicar — criar conta grátis')+'</button>'
     +'</div>';
 }
 
@@ -4821,13 +4834,107 @@ function wizAddPhotos(){
   input.click();
 }
 function wizRemovePhoto(i){ WIZ.data.photos.splice(i,1); renderWizStep(); }
+/* ─── Modal de login/cadastro inline — aparece ao clicar em Publicar sem estar logado ─── */
+function _showLoginGateModal(){
+  // Remover modal anterior se existir
+  document.getElementById('loginGateModal')?.remove();
+
+  const m = document.createElement('div');
+  m.id = 'loginGateModal';
+  m.style.cssText = 'position:fixed;inset:0;z-index:800;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)';
+  m.innerHTML = `
+    <div style="background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:28px 24px 36px;animation:slideUp .28s var(--ease)">
+      <div style="width:36px;height:4px;background:#e0d8d0;border-radius:2px;margin:0 auto 20px"></div>
+      <div style="font-family:var(--fd);font-size:1.3rem;color:var(--ch);margin-bottom:6px;letter-spacing:-.02em">Quase lá!</div>
+      <p style="font-size:13px;color:var(--cz);margin-bottom:22px;line-height:1.5">
+        Seu anúncio está pronto. Crie uma conta gratuita ou entre para publicar.<br>
+        <strong style="color:var(--ch)">Seus dados foram salvos — não vai perder nada.</strong>
+      </p>
+
+      <!-- Cadastro rápido -->
+      <div id="lgTabCad" style="display:block">
+        <input class="login-fi" id="lgName"  type="text"     placeholder="Seu nome" style="margin-bottom:10px">
+        <input class="login-fi" id="lgEmail" type="email"    placeholder="seu@email.com" style="margin-bottom:10px">
+        <input class="login-fi" id="lgPass"  type="password" placeholder="Senha (mín. 8 caracteres)" style="margin-bottom:14px">
+        <button class="btn btn-primary btn-md" style="width:100%;justify-content:center;margin-bottom:10px" onclick="_lgRegister()">
+          <i class="ti ti-check"></i>Criar conta e publicar
+        </button>
+        <p style="font-size:12px;text-align:center;color:var(--cz)">
+          Já tem conta? <button onclick="_lgShowLogin()" style="background:none;border:none;color:var(--t);font-weight:600;cursor:pointer;font-size:12px">Entrar</button>
+        </p>
+      </div>
+
+      <!-- Login -->
+      <div id="lgTabLogin" style="display:none">
+        <input class="login-fi" id="lgLEmail" type="email"    placeholder="seu@email.com" style="margin-bottom:10px">
+        <input class="login-fi" id="lgLPass"  type="password" placeholder="Sua senha" style="margin-bottom:14px">
+        <button class="btn btn-primary btn-md" style="width:100%;justify-content:center;margin-bottom:10px" onclick="_lgLogin()">
+          <i class="ti ti-arrow-right"></i>Entrar e publicar
+        </button>
+        <p style="font-size:12px;text-align:center;color:var(--cz)">
+          Não tem conta? <button onclick="_lgShowCad()" style="background:none;border:none;color:var(--t);font-weight:600;cursor:pointer;font-size:12px">Criar grátis</button>
+        </p>
+      </div>
+
+      <div id="lgErr" style="display:none;background:#fee2e2;color:#b91c1c;font-size:12px;padding:8px 12px;border-radius:8px;margin-top:8px"></div>
+
+      <button onclick="document.getElementById('loginGateModal').remove()" style="position:absolute;top:16px;right:16px;background:none;border:none;color:var(--cz);font-size:20px;cursor:pointer;line-height:1">×</button>
+    </div>
+  `;
+  // Fechar ao clicar no fundo
+  m.addEventListener('click', e => { if(e.target === m) m.remove(); });
+  document.body.appendChild(m);
+}
+
+function _lgShowLogin(){ document.getElementById('lgTabCad').style.display='none'; document.getElementById('lgTabLogin').style.display='block'; }
+function _lgShowCad(){   document.getElementById('lgTabLogin').style.display='none'; document.getElementById('lgTabCad').style.display='block'; }
+
+function _lgErr(msg){ const el=document.getElementById('lgErr'); if(el){el.textContent=msg;el.style.display='block';} }
+
+async function _lgRegister(){
+  const name  = document.getElementById('lgName')?.value.trim();
+  const email = document.getElementById('lgEmail')?.value.trim();
+  const pass  = document.getElementById('lgPass')?.value;
+  if(!name)  return _lgErr('Digite seu nome');
+  if(!email) return _lgErr('Digite seu e-mail');
+  if(!pass || pass.length < 8) return _lgErr('Senha precisa ter pelo menos 8 caracteres');
+  try{
+    const res = await apiFetch('/auth/register', {method:'POST', body:JSON.stringify({name, email, password:pass, type:'person'})});
+    _lgFinish(res);
+  } catch(e){ _lgErr(e.message || 'Erro ao criar conta'); }
+}
+
+async function _lgLogin(){
+  const email = document.getElementById('lgLEmail')?.value.trim();
+  const pass  = document.getElementById('lgLPass')?.value;
+  if(!email) return _lgErr('Digite seu e-mail');
+  if(!pass)  return _lgErr('Digite sua senha');
+  try{
+    const res = await apiFetch('/auth/login', {method:'POST', body:JSON.stringify({email, password:pass})});
+    _lgFinish(res);
+  } catch(e){ _lgErr(e.message || 'E-mail ou senha incorretos'); }
+}
+
+function _lgFinish(res){
+  S.token = res.token; S.user = res.user;
+  localStorage.setItem('kaza_token', res.token);
+  if(res.user?.name) localStorage.setItem('kaza_user_name', res.user.name);
+  updateNavLoginBtn(res.user?.name || '');
+  document.getElementById('loginGateModal')?.remove();
+  // Publicar automaticamente agora que está logado
+  wizPublish();
+}
+
 async function wizPublish(){
   const root = document.getElementById('page-anunciar');
   const d = WIZ.data;
 
+  // Se não logado → salvar progresso e pedir login/cadastro
   if(!S.token){
-    showToast('Faça login para publicar','error');
-    go('login');
+    WIZ.data._step = WIZ.step;
+    localStorage.setItem('kaza_pending_listing', JSON.stringify(WIZ.data));
+    localStorage.setItem('kaza_after_login', 'anunciar');
+    _showLoginGateModal();
     return;
   }
 
