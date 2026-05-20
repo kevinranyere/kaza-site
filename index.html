@@ -635,19 +635,19 @@ nav.navbar{
 
 /* ─── STORIES SECTION — topo da home ─── */
 .stories-section{
-  background:var(--v);  /* integra com o hero */
+  background:var(--v);
   padding:var(--s3) 0 0;
   border-bottom:none;
   position:relative;
   z-index:1;
 }
 .stories-head{
-  display:none; /* sem label no topo — contexto visual já comunica */
+  display:none;
 }
 .stories-row{
   display:flex;gap:14px;
   overflow-x:auto;overflow-y:hidden;
-  padding:var(--s2) var(--s5) var(--s4);
+  padding:var(--s2) var(--s5) var(--s2); /* reduzido bottom: s4→s2 */
   scrollbar-width:none;-webkit-overflow-scrolling:touch;
   scroll-snap-type:x mandatory;
   -webkit-mask:linear-gradient(to right,transparent,#000 4%,#000 88%,transparent);
@@ -752,7 +752,7 @@ nav.navbar{
   .stories-section{
     background:#fff;
     border-bottom:1px solid rgba(30,58,47,.06);
-    padding:var(--s4) 0 0;
+    padding:var(--s3) 0 0; /* compacto — sem espaço extra abaixo */
   }
   .stories-head{display:flex;align-items:center;justify-content:space-between;padding:0 var(--s5);margin-bottom:var(--s3)}
   .stories-title{font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--cz);display:flex;align-items:center;gap:6px}
