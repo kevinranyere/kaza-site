@@ -4,12 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <meta name="theme-color" content="#1E3A2F">
-<meta name="description" content="Casas, apartamentos, lotes, fazendas e imóveis comerciais em Barreiras, São Desidério, Luís Eduardo Magalhães e região. Compre, alugue ou anuncie grátis.">
-<meta property="og:title" content="KAZA Imóveis — Oeste da Bahia">
-<meta property="og:description" content="O marketplace imobiliário do Oeste Baiano. Encontre casas, fazendas, lotes e imóveis comerciais.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://kaza-site.vercel.app">
-<link rel="canonical" href="https://kaza-site.vercel.app">
+<meta name="description" id="metaDesc" content="Casas, apartamentos, lotes, fazendas e imóveis comerciais em Barreiras, São Desidério, Luís Eduardo Magalhães e região. Compre, alugue ou anuncie grátis.">
+<!-- Open Graph -->
+<meta property="og:title"       id="ogTitle"       content="KAZA Imóveis — Oeste da Bahia">
+<meta property="og:description" id="ogDesc"        content="O marketplace imobiliário do Oeste Baiano. Encontre casas, fazendas, lotes e imóveis comerciais.">
+<meta property="og:type"        id="ogType"        content="website">
+<meta property="og:url"         id="ogUrl"         content="https://kaza-site.vercel.app">
+<meta property="og:image"       id="ogImage"       content="https://kaza-site.vercel.app/og-default.jpg">
+<meta property="og:image:width"  content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name"   content="KAZA Imóveis">
+<meta property="og:locale"      content="pt_BR">
+<!-- Twitter Card -->
+<meta name="twitter:card"        content="summary_large_image">
+<meta name="twitter:title"       id="twTitle"  content="KAZA Imóveis — Oeste da Bahia">
+<meta name="twitter:description" id="twDesc"   content="O marketplace imobiliário do Oeste Baiano.">
+<meta name="twitter:image"       id="twImage"  content="https://kaza-site.vercel.app/og-default.jpg">
+<link rel="canonical" id="canonical" href="https://kaza-site.vercel.app">
 <!-- Google Identity Services -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <title>KAZA Imóveis — Oeste da Bahia</title>
@@ -211,6 +222,27 @@ nav.navbar{
 }
 
 /* Search bar */
+/* ── Search Autocomplete ── */
+.search-ac{
+  position:absolute;top:calc(100% + 6px);left:-14px;right:-14px;z-index:200;
+  background:#fff;border-radius:var(--r-md);
+  box-shadow:0 4px 24px rgba(30,58,47,.14),0 1px 3px rgba(30,58,47,.08);
+  border:1px solid rgba(30,58,47,.08);
+  max-height:280px;overflow-y:auto;overflow-x:hidden;
+}
+.search-ac-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;cursor:pointer;
+  font-size:var(--t2);color:var(--ch);
+  transition:background .1s;
+}
+.search-ac-item:hover,.search-ac-item.focused{background:var(--a)}
+.search-ac-item i{font-size:14px;color:var(--t);flex-shrink:0;width:18px;text-align:center}
+.search-ac-label{flex:1;line-height:1.3;min-width:0}
+.search-ac-label strong{display:block;color:var(--ch);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-ac-label span{font-size:var(--t1);color:var(--cz)}
+.search-ac-sep{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--cz);padding:8px 14px 2px;pointer-events:none}
+
 .sbar{
   display:flex;align-items:center;gap:var(--s2);
   background:#fff;border-radius:var(--r-lg);
@@ -1303,6 +1335,13 @@ footer.kz-footer{
 }
 @keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+/* Static legal pages */
+.static-content h1{font-family:var(--fd);font-size:var(--t6);color:var(--ch);margin-bottom:var(--s4);letter-spacing:-.02em}
+.static-content h2{font-family:var(--fd);font-size:var(--t4);color:var(--ch);margin:var(--s5) 0 var(--s3);letter-spacing:-.01em}
+.static-content p{font-size:var(--t3);color:var(--cz);line-height:1.7;margin-bottom:var(--s3)}
+.static-content em{color:var(--cz);font-style:normal;font-size:var(--t2)}
+.static-content ul li{font-size:var(--t3);color:var(--cz);line-height:1.7;margin-bottom:var(--s2)}
 .leaflet-popup-content{font-family:var(--fb)!important;margin:8px 12px!important}
 .leaflet-popup-content .map-pop-title{font-weight:600;font-size:var(--t2);margin-bottom:2px;color:var(--ch)}
 .leaflet-popup-content .map-pop-price{font-family:var(--fd);color:var(--t);font-size:var(--t4);font-weight:700}
@@ -1513,6 +1552,24 @@ footer.kz-footer{
    DETAIL PAGE
 ═══════════════════════════════════════ */
 .detail-page-wrap{background:var(--a);padding-bottom:var(--s8)}
+/* Back button — mobile-first */
+.detail-back-bar{
+  background:#fff;border-bottom:1px solid rgba(30,58,47,.07);
+  padding:10px var(--s5);
+}
+.detail-back-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  background:none;border:none;cursor:pointer;
+  font-family:var(--fb);font-size:var(--t2);font-weight:500;
+  color:var(--t);padding:0;
+  transition:opacity .15s;
+}
+.detail-back-btn:hover{opacity:.75}
+.detail-back-btn i{font-size:16px}
+@media(min-width:900px){
+  .detail-back-bar{display:none} /* nav de volta via breadcrumb no desktop */
+}
+
 .detail-gallery{position:relative;background:#1a2a21;max-height:520px;overflow:hidden}
 .gallery-main-img{width:100%;max-height:520px;object-fit:cover;display:block;cursor:zoom-in;transition:opacity .25s}
 .gallery-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 60%,rgba(0,0,0,.35));pointer-events:none}
@@ -2088,9 +2145,15 @@ select.rdr-fi{appearance:auto}
       <p class="hero-sub" id="heroSub">Casas, apartamentos, lotes, fazendas e imóveis comerciais.</p>
 
       <form class="sbar" onsubmit="event.preventDefault();doSearch()" role="search">
-        <div class="sbar-input-wrap">
+        <div class="sbar-input-wrap" style="position:relative">
           <i class="ti ti-search" aria-hidden="true"></i>
-          <input id="searchInput" type="text" placeholder="Barreiras, Jardins, Fazenda..." aria-label="Buscar local ou tipo">
+          <input id="searchInput" type="text" placeholder="Barreiras, Jardins, Fazenda..."
+            aria-label="Buscar local ou tipo" autocomplete="off"
+            oninput="searchAutocomplete(this.value)"
+            onkeydown="searchKeyNav(event)"
+            onfocus="searchAutocomplete(this.value)"
+            onblur="setTimeout(()=>closeAutocomplete(),200)">
+          <div id="searchDropdown" class="search-ac" role="listbox" aria-label="Sugestões" style="display:none"></div>
         </div>
         <select id="searchType" aria-label="Tipo de imóvel">
           <option value="all">Todos os tipos</option>
@@ -2344,7 +2407,7 @@ select.rdr-fi{appearance:auto}
           <a href="#anunciar">Criar conta grátis</a>
           <a href="#anunciar">Anunciar imóvel</a>
           <a href="#login">Entrar no painel</a>
-          <a href="#corretor">Para corretores</a>
+          <a onclick="go('corretores')" style="cursor:pointer">Para corretores</a>
         </div>
       </div>
       <div>
@@ -2359,9 +2422,9 @@ select.rdr-fi{appearance:auto}
     <div class="foot-bottom">
       <div>© 2026 KAZA Imóveis. Todos os direitos reservados.</div>
       <div class="foot-bottom-links">
-        <a href="#termos">Termos de uso</a>
-        <a href="#privacidade">Privacidade</a>
-        <a href="#lgpd">LGPD</a>
+        <a onclick="go('termos')" style="cursor:pointer">Termos de uso</a>
+        <a onclick="go('privacidade')" style="cursor:pointer">Privacidade</a>
+        <a onclick="go('lgpd')" style="cursor:pointer">LGPD</a>
       </div>
     </div>
   </div>
@@ -2726,38 +2789,69 @@ async function loadPublicStats(){
   try{
     const s = await apiFetch('/stats');
 
-    // Status bar: ativos, radar, negociados
+    // ── Status bar: ocultar métrica se zero, usar copy real ──
     const elListings = document.getElementById('stat-listings');
     const elRadar    = document.getElementById('stat-radar');
     const elSold     = document.getElementById('stat-sold');
-    if(elListings) animateCountTo(elListings, s.totalListings || 0);
-    if(elRadar)    animateCountTo(elRadar,    s.radarSearches || 0);
-    if(elSold)     animateCountTo(elSold,     s.totalSold     || 0);
+    const stripItem  = (el, val, label) => {
+      const item = el?.closest('.sb-item');
+      if(!item) return;
+      if(!val || val === 0){
+        item.style.display = 'none'; // ocultar zero
+      } else {
+        item.style.display = '';
+        animateCountTo(el, val);
+        const lbl = item.querySelector('.sb-l');
+        if(lbl && label) lbl.textContent = label;
+      }
+    };
+    stripItem(elListings, s.totalListings, s.totalListings < 10 ? 'imóveis na região' : 'imóveis ativos');
+    stripItem(elRadar,    s.radarSearches, 'no Radar');
+    stripItem(elSold,     s.totalSold,     'negociados');
 
-    // Quick action count
+    // ── qa-meta count ──
     const qaCount = document.querySelector('.qa-meta');
-    if(qaCount && s.totalListings) qaCount.textContent = s.totalListings + ' disponíveis agora';
+    if(qaCount){
+      if(s.totalListings >= 1){
+        qaCount.textContent = s.totalListings + ' imóveis disponíveis';
+      } else {
+        qaCount.textContent = 'Imóveis em Barreiras e região';
+      }
+    }
 
-    // Radar strip stats
-    const byType = s.radarByType || {};
-    const buyers = (byType.residential||0) + (byType.commercial||0) + (byType.lot||0);
-    const renters = 0; // radar não distingue aluguel vs compra neste campo
+    // ── Radar strip stats: substituir zeros por copy motivacional ──
+    const byType  = s.radarByType || {};
+    const buyers  = (byType.residential||0) + (byType.commercial||0) + (byType.lot||0);
     const rural   = byType.rural || 0;
-    const rBuy  = document.getElementById('rstat-buy');
-    const rRent = document.getElementById('rstat-rent');
-    const rRural = document.getElementById('rstat-rural');
-    if(rBuy)   animateCountTo(rBuy,   buyers || s.radarSearches || 0);
-    if(rRent)  animateCountTo(rRent,  Math.floor((s.radarSearches||0) * .3));
-    if(rRural) animateCountTo(rRural, rural);
+    const total   = s.radarSearches || 0;
 
-    // Activity panel
+    const rBuy   = document.getElementById('rstat-buy');
+    const rBuyL  = rBuy?.closest('.radar-stat')?.querySelector('.radar-stat-l');
+    const rRent  = document.getElementById('rstat-rent');
+    const rRentL = rRent?.closest('.radar-stat')?.querySelector('.radar-stat-l');
+    const rRural = document.getElementById('rstat-rural');
+
+    if(rBuy){
+      if(buyers > 0){ animateCountTo(rBuy, buyers); }
+      else { rBuy.textContent = '—'; if(rBuyL) rBuyL.innerHTML = 'Seja o primeiro<br>a ativar'; }
+    }
+    if(rRent){
+      const rentVal = Math.floor(total * .3);
+      if(rentVal > 0){ animateCountTo(rRent, rentVal); }
+      else { rRent.textContent = '—'; if(rRentL) rRentL.innerHTML = 'Locatários<br>em espera'; }
+    }
+    if(rRural){
+      if(rural > 0){ animateCountTo(rRural, rural); }
+      else { rRural.textContent = '—'; const rl = rRural.closest('.radar-stat')?.querySelector('.radar-stat-l'); if(rl) rl.innerHTML = 'Buscas rurais<br>em espera'; }
+    }
+
     renderRadarActivity(s);
 
   } catch(e){
-    console.warn('[KAZA] Stats API offline:', e.message);
-    // Fallback: usar L.length se disponível
+    console.warn('[KAZA] Stats API:', e.message);
+    // Fallback: usar imóveis já carregados
     const elListings = document.getElementById('stat-listings');
-    if(elListings && L.length) animateCountTo(elListings, L.length);
+    if(elListings && L.length > 0) animateCountTo(elListings, L.length);
     renderRadarActivity(null);
   }
 }
@@ -3060,6 +3154,96 @@ function setupHeroCopy(){
 }
 
 /* ─────────────── SEARCH ─────────────── */
+/* ─── SEARCH AUTOCOMPLETE ─── */
+let _acTimer = null, _acIdx = -1;
+
+function searchAutocomplete(val){
+  clearTimeout(_acTimer);
+  _acTimer = setTimeout(()=> _buildAC(val), 200);
+}
+
+function _buildAC(val){
+  const dd = document.getElementById('searchDropdown');
+  if(!dd) return;
+  const q = (val||'').trim().toLowerCase();
+
+  // Estático: tipos e finalidades
+  const types = [
+    {icon:'ti-home-2',      label:'Casa / Residencial', sub:'Tipo', action:()=>_acPick('residencial','residential')},
+    {icon:'ti-tractor',     label:'Fazenda / Rural',    sub:'Tipo', action:()=>_acPick('fazenda','rural')},
+    {icon:'ti-layout-board',label:'Lote / Terreno',     sub:'Tipo', action:()=>_acPick('lote','lot')},
+    {icon:'ti-building',    label:'Comercial',          sub:'Tipo', action:()=>_acPick('comercial','commercial')},
+    {icon:'ti-tag',         label:'Comprar',            sub:'Finalidade', action:()=>_acPickPurpose('sale')},
+    {icon:'ti-key',         label:'Alugar',             sub:'Finalidade', action:()=>_acPickPurpose('rent')},
+  ];
+
+  // Dinâmico: bairros e cidades dos imóveis já carregados
+  const locations = [];
+  const seen = new Set();
+  L.forEach(l => {
+    if(l.neigh && !seen.has(l.neigh)){ seen.add(l.neigh); locations.push({icon:'ti-map-pin', label:l.neigh, sub:l.city||'Bahia', action:()=>_acPickLoc(l.neigh)}); }
+    if(l.city  && !seen.has(l.city)) { seen.add(l.city);  locations.push({icon:'ti-map-pin', label:l.city,  sub:'Bahia',        action:()=>_acPickLoc(l.city)}); }
+  });
+
+  let items = [...locations, ...types];
+  if(q.length >= 1){
+    items = items.filter(i => i.label.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q));
+  }
+  if(!q && items.length > 8) items = items.slice(0, 8);
+
+  if(!items.length){ dd.style.display='none'; return; }
+
+  _acIdx = -1;
+  dd.innerHTML = items.map((item, i) => `
+    <div class="search-ac-item" data-idx="${i}" onmousedown="event.preventDefault()" onclick="_acItems[${i}].action()">
+      <i class="ti ${item.icon}"></i>
+      <div class="search-ac-label">
+        <strong>${item.label}</strong>
+        <span>${item.sub}</span>
+      </div>
+    </div>`).join('');
+  window._acItems = items;
+  dd.style.display = 'block';
+}
+
+function _acPick(text, type){
+  const inp = document.getElementById('searchInput');
+  const sel = document.getElementById('searchType');
+  if(inp) inp.value = text;
+  if(sel) sel.value = type;
+  closeAutocomplete();
+  doSearch();
+}
+function _acPickPurpose(p){
+  const sel = document.getElementById('searchPurpose');
+  if(sel) sel.value = p;
+  closeAutocomplete();
+  doSearch();
+}
+function _acPickLoc(loc){
+  const inp = document.getElementById('searchInput');
+  if(inp) inp.value = loc;
+  closeAutocomplete();
+  doSearch();
+}
+function closeAutocomplete(){
+  const dd = document.getElementById('searchDropdown');
+  if(dd) dd.style.display = 'none';
+}
+function searchKeyNav(e){
+  const dd = document.getElementById('searchDropdown');
+  if(!dd || dd.style.display==='none') return;
+  const items = dd.querySelectorAll('.search-ac-item');
+  if(e.key==='ArrowDown'){ e.preventDefault(); _acIdx=Math.min(_acIdx+1,items.length-1); _acHighlight(items); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); _acIdx=Math.max(_acIdx-1,-1); _acHighlight(items); }
+  else if(e.key==='Enter' && _acIdx>=0){ e.preventDefault(); window._acItems?.[_acIdx]?.action(); }
+  else if(e.key==='Escape'){ closeAutocomplete(); }
+}
+function _acHighlight(items){
+  items.forEach((el,i)=>el.classList.toggle('focused',i===_acIdx));
+  if(_acIdx>=0) items[_acIdx]?.scrollIntoView({block:'nearest'});
+}
+
 function doSearch(){
   const q       = document.getElementById('searchInput')?.value.trim()    || '';
   const type    = document.getElementById('searchType')?.value            || 'all';
@@ -3227,6 +3411,10 @@ function route(){
 
   switch(page){
     case 'listings':  renderListingsPg(); break;
+    case 'termos':      renderStaticPage('termos');     break;
+    case 'privacidade': renderStaticPage('privacidade'); break;
+    case 'lgpd':        renderStaticPage('lgpd');        break;
+    case 'corretores':  renderStaticPage('corretores');  break;
     case 'detail':    if(detailId) renderDetailPg(detailId); break;
     case 'radar':     renderRadarPg(); break;
     case 'favoritos': renderFavoritosPg(); break;
@@ -3265,9 +3453,162 @@ async function trackLead(listingId, name, phone, message){
   }
 }
 
+/* ─── PÁGINAS ESTÁTICAS LEGAIS ─── */
+const STATIC_PAGES = {
+  termos: {
+    title: 'Termos de Uso',
+    content: `
+      <h1>Termos de Uso</h1>
+      <p><em>Última atualização: maio de 2025</em></p>
+      <h2>1. Aceitação</h2>
+      <p>Ao acessar ou usar o portal KAZA Imóveis, você concorda com estes Termos de Uso. Se não concordar, não utilize o serviço.</p>
+      <h2>2. Sobre a plataforma</h2>
+      <p>A KAZA Imóveis é um marketplace digital de intermediação imobiliária, conectando compradores, locatários e anunciantes na região do Oeste Baiano. Não somos uma imobiliária e não nos responsabilizamos pelos negócios realizados entre as partes.</p>
+      <h2>3. Cadastro de usuários</h2>
+      <p>Para anunciar imóveis, o usuário deve criar uma conta com dados verídicos. É proibido criar contas falsas, duplicadas ou em nome de terceiros sem autorização.</p>
+      <h2>4. Anúncios</h2>
+      <p>O anunciante é responsável pela veracidade das informações, fotos e preços publicados. A KAZA reserva o direito de remover anúncios que violem estas regras, contenham informações falsas ou infrinjam direitos de terceiros.</p>
+      <h2>5. Propriedade intelectual</h2>
+      <p>O conteúdo do site (marca, layout, código) é de propriedade da KAZA Imóveis. Imagens e textos de anúncios permanecem de propriedade dos respectivos anunciantes.</p>
+      <h2>6. Limitação de responsabilidade</h2>
+      <p>A KAZA não garante a disponibilidade contínua do serviço e não se responsabiliza por danos decorrentes de negociações entre usuários.</p>
+      <h2>7. Contato</h2>
+      <p>Dúvidas: contato@kazaimoveis.com.br</p>
+    `
+  },
+  privacidade: {
+    title: 'Política de Privacidade',
+    content: `
+      <h1>Política de Privacidade</h1>
+      <p><em>Última atualização: maio de 2025</em></p>
+      <h2>1. Dados coletados</h2>
+      <p>Coletamos: nome, e-mail, telefone (WhatsApp), dados de anúncios e coordenadas geográficas de imóveis. Cookies de sessão são usados para manter o login.</p>
+      <h2>2. Como usamos os dados</h2>
+      <p>Utilizamos seus dados para: exibir e gerenciar anúncios, conectar compradores e vendedores, enviar alertas do Radar (com seu consentimento), e melhorar a plataforma.</p>
+      <h2>3. Compartilhamento</h2>
+      <p>Não vendemos dados pessoais. Compartilhamos apenas o necessário para viabilizar contatos entre compradores e anunciantes (ex: WhatsApp do anunciante é visível para interessados no imóvel).</p>
+      <h2>4. Armazenamento</h2>
+      <p>Dados são armazenados em servidores seguros (Supabase, infraestrutura AWS). Adotamos criptografia em trânsito (HTTPS) e em repouso.</p>
+      <h2>5. Seus direitos</h2>
+      <p>Você pode: acessar, corrigir ou excluir seus dados a qualquer momento pelo painel ou por e-mail. Alertas do Radar podem ser cancelados a qualquer hora.</p>
+      <h2>6. Contato DPO</h2>
+      <p>privacidade@kazaimoveis.com.br</p>
+    `
+  },
+  lgpd: {
+    title: 'LGPD — Lei Geral de Proteção de Dados',
+    content: `
+      <h1>LGPD na KAZA Imóveis</h1>
+      <p><em>Em conformidade com a Lei nº 13.709/2018</em></p>
+      <h2>Base legal para tratamento</h2>
+      <p>Tratamos dados com base no consentimento (art. 7º, I), execução de contrato (art. 7º, V) e legítimo interesse (art. 7º, IX) para melhoria da plataforma.</p>
+      <h2>Dados tratados</h2>
+      <ul style="padding-left:1.5em;margin:12px 0">
+        <li>Identificação: nome, e-mail, CPF (opcional para verificação)</li>
+        <li>Contato: telefone/WhatsApp</li>
+        <li>Localização: endereço do imóvel (não do usuário)</li>
+        <li>Navegação: páginas visitadas, buscas realizadas</li>
+      </ul>
+      <h2>Direitos do titular</h2>
+      <p>Conforme art. 18 da LGPD, você tem direito a: confirmação de tratamento, acesso, correção, anonimização, portabilidade, eliminação e revogação de consentimento.</p>
+      <h2>Como exercer seus direitos</h2>
+      <p>Envie e-mail para <strong>privacidade@kazaimoveis.com.br</strong> com seu pedido. Responderemos em até 15 dias úteis.</p>
+      <h2>Encarregado (DPO)</h2>
+      <p>privacidade@kazaimoveis.com.br</p>
+    `
+  },
+  corretores: {
+    title: 'KAZA para Corretores',
+    content: `
+      <div style="text-align:center;padding:var(--s6) 0 var(--s5)">
+        <div style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--t);margin-bottom:var(--s3)">Para profissionais</div>
+        <h1 style="font-family:var(--fd);font-size:clamp(1.8rem,3vw,2.5rem);letter-spacing:-.02em;margin-bottom:var(--s3)">Anuncie seus imóveis.<br>Receba leads qualificados.</h1>
+        <p style="font-size:var(--t3);color:var(--cz);max-width:520px;margin:0 auto var(--s6)">A KAZA é o marketplace imobiliário do Oeste Baiano. Conecte-se a compradores reais da região sem pagar mensalidade.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s4);margin-bottom:var(--s7)">
+        ${[
+          ['ti-speakerphone','Anúncios gratuitos','Publique seus imóveis sem custo. Planos premium em breve para destaque.'],
+          ['ti-messages','Leads diretos no WhatsApp','Interessados falam diretamente com você pelo número cadastrado.'],
+          ['ti-radar','KAZA Radar','Seus imóveis aparecem para compradores com alertas ativos compatíveis.'],
+          ['ti-circle-dashed','KAZA Stories','Poste vídeos curtos dos seus imóveis e apareça no topo da home.'],
+          ['ti-layout-dashboard','Painel completo','Acompanhe visualizações, leads e status de cada anúncio.'],
+          ['ti-rosette-discount-check','Verificação CRECI','Perfil verificado gera mais confiança e melhora posicionamento.'],
+        ].map(([ic,t,d])=>`
+          <div style="background:#fff;border-radius:var(--r-lg);padding:var(--s5);border:1px solid rgba(30,58,47,.08)">
+            <i class="ti ${ic}" style="font-size:28px;color:var(--t);display:block;margin-bottom:var(--s3)"></i>
+            <div style="font-weight:700;color:var(--ch);margin-bottom:var(--s2)">${t}</div>
+            <div style="font-size:var(--t2);color:var(--cz);line-height:1.5">${d}</div>
+          </div>`).join('')}
+      </div>
+      <div style="text-align:center">
+        <button class="btn btn-primary btn-lg" onclick="go('anunciar')"><i class="ti ti-speakerphone"></i>Criar minha conta grátis</button>
+      </div>
+    `
+  },
+};
+
+function renderStaticPage(key){
+  const page = STATIC_PAGES[key];
+  if(!page) return go('home');
+  const root = document.getElementById('page-home') || document.querySelector('.page');
+  // Usar um container genérico
+  const container = document.createElement('div');
+  container.id = 'staticPageContainer';
+  container.style.cssText = 'min-height:100vh;padding:var(--s7) 0;';
+  container.innerHTML = `
+    <div class="cnt" style="max-width:720px">
+      <button onclick="history.back()" style="background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--t);font-weight:500;margin-bottom:var(--s5);font-family:var(--fb);font-size:var(--t2)">
+        <i class="ti ti-arrow-left"></i> Voltar
+      </button>
+      <article class="static-content">${page.content}</article>
+    </div>`;
+  // Mostrar em overlay sobre o site
+  container.style.cssText = 'position:fixed;inset:0;background:var(--a);z-index:100;overflow-y:auto;padding-top:64px';
+  document.body.appendChild(container);
+  document.title = page.title + ' | KAZA Imóveis';
+}
+
+/* ─── Dynamic OG / meta tags ─── */
+function updateOGTags({ title, description, image, url, type }){
+  const set = (id, val) => { const el=document.getElementById(id); if(el) el.setAttribute('content',val); };
+  const base = 'https://kaza-site.vercel.app';
+  const fullUrl = url ? base + url : base;
+  document.title = title || 'KAZA Imóveis — Oeste da Bahia';
+  set('metaDesc', description || '');
+  set('ogTitle',  title  || 'KAZA Imóveis');
+  set('ogDesc',   description || '');
+  set('ogUrl',    fullUrl);
+  set('ogType',   type || 'website');
+  set('ogImage',  image || base+'/og-default.jpg');
+  set('twTitle',  title  || 'KAZA Imóveis');
+  set('twDesc',   description || '');
+  set('twImage',  image || base+'/og-default.jpg');
+  const can = document.getElementById('canonical');
+  if(can) can.href = fullUrl;
+}
+
+function resetOGTags(){
+  updateOGTags({
+    title: 'KAZA Imóveis — Oeste da Bahia',
+    description: 'O marketplace imobiliário do Oeste Baiano. Casas, fazendas, lotes e imóveis comerciais.',
+    url: '/',
+  });
+}
+
 function renderDetailPg(id){
   const l = L.find(x => x.id === id);
-  if(!l){ location.hash = '#listings'; return; }
+  if(!l){ go('listings'); return; }
+
+  // Update OG meta tags for social sharing
+  const purposeStr = l.purpose === 'rent' ? 'para alugar' : 'à venda';
+  const priceStr   = fmt(l.price, l.purpose==='rent') || 'Consultar';
+  updateOGTags({
+    title:       `${l.title} — ${priceStr} | KAZA Imóveis`,
+    description: `${l.title}, ${purposeStr} em ${l.neigh||l.city} — ${l.city}. Veja fotos, localização e fale diretamente pelo WhatsApp.`,
+    image:       l.img || '',
+    url:         `/#detail-${l.id}`,
+    type:        'article',
+  });
 
   const root = document.getElementById('page-detail');
   const price = fmt(l.price, l.purpose==='rent');
@@ -3338,6 +3679,13 @@ function renderDetailPg(id){
 
   root.innerHTML = `
     <div class="detail-page-wrap page-enter">
+      <!-- Back button — mobile-first, desaparece no desktop -->
+      <div class="detail-back-bar">
+        <button class="detail-back-btn" onclick="history.length > 1 ? history.back() : go('listings')" aria-label="Voltar para resultados">
+          <i class="ti ti-arrow-left" aria-hidden="true"></i>
+          <span>Voltar para resultados</span>
+        </button>
+      </div>
       <div class="detail-gallery" id="detailGallery" data-imgs='${JSON.stringify(imgs)}' data-cur="0">
         <img class="gallery-main-img" id="galleryMain" src="${imgs[0]}" alt="${l.title}" loading="eager">
         <div class="gallery-overlay" aria-hidden="true"></div>
@@ -4368,48 +4716,88 @@ function ensureLeaflet(cb){
   document.head.appendChild(sc);
 }
 
-function initListingMap(res){
+async function initListingMap(res){
   const shell = document.getElementById('mapShell');
   if(!shell) return;
-  ensureLeaflet(() => {
-    const Lf = window.L_lf;
-    if(S._map){
-      S._map.remove();
-      S._map = null;
-    }
+
+  shell.innerHTML = '<div class="map-loading"><div class="sp"></div>Carregando mapa…</div>';
+
+  ensureLeaflet(async () => {
+    const Lf = window.L_lf || window.L;
+    if(!Lf) return;
+    if(S._map){ try{ S._map.remove(); }catch(e){} S._map = null; }
+
     shell.innerHTML = '';
-    const map = Lf.map(shell, {scrollWheelZoom:false}).setView([-12.1523, -44.9905], 9);
-    Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, attribution: '© OpenStreetMap'
-    }).addTo(map);
+    shell.style.height = shell.style.height || '70vh';
+
+    const map = Lf.map(shell, { scrollWheelZoom: true, zoomControl: true })
+      .setView([-12.1523, -44.9905], 10);
+    Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(map);
     S._map = map;
 
-    if(res.length === 0) return;
+    if(res.length === 0){ map.invalidateSize(); return; }
+
     const markers = [];
+
+    // Geocodificar imóveis sem coordenadas (em batch com delay)
+    const withCoords = [];
+    const needsGeo   = [];
     res.forEach(l => {
-      if(!l.lat || !l.lng) return;
-      const labelText = l.price >= 1e6 ? 'R$ ' + (l.price/1e6).toFixed(1).replace('.',',') + ' mi'
-                      : l.price >= 1e3 ? 'R$ ' + Math.round(l.price/1e3) + 'k'
-                      : 'R$ ' + l.price;
+      if(l.lat && l.lng) withCoords.push(l);
+      else needsGeo.push(l);
+    });
+
+    // Geocodificar até 10 imóveis sem coords (limitar para não sobrecarregar Nominatim)
+    for(const l of needsGeo.slice(0, 10)){
+      try{
+        const q = [l.neigh, l.city, 'Bahia', 'Brasil'].filter(Boolean).join(', ');
+        const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q='
+          + encodeURIComponent(q), { headers:{'Accept-Language':'pt-BR'} });
+        const d = await r.json();
+        if(d[0]){ withCoords.push({...l, lat:parseFloat(d[0].lat), lng:parseFloat(d[0].lon), _approx:true}); }
+      } catch(e){ /* omitir sem quebrar */ }
+    }
+
+    withCoords.forEach(l => {
+      if(!l.lat || !l.lng || isNaN(l.lat) || isNaN(l.lng)) return;
+
+      const priceStr = l.price
+        ? (l.price >= 1e6 ? 'R$ '+(l.price/1e6).toFixed(1).replace('.',',')+' mi'
+          : l.price >= 1e3 ? 'R$ '+Math.round(l.price/1e3)+'mil'
+          : 'R$ '+l.price)
+        : 'Consultar';
+
       const icon = Lf.divIcon({
         className: '',
-        html: `<div class="map-marker ${l.featured?'featured':''}">${labelText}</div>`,
-        iconSize: [60, 24],
-        iconAnchor: [30, 12],
+        html: `<div class="map-marker ${l.featured?'featured':''} ${l._approx?'approx':''}">${priceStr}</div>`,
+        iconSize:[90,28], iconAnchor:[45,14],
       });
-      const m = Lf.marker([l.lat, l.lng], {icon}).addTo(map);
-      m.bindPopup(`
-        <div class="map-pop-title">${l.title}</div>
-        <div class="map-pop-price">${fmt(l.price, l.purpose === 'rent')}</div>
-        <div class="map-pop-loc">${l.neigh} · ${l.city}</div>
-        <a class="map-pop-link" href="#detail-${l.id}">Ver detalhes →</a>
-      `);
+
+      const m = Lf.marker([l.lat, l.lng], { icon }).addTo(map);
+
+      const popContent = `
+        <div class="map-pop" onclick="openDetail('${l.id}')" style="cursor:pointer;min-width:200px">
+          ${l.img ? `<img src="${l.img}" alt="${l.title}" style="width:100%;height:110px;object-fit:cover;border-radius:6px;margin-bottom:8px" onerror="this.style.display='none'">` : ''}
+          <div style="font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:3px;line-height:1.3">${l.title}</div>
+          <div style="font-size:14px;font-weight:700;color:#C4622D;margin-bottom:4px">${fmt(l.price, l.purpose==='rent') || 'Consultar'}</div>
+          <div style="font-size:11px;color:#8a7f77;margin-bottom:8px"><i class="ti ti-map-pin" style="font-size:10px"></i> ${[l.neigh, l.city].filter(Boolean).join(' · ')}</div>
+          ${l._approx ? '<div style="font-size:10px;color:#b45309;margin-bottom:6px">📍 Localização aproximada</div>' : ''}
+          <div style="font-size:12px;font-weight:600;color:#C4622D">Ver imóvel →</div>
+        </div>`;
+
+      m.bindPopup(popContent, { maxWidth:220, minWidth:200 });
+      m.on('click', () => m.openPopup());
       markers.push(m);
     });
+
     if(markers.length){
       const group = Lf.featureGroup(markers);
-      map.fitBounds(group.getBounds().pad(0.2), {maxZoom: 12});
+      map.fitBounds(group.getBounds().pad(0.15), { maxZoom:14, animate:true });
     }
+
+    setTimeout(() => map.invalidateSize(), 200);
+    setTimeout(() => map.invalidateSize(), 600);
   });
 }
 
