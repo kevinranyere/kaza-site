@@ -1342,6 +1342,153 @@ footer.kz-footer{
 .static-content p{font-size:var(--t3);color:var(--cz);line-height:1.7;margin-bottom:var(--s3)}
 .static-content em{color:var(--cz);font-style:normal;font-size:var(--t2)}
 .static-content ul li{font-size:var(--t3);color:var(--cz);line-height:1.7;margin-bottom:var(--s2)}
+
+/* ─── Static page layout ─── */
+.page-static{background:var(--a)}
+
+.static-hero{
+  background:var(--v);color:#fff;
+  padding:var(--s7) 0 var(--s6);
+}
+.static-hero h1{
+  font-family:var(--fd);font-size:clamp(1.8rem,3vw,2.4rem);
+  letter-spacing:-.025em;margin-bottom:var(--s2);
+}
+.static-hero p{font-size:var(--t2);color:rgba(255,255,255,.6);margin:0}
+.static-tag{
+  display:inline-block;
+  font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.14em;
+  color:var(--tl);margin-bottom:var(--s3);
+}
+
+.static-body{
+  max-width:760px;padding:var(--s6) var(--s5);
+}
+.static-back{
+  display:inline-flex;align-items:center;gap:6px;
+  background:none;border:none;cursor:pointer;
+  font-family:var(--fb);font-size:var(--t2);font-weight:500;
+  color:var(--t);padding:0;margin-bottom:var(--s5);
+  transition:opacity .15s;
+}
+.static-back:hover{opacity:.75}
+.static-back i{font-size:16px}
+
+.static-sec h2{
+  font-family:var(--fd);font-size:var(--t4);color:var(--ch);
+  margin:var(--s6) 0 var(--s3);letter-spacing:-.01em;
+}
+.static-sec h2:first-child{margin-top:var(--s4)}
+.static-sec p{font-size:var(--t3);color:var(--cz);line-height:1.75;margin-bottom:var(--s3)}
+.static-sec ul{padding-left:var(--s4);margin-bottom:var(--s4)}
+.static-sec ul li{font-size:var(--t3);color:var(--cz);line-height:1.7;margin-bottom:var(--s2)}
+.static-sec ul li strong{color:var(--ch)}
+.static-link{background:none;border:none;cursor:pointer;color:var(--t);font-weight:500;font-family:inherit;font-size:inherit;padding:0;text-decoration:underline;text-underline-offset:2px}
+
+.static-highlight{
+  display:flex;align-items:flex-start;gap:var(--s3);
+  background:#fff;border:1px solid rgba(30,58,47,.1);border-left:3px solid var(--t);
+  border-radius:var(--r-md);padding:var(--s4);margin:var(--s4) 0 var(--s5);
+  font-size:var(--t2);color:var(--cm);line-height:1.6;
+}
+.static-highlight i{font-size:20px;color:var(--t);flex-shrink:0;margin-top:1px}
+
+.static-table{
+  width:100%;border-collapse:collapse;margin:var(--s4) 0;
+  font-size:var(--t2);
+}
+.static-table th{
+  text-align:left;padding:10px 14px;
+  font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--cz);background:#fff;border-bottom:2px solid rgba(30,58,47,.08);
+}
+.static-table td{
+  padding:10px 14px;color:var(--cm);border-bottom:1px solid rgba(30,58,47,.05);
+}
+.static-table tr:last-child td{border-bottom:none}
+.static-table tr:nth-child(even) td{background:rgba(245,239,230,.4)}
+
+/* ─── Corretores landing ─── */
+.crt-hero{
+  background:var(--v);color:#fff;
+  padding:var(--s8) 0;
+  position:relative;overflow:hidden;
+}
+.crt-hero::before{
+  content:'';position:absolute;right:-100px;top:-100px;
+  width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,rgba(232,132,90,.1),transparent 70%);
+  pointer-events:none;
+}
+.crt-tag{
+  font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.14em;
+  color:var(--tl);margin-bottom:var(--s4);display:block;
+}
+.crt-h1{
+  font-family:var(--fd);
+  font-size:clamp(2rem,4vw,3rem);
+  letter-spacing:-.03em;
+  line-height:1.1;margin-bottom:var(--s4);
+}
+.crt-h1 em{color:var(--tl);font-style:italic}
+.crt-sub{font-size:var(--t3);color:rgba(255,255,255,.65);max-width:540px;line-height:1.65}
+.crt-btn-outline{color:#fff;border-color:rgba(255,255,255,.3)}
+.crt-btn-outline:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.6)}
+
+.crt-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:var(--s4);
+}
+.crt-card{
+  background:#fff;border-radius:var(--r-lg);padding:var(--s5);
+  border:1px solid rgba(30,58,47,.07);
+  transition:box-shadow .2s,transform .2s;
+}
+.crt-card:hover{box-shadow:0 8px 28px rgba(30,58,47,.1);transform:translateY(-2px)}
+.crt-icon{
+  width:44px;height:44px;border-radius:10px;
+  background:var(--ts);display:flex;align-items:center;justify-content:center;
+  margin-bottom:var(--s4);
+}
+.crt-icon i{font-size:22px;color:var(--t)}
+.crt-card-tag{
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--t);margin-bottom:var(--s2);
+}
+.crt-card h3{font-family:var(--fd);font-size:var(--t4);color:var(--ch);margin-bottom:var(--s2);letter-spacing:-.01em}
+.crt-card p{font-size:var(--t2);color:var(--cz);line-height:1.6}
+
+.crt-steps{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:var(--s5);position:relative;
+}
+.crt-steps::before{
+  content:'';position:absolute;top:24px;left:40px;right:40px;height:1px;
+  background:rgba(30,58,47,.1);
+}
+@media(max-width:700px){.crt-steps::before{display:none}}
+.crt-step{text-align:center;position:relative}
+.crt-step-n{
+  width:48px;height:48px;border-radius:50%;
+  background:var(--v);color:#fff;
+  font-family:var(--fd);font-size:1.2rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto var(--s4);
+  position:relative;z-index:1;
+}
+.crt-step h3{font-family:var(--fd);font-size:var(--t4);color:var(--ch);margin-bottom:var(--s2);letter-spacing:-.01em}
+.crt-step p{font-size:var(--t2);color:var(--cz);line-height:1.6}
+
+.crt-cta{
+  background:var(--v);padding:var(--s8) 0;
+}
+
+@media(max-width:600px){
+  .static-body{padding:var(--s5) var(--s4)}
+  .crt-hero{padding:var(--s6) 0}
+  .static-table{display:block;overflow-x:auto}
+}
 .leaflet-popup-content{font-family:var(--fb)!important;margin:8px 12px!important}
 .leaflet-popup-content .map-pop-title{font-weight:600;font-size:var(--t2);margin-bottom:2px;color:var(--ch)}
 .leaflet-popup-content .map-pop-price{font-family:var(--fd);color:var(--t);font-size:var(--t4);font-weight:700}
@@ -2378,6 +2525,12 @@ select.rdr-fi{appearance:auto}
 <!-- ──────────── PAINEL PAGE (SPA) ──────────── -->
 <main class="page" id="page-painel" hidden></main>
 
+<!-- ──────────── PÁGINAS LEGAIS + CORRETORES ──────────── -->
+<main class="page page-static" id="page-termos"      hidden></main>
+<main class="page page-static" id="page-privacidade" hidden></main>
+<main class="page page-static" id="page-lgpd"        hidden></main>
+<main class="page page-static" id="page-corretores"  hidden></main>
+
 <!-- ──────────── FOOTER ──────────── -->
 <footer class="kz-footer">
   <div class="cnt">
@@ -3361,7 +3514,7 @@ const SORT_LABELS = {
 
 function route(){
   const hash = location.hash || '#home';
-  const allPages = ['home','listings','detail','radar','favoritos','login','anunciar','painel'];
+  const allPages = ['home','listings','detail','radar','favoritos','login','anunciar','painel','termos','privacidade','lgpd','corretores'];
   allPages.forEach(p => {
     const el = document.getElementById('page-' + p);
     if(el) el.hidden = true;
@@ -3376,6 +3529,10 @@ function route(){
   else if(hash === '#login' || hash === '#cadastro') page = 'login';
   else if(hash === '#anunciar') page = 'anunciar';
   else if(hash === '#painel') page = 'painel';
+  else if(hash === '#termos') page = 'termos';
+  else if(hash === '#privacidade') page = 'privacidade';
+  else if(hash === '#lgpd') page = 'lgpd';
+  else if(hash === '#corretores') page = 'corretores';
   else page = 'home';
 
   S.page = page;
@@ -3410,17 +3567,17 @@ function route(){
   });
 
   switch(page){
-    case 'listings':  renderListingsPg(); break;
-    case 'termos':      renderStaticPage('termos');     break;
+    case 'listings':    renderListingsPg(); break;
+    case 'termos':      renderStaticPage('termos');      break;
     case 'privacidade': renderStaticPage('privacidade'); break;
     case 'lgpd':        renderStaticPage('lgpd');        break;
     case 'corretores':  renderStaticPage('corretores');  break;
-    case 'detail':    if(detailId) renderDetailPg(detailId); break;
-    case 'radar':     renderRadarPg(); break;
-    case 'favoritos': renderFavoritosPg(); break;
-    case 'login':     renderLoginPg(); break;
-    case 'anunciar':  renderAnunciarPg(); break;
-    case 'painel':    renderPainelPg(); break;
+    case 'detail':      if(detailId) renderDetailPg(detailId); break;
+    case 'radar':       renderRadarPg(); break;
+    case 'favoritos':   renderFavoritosPg(); break;
+    case 'login':       renderLoginPg(); break;
+    case 'anunciar':    renderAnunciarPg(); break;
+    case 'painel':      renderPainelPg(); break;
   }
 }
 
@@ -3453,119 +3610,274 @@ async function trackLead(listingId, name, phone, message){
   }
 }
 
-/* ─── PÁGINAS ESTÁTICAS LEGAIS ─── */
-const STATIC_PAGES = {
-  termos: {
-    title: 'Termos de Uso',
-    content: `
-      <h1>Termos de Uso</h1>
-      <p><em>Última atualização: maio de 2025</em></p>
-      <h2>1. Aceitação</h2>
-      <p>Ao acessar ou usar o portal KAZA Imóveis, você concorda com estes Termos de Uso. Se não concordar, não utilize o serviço.</p>
-      <h2>2. Sobre a plataforma</h2>
-      <p>A KAZA Imóveis é um marketplace digital de intermediação imobiliária, conectando compradores, locatários e anunciantes na região do Oeste Baiano. Não somos uma imobiliária e não nos responsabilizamos pelos negócios realizados entre as partes.</p>
-      <h2>3. Cadastro de usuários</h2>
-      <p>Para anunciar imóveis, o usuário deve criar uma conta com dados verídicos. É proibido criar contas falsas, duplicadas ou em nome de terceiros sem autorização.</p>
-      <h2>4. Anúncios</h2>
-      <p>O anunciante é responsável pela veracidade das informações, fotos e preços publicados. A KAZA reserva o direito de remover anúncios que violem estas regras, contenham informações falsas ou infrinjam direitos de terceiros.</p>
-      <h2>5. Propriedade intelectual</h2>
-      <p>O conteúdo do site (marca, layout, código) é de propriedade da KAZA Imóveis. Imagens e textos de anúncios permanecem de propriedade dos respectivos anunciantes.</p>
-      <h2>6. Limitação de responsabilidade</h2>
-      <p>A KAZA não garante a disponibilidade contínua do serviço e não se responsabiliza por danos decorrentes de negociações entre usuários.</p>
-      <h2>7. Contato</h2>
-      <p>Dúvidas: contato@kazaimoveis.com.br</p>
-    `
-  },
-  privacidade: {
-    title: 'Política de Privacidade',
-    content: `
-      <h1>Política de Privacidade</h1>
-      <p><em>Última atualização: maio de 2025</em></p>
-      <h2>1. Dados coletados</h2>
-      <p>Coletamos: nome, e-mail, telefone (WhatsApp), dados de anúncios e coordenadas geográficas de imóveis. Cookies de sessão são usados para manter o login.</p>
-      <h2>2. Como usamos os dados</h2>
-      <p>Utilizamos seus dados para: exibir e gerenciar anúncios, conectar compradores e vendedores, enviar alertas do Radar (com seu consentimento), e melhorar a plataforma.</p>
-      <h2>3. Compartilhamento</h2>
-      <p>Não vendemos dados pessoais. Compartilhamos apenas o necessário para viabilizar contatos entre compradores e anunciantes (ex: WhatsApp do anunciante é visível para interessados no imóvel).</p>
-      <h2>4. Armazenamento</h2>
-      <p>Dados são armazenados em servidores seguros (Supabase, infraestrutura AWS). Adotamos criptografia em trânsito (HTTPS) e em repouso.</p>
-      <h2>5. Seus direitos</h2>
-      <p>Você pode: acessar, corrigir ou excluir seus dados a qualquer momento pelo painel ou por e-mail. Alertas do Radar podem ser cancelados a qualquer hora.</p>
-      <h2>6. Contato DPO</h2>
-      <p>privacidade@kazaimoveis.com.br</p>
-    `
-  },
-  lgpd: {
-    title: 'LGPD — Lei Geral de Proteção de Dados',
-    content: `
-      <h1>LGPD na KAZA Imóveis</h1>
-      <p><em>Em conformidade com a Lei nº 13.709/2018</em></p>
-      <h2>Base legal para tratamento</h2>
-      <p>Tratamos dados com base no consentimento (art. 7º, I), execução de contrato (art. 7º, V) e legítimo interesse (art. 7º, IX) para melhoria da plataforma.</p>
-      <h2>Dados tratados</h2>
-      <ul style="padding-left:1.5em;margin:12px 0">
-        <li>Identificação: nome, e-mail, CPF (opcional para verificação)</li>
-        <li>Contato: telefone/WhatsApp</li>
-        <li>Localização: endereço do imóvel (não do usuário)</li>
-        <li>Navegação: páginas visitadas, buscas realizadas</li>
-      </ul>
-      <h2>Direitos do titular</h2>
-      <p>Conforme art. 18 da LGPD, você tem direito a: confirmação de tratamento, acesso, correção, anonimização, portabilidade, eliminação e revogação de consentimento.</p>
-      <h2>Como exercer seus direitos</h2>
-      <p>Envie e-mail para <strong>privacidade@kazaimoveis.com.br</strong> com seu pedido. Responderemos em até 15 dias úteis.</p>
-      <h2>Encarregado (DPO)</h2>
-      <p>privacidade@kazaimoveis.com.br</p>
-    `
-  },
-  corretores: {
-    title: 'KAZA para Corretores',
-    content: `
-      <div style="text-align:center;padding:var(--s6) 0 var(--s5)">
-        <div style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--t);margin-bottom:var(--s3)">Para profissionais</div>
-        <h1 style="font-family:var(--fd);font-size:clamp(1.8rem,3vw,2.5rem);letter-spacing:-.02em;margin-bottom:var(--s3)">Anuncie seus imóveis.<br>Receba leads qualificados.</h1>
-        <p style="font-size:var(--t3);color:var(--cz);max-width:520px;margin:0 auto var(--s6)">A KAZA é o marketplace imobiliário do Oeste Baiano. Conecte-se a compradores reais da região sem pagar mensalidade.</p>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s4);margin-bottom:var(--s7)">
-        ${[
-          ['ti-speakerphone','Anúncios gratuitos','Publique seus imóveis sem custo. Planos premium em breve para destaque.'],
-          ['ti-messages','Leads diretos no WhatsApp','Interessados falam diretamente com você pelo número cadastrado.'],
-          ['ti-radar','KAZA Radar','Seus imóveis aparecem para compradores com alertas ativos compatíveis.'],
-          ['ti-circle-dashed','KAZA Stories','Poste vídeos curtos dos seus imóveis e apareça no topo da home.'],
-          ['ti-layout-dashboard','Painel completo','Acompanhe visualizações, leads e status de cada anúncio.'],
-          ['ti-rosette-discount-check','Verificação CRECI','Perfil verificado gera mais confiança e melhora posicionamento.'],
-        ].map(([ic,t,d])=>`
-          <div style="background:#fff;border-radius:var(--r-lg);padding:var(--s5);border:1px solid rgba(30,58,47,.08)">
-            <i class="ti ${ic}" style="font-size:28px;color:var(--t);display:block;margin-bottom:var(--s3)"></i>
-            <div style="font-weight:700;color:var(--ch);margin-bottom:var(--s2)">${t}</div>
-            <div style="font-size:var(--t2);color:var(--cz);line-height:1.5">${d}</div>
-          </div>`).join('')}
-      </div>
-      <div style="text-align:center">
-        <button class="btn btn-primary btn-lg" onclick="go('anunciar')"><i class="ti ti-speakerphone"></i>Criar minha conta grátis</button>
-      </div>
-    `
-  },
-};
-
+/* ─── PÁGINAS LEGAIS + CORRETORES ─── */
 function renderStaticPage(key){
-  const page = STATIC_PAGES[key];
-  if(!page) return go('home');
-  const root = document.getElementById('page-home') || document.querySelector('.page');
-  // Usar um container genérico
-  const container = document.createElement('div');
-  container.id = 'staticPageContainer';
-  container.style.cssText = 'min-height:100vh;padding:var(--s7) 0;';
-  container.innerHTML = `
-    <div class="cnt" style="max-width:720px">
-      <button onclick="history.back()" style="background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--t);font-weight:500;margin-bottom:var(--s5);font-family:var(--fb);font-size:var(--t2)">
-        <i class="ti ti-arrow-left"></i> Voltar
-      </button>
-      <article class="static-content">${page.content}</article>
-    </div>`;
-  // Mostrar em overlay sobre o site
-  container.style.cssText = 'position:fixed;inset:0;background:var(--a);z-index:100;overflow-y:auto;padding-top:64px';
-  document.body.appendChild(container);
-  document.title = page.title + ' | KAZA Imóveis';
+  const root = document.getElementById('page-' + key);
+  if(!root) return;
+  if(root.innerHTML.trim()) return; // já renderizado
+
+  const backBtn = `<button class="static-back" onclick="history.back()"><i class="ti ti-arrow-left"></i>Voltar</button>`;
+
+  const pages = {
+
+    /* ─────────── TERMOS DE USO ─────────── */
+    termos: () => {
+      document.title = 'Termos de Uso | KAZA Imóveis';
+      return `
+      <div class="static-hero"><div class="cnt"><div class="static-tag">Legal</div><h1>Termos de Uso</h1><p>Última atualização: maio de 2025</p></div></div>
+      <div class="cnt static-body">
+        ${backBtn}
+        <section class="static-sec">
+          <h2>1. Sobre a plataforma</h2>
+          <p>A KAZA Imóveis é um marketplace digital de intermediação imobiliária que conecta compradores, locatários e anunciantes na região do Oeste Baiano (Barreiras, São Desidério, Luís Eduardo Magalhães, Correntina e cidades vizinhas). Não somos uma imobiliária, corretora ou intermediária financeira. Não participamos diretamente das negociações entre as partes.</p>
+
+          <h2>2. Aceitação dos termos</h2>
+          <p>Ao acessar, navegar ou usar qualquer funcionalidade do portal KAZA Imóveis, você declara ter lido, compreendido e concordado integralmente com estes Termos de Uso e com nossa <button class="static-link" onclick="go('privacidade')">Política de Privacidade</button>. Se não concordar, por favor não utilize a plataforma.</p>
+
+          <h2>3. Cadastro e conta de usuário</h2>
+          <p>Para publicar anúncios, o usuário deve criar uma conta fornecendo nome, e-mail válido e senha. É proibido:</p>
+          <ul>
+            <li>Criar contas com dados falsos ou de terceiros</li>
+            <li>Manter múltiplas contas para o mesmo anunciante</li>
+            <li>Compartilhar credenciais de acesso</li>
+          </ul>
+          <p>O usuário é responsável por manter sua senha confidencial e por todas as atividades realizadas em sua conta.</p>
+
+          <h2>4. Publicação de anúncios</h2>
+          <p>Ao publicar um anúncio, o anunciante declara que:</p>
+          <ul>
+            <li>É proprietário ou está legalmente autorizado a negociar o imóvel</li>
+            <li>As informações, fotos e preços são verídicos e atualizados</li>
+            <li>Não há ônus, pendências judiciais ou restrições ocultas sobre o imóvel</li>
+            <li>As fotos utilizadas são de sua propriedade ou de uso livre</li>
+          </ul>
+          <p>A KAZA reserva o direito de revisar e remover anúncios que violem estas regras, contenham informações enganosas, infrinjam direitos de terceiros ou prejudiquem a experiência da plataforma.</p>
+
+          <h2>5. KAZA Radar</h2>
+          <p>O serviço Radar permite que compradores registrem suas preferências de busca e recebam notificações via WhatsApp quando surgir um imóvel compatível. Este serviço é gratuito e pode ser cancelado a qualquer momento pelo painel do usuário.</p>
+
+          <h2>6. KAZA Stories</h2>
+          <p>Anunciantes podem publicar vídeos curtos dos seus imóveis. O conteúdo deve ser verídico, relacionado ao imóvel anunciado e não pode conter material impróprio, enganoso ou ofensivo. A KAZA pode remover stories que violem estas regras.</p>
+
+          <h2>7. Propriedade intelectual</h2>
+          <p>A marca, logo, layout, código e identidade visual da KAZA Imóveis são de propriedade exclusiva da plataforma. As fotos e descrições dos anúncios permanecem de propriedade dos respectivos anunciantes, que concedem à KAZA licença não exclusiva para exibi-las na plataforma.</p>
+
+          <h2>8. Limitação de responsabilidade</h2>
+          <p>A KAZA não garante a disponibilidade ininterrupta do serviço e não se responsabiliza por: (a) danos resultantes de negociações entre usuários; (b) informações incorretas publicadas por anunciantes; (c) perda de negócios por indisponibilidade temporária da plataforma.</p>
+
+          <h2>9. Alterações nos termos</h2>
+          <p>Estes termos podem ser atualizados periodicamente. Alterações relevantes serão comunicadas aos usuários cadastrados por e-mail. O uso continuado da plataforma após as alterações implica aceitação dos novos termos.</p>
+
+          <h2>10. Foro e lei aplicável</h2>
+          <p>Estes Termos são regidos pela legislação brasileira. Fica eleito o foro da comarca de Barreiras — BA para dirimir quaisquer controvérsias.</p>
+
+          <h2>11. Contato</h2>
+          <p>Dúvidas sobre estes termos: <strong>juridico@kazaimoveis.com.br</strong></p>
+        </section>
+      </div>`;
+    },
+
+    /* ─────────── PRIVACIDADE ─────────── */
+    privacidade: () => {
+      document.title = 'Política de Privacidade | KAZA Imóveis';
+      return `
+      <div class="static-hero"><div class="cnt"><div class="static-tag">Legal</div><h1>Política de Privacidade</h1><p>Última atualização: maio de 2025</p></div></div>
+      <div class="cnt static-body">
+        ${backBtn}
+        <section class="static-sec">
+          <h2>1. Quais dados coletamos</h2>
+          <p>Coletamos apenas os dados necessários para o funcionamento da plataforma:</p>
+          <ul>
+            <li><strong>Dados de cadastro:</strong> nome, endereço de e-mail, senha (armazenada criptografada), telefone/WhatsApp</li>
+            <li><strong>Dados de anúncio:</strong> endereço do imóvel, coordenadas geográficas, fotos, descrição, preço</li>
+            <li><strong>Dados de navegação:</strong> páginas visitadas, buscas realizadas, imóveis favoritados</li>
+            <li><strong>Dados técnicos:</strong> endereço IP, tipo de dispositivo, navegador (para segurança e diagnóstico)</li>
+          </ul>
+          <p>Não coletamos dados financeiros, documentos pessoais ou informações de pagamento.</p>
+
+          <h2>2. Como usamos seus dados</h2>
+          <ul>
+            <li>Criar e gerenciar sua conta de anunciante</li>
+            <li>Exibir e gerenciar seus anúncios de imóveis</li>
+            <li>Conectar compradores interessados com anunciantes (via WhatsApp)</li>
+            <li>Enviar alertas do Radar (somente com seu consentimento explícito)</li>
+            <li>Melhorar a experiência e o algoritmo de recomendação da plataforma</li>
+            <li>Garantir a segurança e integridade da plataforma</li>
+          </ul>
+
+          <h2>3. Compartilhamento de dados</h2>
+          <p><strong>Não vendemos seus dados pessoais.</strong> Compartilhamos informações apenas quando necessário:</p>
+          <ul>
+            <li><strong>Com compradores interessados:</strong> o telefone/WhatsApp do anunciante é visível na página do imóvel, somente para quem clicar em "Falar no WhatsApp"</li>
+            <li><strong>Com provedores de serviço:</strong> infraestrutura de banco de dados (Supabase/AWS) e hospedagem (Vercel/Railway), sob contratos de confidencialidade</li>
+            <li><strong>Por obrigação legal:</strong> quando exigido por lei, ordem judicial ou autoridade competente</li>
+          </ul>
+
+          <h2>4. Armazenamento e segurança</h2>
+          <p>Seus dados são armazenados em servidores seguros com criptografia em trânsito (HTTPS/TLS 1.3) e em repouso. Senhas nunca são armazenadas em texto claro — utilizamos bcrypt com salt. Realizamos backups regulares e monitoramos acessos suspeitos.</p>
+
+          <h2>5. Retenção de dados</h2>
+          <p>Mantemos seus dados enquanto sua conta estiver ativa. Após a exclusão da conta, dados pessoais são removidos em até 30 dias. Dados de anúncios podem ser mantidos de forma anonimizada para fins estatísticos.</p>
+
+          <h2>6. Cookies</h2>
+          <p>Utilizamos cookies de sessão para manter seu login e preferências. Não utilizamos cookies de rastreamento de terceiros para publicidade. Você pode desativar cookies no navegador, mas isso afetará o funcionamento do login.</p>
+
+          <h2>7. Seus direitos</h2>
+          <p>A qualquer momento você pode:</p>
+          <ul>
+            <li>Acessar os dados que temos sobre você (painel → "Minha conta")</li>
+            <li>Corrigir informações incorretas</li>
+            <li>Cancelar alertas do Radar</li>
+            <li>Solicitar a exclusão completa da sua conta e dados</li>
+          </ul>
+          <p>Para exercer estes direitos, acesse o painel ou envie e-mail para <strong>privacidade@kazaimoveis.com.br</strong>.</p>
+
+          <h2>8. Menores de idade</h2>
+          <p>A plataforma não é destinada a menores de 18 anos. Não coletamos intencionalmente dados de menores.</p>
+
+          <h2>9. Contato</h2>
+          <p>Encarregado de Proteção de Dados (DPO): <strong>privacidade@kazaimoveis.com.br</strong></p>
+        </section>
+      </div>`;
+    },
+
+    /* ─────────── LGPD ─────────── */
+    lgpd: () => {
+      document.title = 'LGPD | KAZA Imóveis';
+      return `
+      <div class="static-hero"><div class="cnt"><div class="static-tag">Legal</div><h1>LGPD na KAZA Imóveis</h1><p>Em conformidade com a Lei nº 13.709/2018 — Lei Geral de Proteção de Dados</p></div></div>
+      <div class="cnt static-body">
+        ${backBtn}
+        <section class="static-sec">
+          <div class="static-highlight">
+            <i class="ti ti-shield-check"></i>
+            <div>A KAZA Imóveis respeita a Lei Geral de Proteção de Dados (LGPD). Seus dados são tratados com transparência, segurança e finalidade legítima.</div>
+          </div>
+
+          <h2>Bases legais para tratamento</h2>
+          <p>Tratamos seus dados pessoais com amparo nas seguintes bases legais da LGPD (art. 7º):</p>
+          <ul>
+            <li><strong>Consentimento (inciso I):</strong> para envio de alertas do Radar via WhatsApp e comunicações de marketing</li>
+            <li><strong>Execução de contrato (inciso V):</strong> para gerenciar sua conta e exibir seus anúncios</li>
+            <li><strong>Legítimo interesse (inciso IX):</strong> para melhorar a plataforma, segurança e experiência do usuário</li>
+          </ul>
+
+          <h2>Dados pessoais tratados</h2>
+          <table class="static-table">
+            <thead><tr><th>Dado</th><th>Finalidade</th><th>Base legal</th></tr></thead>
+            <tbody>
+              <tr><td>Nome e e-mail</td><td>Identificação e autenticação</td><td>Contrato</td></tr>
+              <tr><td>Telefone/WhatsApp</td><td>Contato entre comprador e vendedor</td><td>Contrato</td></tr>
+              <tr><td>Endereço do imóvel</td><td>Exibição e localização no mapa</td><td>Contrato</td></tr>
+              <tr><td>Preferências de busca (Radar)</td><td>Envio de alertas personalizados</td><td>Consentimento</td></tr>
+              <tr><td>Histórico de navegação</td><td>Melhoria da plataforma</td><td>Legítimo interesse</td></tr>
+            </tbody>
+          </table>
+
+          <h2>Direitos do titular (art. 18 LGPD)</h2>
+          <p>Você tem direito a:</p>
+          <ul>
+            <li><strong>Confirmação:</strong> saber se tratamos seus dados</li>
+            <li><strong>Acesso:</strong> obter cópia dos seus dados</li>
+            <li><strong>Correção:</strong> atualizar dados incompletos ou incorretos</li>
+            <li><strong>Anonimização ou bloqueio:</strong> limitar o uso de dados desnecessários</li>
+            <li><strong>Portabilidade:</strong> receber seus dados em formato estruturado</li>
+            <li><strong>Eliminação:</strong> excluir dados tratados com base em consentimento</li>
+            <li><strong>Revogação do consentimento:</strong> cancelar autorização a qualquer momento</li>
+            <li><strong>Informação:</strong> saber com quem compartilhamos seus dados</li>
+          </ul>
+
+          <h2>Como exercer seus direitos</h2>
+          <p>Envie e-mail para <strong>privacidade@kazaimoveis.com.br</strong> com o assunto "LGPD — [Tipo de solicitação]" e responderemos em até <strong>15 dias úteis</strong>.</p>
+
+          <h2>Encarregado (DPO)</h2>
+          <p>Nome: Equipe KAZA Imóveis<br>E-mail: <strong>privacidade@kazaimoveis.com.br</strong></p>
+
+          <h2>Autoridade nacional</h2>
+          <p>Caso não sejamos capazes de resolver sua solicitação, você pode contatar a <strong>ANPD</strong> (Autoridade Nacional de Proteção de Dados) em <a href="https://www.gov.br/anpd" target="_blank" rel="noopener" style="color:var(--t)">gov.br/anpd</a>.</p>
+        </section>
+      </div>`;
+    },
+
+    /* ─────────── CORRETORES ─────────── */
+    corretores: () => {
+      document.title = 'Para Corretores | KAZA Imóveis';
+      return `
+      <!-- Hero corretores -->
+      <section class="crt-hero">
+        <div class="cnt">
+          <div class="crt-tag">Para profissionais</div>
+          <h1 class="crt-h1">Anuncie seus imóveis.<br>Receba leads <em>qualificados</em>.</h1>
+          <p class="crt-sub">A KAZA é o marketplace imobiliário do Oeste Baiano. Conecte-se a compradores reais da região, com painel completo e notificações no WhatsApp — sem mensalidade.</p>
+          <div style="display:flex;gap:var(--s3);flex-wrap:wrap;margin-top:var(--s5)">
+            <button class="btn btn-primary btn-lg" onclick="go('anunciar')"><i class="ti ti-speakerphone"></i>Criar conta grátis</button>
+            <button class="btn btn-outline btn-lg crt-btn-outline" onclick="go('login')"><i class="ti ti-login"></i>Já tenho conta</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Benefícios -->
+      <section class="sec" style="padding-top:var(--s7)">
+        <div class="cnt">
+          <div style="text-align:center;margin-bottom:var(--s7)">
+            <div class="label-caps" style="margin-bottom:var(--s3)">Por que a KAZA</div>
+            <h2 style="font-family:var(--fd);font-size:clamp(1.5rem,2.5vw,2rem);letter-spacing:-.02em">Tudo que você precisa para vender mais</h2>
+          </div>
+          <div class="crt-grid">
+            ${[
+              ['ti-speakerphone','Anúncios gratuitos','Publique quantos imóveis quiser sem custo. Planos de destaque em breve para aumentar visibilidade.','Grátis para sempre'],
+              ['ti-messages','Leads diretos no WhatsApp','Compradores interessados falam diretamente com você pelo número cadastrado. Sem intermediários.','Contato direto'],
+              ['ti-radar','KAZA Radar','Seus imóveis aparecem automaticamente para compradores com alertas compatíveis ativados. Sem precisar fazer nada.','Notificação automática'],
+              ['ti-circle-dashed','KAZA Stories','Grave um vídeo curto do imóvel e apareça no topo da home para todos os visitantes.','Máxima visibilidade'],
+              ['ti-layout-dashboard','Painel completo','Acompanhe visualizações, leads recebidos e status de cada anúncio em tempo real.','Dados em tempo real'],
+              ['ti-rosette-discount-check','Perfil verificado CRECI','Cadastre seu CRECI e ganhe o selo de verificação. Gera mais confiança e melhora sua posição nos resultados.','Mais credibilidade'],
+            ].map(([ic,t,d,tag])=>`
+              <div class="crt-card">
+                <div class="crt-icon"><i class="ti ${ic}"></i></div>
+                <div class="crt-card-tag">${tag}</div>
+                <h3>${t}</h3>
+                <p>${d}</p>
+              </div>`).join('')}
+          </div>
+        </div>
+      </section>
+
+      <!-- Como funciona -->
+      <section class="sec" style="background:#fff;padding:var(--s7) 0">
+        <div class="cnt">
+          <div style="text-align:center;margin-bottom:var(--s7)">
+            <div class="label-caps" style="margin-bottom:var(--s3)">Simples assim</div>
+            <h2 style="font-family:var(--fd);font-size:clamp(1.5rem,2.5vw,2rem);letter-spacing:-.02em">Comece em menos de 5 minutos</h2>
+          </div>
+          <div class="crt-steps">
+            ${[
+              ['1','Crie sua conta','Nome, e-mail e senha. Ou entre com Google em um clique.'],
+              ['2','Publique seu imóvel','Preencha o wizard de 5 etapas com título, preço, fotos e localização.'],
+              ['3','Aguarde aprovação','Nossa equipe revisa e aprova o anúncio em até 24h.'],
+              ['4','Receba leads','Compradores interessados falam diretamente no seu WhatsApp.'],
+            ].map(([n,t,d])=>`
+              <div class="crt-step">
+                <div class="crt-step-n">${n}</div>
+                <h3>${t}</h3>
+                <p>${d}</p>
+              </div>`).join('')}
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA final -->
+      <section class="crt-cta">
+        <div class="cnt" style="text-align:center">
+          <h2 style="font-family:var(--fd);font-size:clamp(1.5rem,2.5vw,2rem);color:#fff;letter-spacing:-.02em;margin-bottom:var(--s4)">Pronto para anunciar no Oeste Baiano?</h2>
+          <p style="color:rgba(255,255,255,.7);max-width:480px;margin:0 auto var(--s5)">Crie sua conta grátis agora e publique seu primeiro imóvel em menos de 5 minutos.</p>
+          <button class="btn btn-primary btn-lg" onclick="go('anunciar')"><i class="ti ti-speakerphone"></i>Criar conta grátis</button>
+        </div>
+      </section>`;
+    },
+  };
+
+  const html = pages[key]?.();
+  if(html) root.innerHTML = html;
 }
 
 /* ─── Dynamic OG / meta tags ─── */
