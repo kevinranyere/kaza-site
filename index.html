@@ -184,16 +184,43 @@ nav.navbar{
 
 /* ─────────────── HERO ─────────────── */
 .hero{
-  background:var(--v);color:#fff;
+  background:
+    /* Overlay: verde escuro → transparente da esquerda para direita */
+    linear-gradient(
+      105deg,
+      rgba(5,28,20,.95)  0%,
+      rgba(5,28,20,.88) 30%,
+      rgba(8,33,23,.65) 55%,
+      rgba(8,33,23,.28) 80%,
+      rgba(8,33,23,.12) 100%
+    ),
+    /* Imagem de fundo */
+    url('hero-bg.jpg') center/cover no-repeat;
+  color:#fff;
   padding:var(--s8) 0 var(--s7);
   position:relative;overflow:hidden;
 }
 .hero::before{
   content:'';position:absolute;inset:0;pointer-events:none;
+  /* Textura sutil + glow laranja mantidos */
   background:
-    radial-gradient(ellipse 70% 50% at 75% 30%,rgba(196,98,45,.12),transparent 60%),
-    radial-gradient(circle at 1px 1px,rgba(255,255,255,.04) 1px,transparent 0);
+    radial-gradient(ellipse 70% 50% at 75% 30%,rgba(196,98,45,.10),transparent 60%),
+    radial-gradient(circle at 1px 1px,rgba(255,255,255,.03) 1px,transparent 0);
   background-size:auto,28px 28px;
+}
+@media(max-width:720px){
+  .hero{
+    background:
+      /* Mobile: overlay mais forte para leitura */
+      linear-gradient(
+        180deg,
+        rgba(5,28,20,.93)  0%,
+        rgba(5,28,20,.88) 50%,
+        rgba(5,28,20,.80) 100%
+      ),
+      /* foco na casa — posição mais à direita/baixo */
+      url('hero-bg.jpg') 68% center/cover no-repeat;
+  }
 }
 .hero>.cnt{position:relative}
 .hero-eyebrow{
