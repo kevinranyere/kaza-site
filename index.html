@@ -2134,41 +2134,218 @@ select.rdr-fi{appearance:auto}
 /* ═══════════════════════════════════════
    STORIES VIEWER — INSTAGRAM/TIKTOK STYLE
 ═══════════════════════════════════════ */
-.sv-overlay{position:fixed;inset:0;z-index:700;background:#000;display:flex;align-items:center;justify-content:center}
-.sv-wrap{position:relative;width:100%;max-width:420px;height:100vh;height:100dvh;overflow:hidden;background:#000}
-.sv-progress-row{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;gap:2px;padding:calc(env(safe-area-inset-top,12px) + 8px) 10px 0}
-.sv-bar{flex:1;height:2px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden}
-.sv-bar-fill{height:100%;background:#fff;border-radius:99px;width:0%}
-.sv-header{position:absolute;top:calc(env(safe-area-inset-top,0px) + 20px);left:0;right:0;z-index:10;display:flex;align-items:center;gap:10px;padding:10px 12px 0}
-.sv-avatar{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);overflow:hidden;flex-shrink:0;background:var(--t);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff;font-family:var(--fd)}
+/* ══════════════════════════════════════
+   KAZA STORIES VIEWER — PREMIUM
+══════════════════════════════════════ */
+.sv-overlay{
+  position:fixed;inset:0;z-index:700;
+  background:#000;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* Wrap — full screen on mobile, 390px constrained on desktop */
+.sv-wrap{
+  position:relative;
+  width:100%;max-width:390px;
+  height:100vh;height:100dvh;
+  overflow:hidden;background:#000;
+  user-select:none;-webkit-user-select:none;
+}
+
+/* ── Progress bars ── */
+.sv-progress-row{
+  position:absolute;
+  top:0;left:0;right:0;z-index:20;
+  display:flex;gap:3px;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 0;
+}
+.sv-bar{
+  flex:1;height:2.5px;border-radius:99px;
+  background:rgba(255,255,255,.3);
+  overflow:hidden;
+}
+.sv-bar-fill{
+  height:100%;width:0%;
+  background:#fff;border-radius:99px;
+  transition:width linear;
+  will-change:width;
+}
+
+/* ── Header ── */
+.sv-header{
+  position:absolute;
+  top:calc(env(safe-area-inset-top,0px) + 22px);
+  left:0;right:0;z-index:20;
+  display:flex;align-items:center;gap:10px;
+  padding:12px 14px 0;
+}
+.sv-avatar{
+  width:36px;height:36px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.9);
+  overflow:hidden;flex-shrink:0;
+  background:var(--t);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:700;color:#fff;
+}
 .sv-avatar img{width:100%;height:100%;object-fit:cover}
 .sv-user{flex:1;min-width:0}
-.sv-user-name{font-size:13px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sv-user-time{font-size:11px;color:rgba(255,255,255,.6);margin-top:1px}
-.sv-close{width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;cursor:pointer;border:none;flex-shrink:0}
-.sv-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
-.sv-tap-left {position:absolute;left:0; top:80px;width:30%;height:calc(100% - 220px);z-index:5}
-.sv-tap-right{position:absolute;right:0;top:80px;width:30%;height:calc(100% - 220px);z-index:5}
-.sv-mute{position:absolute;top:calc(env(safe-area-inset-top,0px) + 70px);right:12px;z-index:11;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;cursor:pointer;border:none}
-.sv-footer{position:absolute;bottom:0;left:0;right:0;z-index:10;padding:50px 14px calc(20px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,rgba(0,0,0,.85) 0%,rgba(0,0,0,.4) 55%,transparent 100%)}
-.sv-caption{font-size:14px;color:#fff;line-height:1.5;margin-bottom:12px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
-.sv-listing-card{background:rgba(255,255,255,.1);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:background .15s}
-.sv-listing-card:active{background:rgba(255,255,255,.2)}
-.sv-listing-img{width:46px;height:46px;border-radius:8px;object-fit:cover;flex-shrink:0;border:1px solid rgba(255,255,255,.15)}
+.sv-user-name{
+  font-size:13px;font-weight:700;color:#fff;
+  text-shadow:0 1px 6px rgba(0,0,0,.7);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.sv-user-time{font-size:11px;color:rgba(255,255,255,.65);margin-top:1px}
+.sv-controls{display:flex;align-items:center;gap:8px}
+.sv-btn{
+  width:34px;height:34px;border-radius:50%;
+  background:rgba(0,0,0,.3);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:#fff;cursor:pointer;border:none;
+  flex-shrink:0;transition:background .15s;
+}
+.sv-btn:active{background:rgba(0,0,0,.55)}
+
+/* ── Media ── */
+.sv-video{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  object-fit:cover;display:block;background:#000;
+}
+.sv-image{/* fallback for listing-ring stories */
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  object-fit:cover;display:block;
+}
+
+/* Tap zones — left 33% / right 67% like Instagram */
+.sv-tap-left{
+  position:absolute;left:0;top:0;
+  width:33%;height:100%;z-index:10;cursor:pointer;
+}
+.sv-tap-right{
+  position:absolute;right:0;top:0;
+  width:67%;height:100%;z-index:10;cursor:pointer;
+}
+
+/* ── Footer gradient + card ── */
+.sv-footer{
+  position:absolute;bottom:0;left:0;right:0;z-index:15;
+  padding:80px 14px calc(env(safe-area-inset-bottom,0px) + 20px);
+  background:linear-gradient(
+    to top,
+    rgba(0,0,0,.88) 0%,
+    rgba(0,0,0,.5) 40%,
+    rgba(0,0,0,.15) 70%,
+    transparent 100%
+  );
+  pointer-events:none;
+}
+.sv-caption{
+  font-size:14px;color:rgba(255,255,255,.9);
+  line-height:1.55;margin-bottom:14px;
+  text-shadow:0 1px 4px rgba(0,0,0,.6);
+  pointer-events:none;
+}
+
+/* ── Listing card — premium glass ── */
+.sv-listing-card{
+  background:rgba(255,255,255,.12);
+  backdrop-filter:blur(20px) saturate(1.4);
+  -webkit-backdrop-filter:blur(20px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:16px;
+  padding:12px 14px;
+  display:flex;align-items:center;gap:12px;
+  cursor:pointer;
+  pointer-events:all;
+  transition:background .15s,transform .12s;
+  animation:svCardSlideUp .35s cubic-bezier(.34,1.18,.64,1) both;
+}
+.sv-listing-card:active{
+  background:rgba(255,255,255,.22);
+  transform:scale(.98);
+}
+@keyframes svCardSlideUp{
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:none}
+}
+.sv-listing-img{
+  width:52px;height:52px;border-radius:10px;
+  object-fit:cover;flex-shrink:0;
+  border:1.5px solid rgba(255,255,255,.2);
+}
 .sv-listing-info{flex:1;min-width:0}
-.sv-listing-title{font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
-.sv-listing-price{font-size:11px;color:rgba(255,255,255,.7)}
-.sv-listing-cta{background:var(--t);color:#fff;font-size:11px;font-weight:700;padding:6px 12px;border-radius:8px;white-space:nowrap;flex-shrink:0}
-.sv-paused-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9;background:rgba(0,0,0,.4);width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;opacity:0;transition:opacity .2s;pointer-events:none}
+.sv-listing-title{
+  font-size:13px;font-weight:700;color:#fff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  margin-bottom:3px;text-shadow:0 1px 3px rgba(0,0,0,.3);
+}
+.sv-listing-loc{font-size:11px;color:rgba(255,255,255,.65);margin-bottom:2px}
+.sv-listing-price{
+  font-size:13px;font-weight:700;
+  color:var(--tl);text-shadow:0 1px 3px rgba(0,0,0,.3);
+}
+.sv-listing-cta{
+  background:var(--t);color:#fff;
+  font-size:11.5px;font-weight:700;
+  padding:8px 14px;border-radius:10px;
+  white-space:nowrap;flex-shrink:0;
+  box-shadow:0 2px 12px rgba(196,98,45,.4);
+  letter-spacing:.01em;
+}
+
+/* ── Paused indicator ── */
+.sv-paused-icon{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);z-index:14;
+  background:rgba(0,0,0,.45);backdrop-filter:blur(6px);
+  width:60px;height:60px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;color:#fff;
+  opacity:0;transition:opacity .15s;pointer-events:none;
+}
 .sv-paused-icon.visible{opacity:1}
-/* Story upload modal */
-.story-upload-modal{position:fixed;inset:0;z-index:800;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center}
-.story-upload-sheet{background:#fff;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:var(--s6) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom,0px));width:100%;max-width:500px;animation:shareUp .25s cubic-bezier(.34,1.18,.64,1);max-height:90vh;overflow-y:auto}
-.story-drop-zone{border:2px dashed #e8e0d4;border-radius:var(--r-lg);padding:var(--s7) var(--s4);text-align:center;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+
+/* ── Loading skeleton ── */
+.sv-loading{
+  position:absolute;inset:0;z-index:5;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:#0a0a0a;gap:12px;
+}
+.sv-loading-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);animation:svDotPulse 1.2s ease-in-out infinite}
+.sv-loading-dot:nth-child(2){animation-delay:.2s}
+.sv-loading-dot:nth-child(3){animation-delay:.4s}
+@keyframes svDotPulse{0%,80%,100%{opacity:.3}40%{opacity:1}}
+
+/* ── Story upload modal ── */
+.story-upload-modal{
+  position:fixed;inset:0;z-index:800;
+  background:rgba(0,0,0,.6);backdrop-filter:blur(4px);
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.story-upload-sheet{
+  background:#fff;border-radius:var(--r-xl) var(--r-xl) 0 0;
+  padding:var(--s5) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom,0px));
+  width:100%;max-width:500px;
+  animation:slideUp .28s cubic-bezier(.34,1.18,.64,1);
+  max-height:92vh;overflow-y:auto;
+}
+.story-drop-zone{
+  border:2px dashed #e8e0d4;border-radius:var(--r-lg);
+  padding:var(--s7) var(--s4);text-align:center;
+  cursor:pointer;transition:all .15s;position:relative;overflow:hidden;
+}
 .story-drop-zone:hover,.story-drop-zone.drag-over{border-color:var(--t);background:#fff8f5}
 .story-drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
-.story-video-preview{width:100%;max-height:240px;border-radius:var(--r-md);object-fit:cover;margin-bottom:var(--s3);display:none}
-@media(max-width:420px){.sv-wrap{max-width:100%}}
+.story-video-preview{
+  width:100%;max-height:260px;border-radius:var(--r-md);
+  object-fit:cover;margin-bottom:var(--s3);display:none;
+}
+
+@media(max-width:420px){
+  .sv-wrap{max-width:100%}
+  .sv-footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
+}
 .wiz-wrap{min-height:calc(100vh - 64px);background:var(--a);padding:var(--s6) var(--s4) var(--s8)}
 .wiz-card{background:#fff;border-radius:var(--r-xl);padding:var(--s6);max-width:640px;margin:0 auto;box-shadow:var(--sh-sm);border:1px solid rgba(30,58,47,.06)}
 .wiz-progress{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s6)}
@@ -3175,14 +3352,6 @@ function renderStories(){
       : addBtn;  // apenas botão "+" se não há nada
 
   row.innerHTML = content;
-}
-
-function openStory(id){
-  S.storiesSeen[id] = true;
-  localStorage.setItem('kaza_stories_seen', JSON.stringify(S.storiesSeen));
-  const idx = STORIES_DATA.findIndex(s => s.id === id);
-  if(idx >= 0) openStoryViewer(STORIES_DATA, idx);
-  else showToast('Story não encontrado','error');
 }
 
 function openListingStory(id){
@@ -6247,220 +6416,36 @@ function updateNavLoginBtn(name){
   if(bnLogin){ bnLogin.querySelector('i').className = 'ti ti-user-circle'; bnLogin.lastChild.textContent = name.split(' ')[0]; }
 }
 
-/* ═══════════════════════════════════════
-   STORIES VIEWER
-═══════════════════════════════════════ */
-let svState = { stories:[], idx:0, timer:null, muted:false };
+/* ══════════════════════════════════════
+   KAZA STORIES VIEWER — PREMIUM
+   Instagram-style: fullscreen, autoplay,
+   progress bars, preload, tap nav, hold pause
+══════════════════════════════════════ */
+
+let svState = {
+  stories: [], idx: 0,
+  timer: null, raf: null,
+  paused: false, muted: false,
+  startPct: 0, startTs: 0, totalMs: 0,
+};
 
 function openStoryViewer(stories, startIdx){
-  svState = { stories, idx: startIdx || 0, timer:null, muted:false };
-  renderStoryViewer();
-}
-
-function renderStoryViewer(){
-  document.querySelector('.sv-overlay')?.remove();
-  const { stories, idx, muted } = svState;
-  const s = stories[idx];
-  if(!s) return;
-
-  const advertiser = s.users || {};
-  const listing    = s.listings;
-  const name = advertiser.agency_name || advertiser.name || 'KAZA Imóveis';
-  const initials = name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
-  const timeAgo = s.created_at ? daysSince(s.created_at) : '';
-  const listingPhotos = listing?.listing_photos || [];
-  const listingCover = listingPhotos.find(p=>p.is_cover)?.url || listingPhotos[0]?.url;
-  const hasListing = !!listing;
-
-  const overlay = document.createElement('div');
-  overlay.className = 'sv-overlay';
-  overlay.setAttribute('role','dialog');
-  overlay.setAttribute('aria-modal','true');
-  overlay.setAttribute('aria-label','KAZA Stories');
-
-  overlay.innerHTML = `
-    <div class="sv-wrap" id="svWrap">
-      <div class="sv-progress-row" id="svProgressRow">
-        ${stories.map((_,i)=>`<div class="sv-bar" id="svBar${i}"><div class="sv-bar-fill" id="svFill${i}"></div></div>`).join('')}
-      </div>
-      <div class="sv-header">
-        <div class="sv-avatar">
-          ${advertiser.avatar_url?`<img src="${advertiser.avatar_url}" alt="${name}">`:initials}
-        </div>
-        <div class="sv-user">
-          <div class="sv-user-name">${name}</div>
-          <div class="sv-user-time">${timeAgo}</div>
-        </div>
-        <button class="sv-close" onclick="closeStoryViewer()" aria-label="Fechar">
-          <i class="ti ti-x" aria-hidden="true"></i>
-        </button>
-      </div>
-
-      <video class="sv-video" id="svVideo"
-        preload="auto"
-        poster="${s.thumb_url||''}"
-      ></video>
-
-      <div class="sv-tap-left"  onclick="svNavigate(-1)" aria-label="Story anterior"></div>
-      <div class="sv-tap-right" onclick="svNavigate(1)"  aria-label="Próximo story"></div>
-
-      <button class="sv-mute ${hasListing?'':'sv-mute-nolisting'}" id="svMuteBtn" onclick="svToggleMute()" aria-label="${muted?'Ativar':'Silenciar'} som">
-        <i class="ti ${muted?'ti-volume-3':'ti-volume'}" aria-hidden="true"></i>
-      </button>
-
-      <div class="sv-footer">
-        ${s.caption?`<div class="sv-caption">${s.caption}</div>`:''}
-        ${hasListing?`
-          <div class="sv-listing-card" onclick="closeStoryViewer();go('detail-${listing.id}')">
-            ${listingCover
-              ?`<img class="sv-listing-img" src="${listingCover}" alt="${listing.title}" loading="lazy">`
-              :`<div class="sv-listing-img" style="background:rgba(30,58,47,.6);display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:8px;flex-shrink:0"><i class="ti ti-home" style="color:#fff;font-size:18px" aria-hidden="true"></i></div>`}
-            <div class="sv-listing-info">
-              <div class="sv-listing-title">${listing.title}</div>
-              <div class="sv-listing-price">${listing.price?fmt(listing.price,listing.purpose==='rent'):''} · ${listing.city||''}</div>
-            </div>
-            <div class="sv-listing-cta">Ver imóvel</div>
-          </div>` : ''}
-      </div>
-    </div>
-  `;
-
-  document.body.appendChild(overlay);
-
-  // Fill past bars
-  for(let i=0; i<idx; i++){
-    const f = document.getElementById('svFill'+i);
-    if(f) f.style.width = '100%';
-  }
-
-  // Setup video via JS for iOS compatibility
-  const video = document.getElementById('svVideo');
-  if(video){
-    // iOS requires these set via JS, not just HTML attributes
-    video.playsInline = true;
-    video.setAttribute('playsinline','');
-    video.setAttribute('webkit-playsinline','');
-    video.muted = muted;
-    video.src = s.video_url;
-
-    let progressStarted = false;
-    const startProgress = () => {
-      if(progressStarted) return;
-      progressStarted = true;
-      svStartProgress(video.duration || s.duration || 15);
-    };
-
-    video.addEventListener('loadedmetadata', startProgress);
-    video.addEventListener('playing', startProgress);  // fallback: start when actually playing
-    video.addEventListener('ended', () => svNavigate(1));
-
-    // Fallback: if metadata doesn't load in 3s, start anyway
-    setTimeout(() => {
-      if(!progressStarted){
-        progressStarted = true;
-        svStartProgress(s.duration || 15);
-      }
-    }, 3000);
-
-    video.play().catch(() => {
-      // Autoplay blocked → try muted
-      video.muted = true;
-      svState.muted = true;
-      const btn = document.getElementById('svMuteBtn');
-      if(btn) btn.innerHTML = '<i class="ti ti-volume-3" aria-hidden="true"></i>';
-      video.play().catch(()=>{});
-    });
-  }
-
-  // Register view
-  apiFetch('/stories/'+s.id+'/view', {method:'POST'}).catch(()=>{});
-
-  // Keyboard
-  const onKey = e => {
-    if(e.key==='Escape')      closeStoryViewer();
-    if(e.key==='ArrowRight')  svNavigate(1);
-    if(e.key==='ArrowLeft')   svNavigate(-1);
+  if(!stories.length) return;
+  // Cleanup any previous viewer
+  closeStoryViewer(false);
+  svState = {
+    stories, idx: startIdx || 0,
+    timer:null, raf:null,
+    paused:false, muted: svState.muted||false,
+    startPct:0, startTs:0, totalMs:0,
   };
-  overlay._onKey = onKey;
-  document.addEventListener('keydown', onKey);
-
-  // Touch swipe + long press pause
-  let touchX = 0, touchT = 0, holdTimer = null;
-  const wrap = document.getElementById('svWrap');
-  if(wrap){
-    wrap.addEventListener('touchstart', e => {
-      touchX = e.touches[0].clientX;
-      touchT = Date.now();
-      // Long press: pause video
-      holdTimer = setTimeout(() => {
-        video && video.pause();
-        if(svState.timer) clearInterval(svState.timer);
-      }, 400);
-    }, {passive:true});
-    wrap.addEventListener('touchend', e => {
-      clearTimeout(holdTimer);
-      const dt = Date.now() - touchT;
-      if(dt > 350){
-        // Was long press — resume
-        video && video.play().catch(()=>{});
-        svStartProgress(video ? (video.duration || s.duration || 15) * (1 - (video.currentTime / (video.duration||15))) : s.duration||15);
-        return;
-      }
-      const dx = e.changedTouches[0].clientX - touchX;
-      if(Math.abs(dx) > 60) svNavigate(dx < 0 ? 1 : -1);
-    }, {passive:true});
-  }
+  _svBuild();
+  _svLoad(svState.idx);
 }
 
-function svStartProgress(duration){
-  const fillEl = document.getElementById('svFill'+svState.idx);
-  if(!fillEl) return;
-  if(svState.timer) clearInterval(svState.timer);
+/* ── Build the overlay DOM once ── */
+function _svBuild(){
 
-  const totalMs = (duration || 15) * 1000;
-  const step = 100 / (totalMs / 50); // update every 50ms
-  let pct = 0;
-
-  svState.timer = setInterval(() => {
-    pct = Math.min(pct + step, 100);
-    fillEl.style.width = pct + '%';
-    if(pct >= 100){
-      clearInterval(svState.timer);
-      svNavigate(1);
-    }
-  }, 50);
-}
-
-function svNavigate(dir){
-  if(svState.timer) clearInterval(svState.timer);
-  const newIdx = svState.idx + dir;
-  if(newIdx < 0 || newIdx >= svState.stories.length){
-    closeStoryViewer();
-    return;
-  }
-  svState.idx = newIdx;
-  // Mark as seen
-  const s = svState.stories[newIdx];
-  if(s){ S.storiesSeen[s.id] = true; localStorage.setItem('kaza_stories_seen', JSON.stringify(S.storiesSeen)); }
-  renderStoryViewer();
-}
-
-function svToggleMute(){
-  svState.muted = !svState.muted;
-  const video = document.getElementById('svVideo');
-  if(video) video.muted = svState.muted;
-  const btn = document.getElementById('svMuteBtn');
-  if(btn) btn.innerHTML = `<i class="ti ${svState.muted?'ti-volume-3':'ti-volume'}" aria-hidden="true"></i>`;
-}
-
-function closeStoryViewer(){
-  if(svState.timer) clearInterval(svState.timer);
-  const overlay = document.querySelector('.sv-overlay');
-  if(overlay){
-    if(overlay._onKey) document.removeEventListener('keydown', overlay._onKey);
-    overlay.remove();
-  }
-  renderStories(); // update seen state
 }
 
 /* ═══════════════════════════════════════
