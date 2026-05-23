@@ -4104,8 +4104,25 @@ function resetOGTags(){
 }
 
 function renderDetailPg(id){
-  const l = L.find(x => x.id === id);
-  if(!l){ go('listings'); return; }
+  // String comparison — handles both numeric (L_STATIC) and UUID (API) IDs
+  let l = L.find(x => String(x.id) === String(id));
+
+  if(!l){
+    // Not in local cache — try to fetch directly from API
+    const root = document.getElementById('page-detail');
+    if(root) root.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;min-height:60vh"><div class="loading"><div class="spinner"></div>Carregando imóvel…</div></div>';
+    apiFetch('/listings/' + id)
+      .then(res => {
+        const listing = res.listing || res;
+        if(!listing || !listing.id){ go('listings'); return; }
+        const mapped = mapListing(listing);
+        // Add to L so it can be found next time
+        if(!L.find(x => String(x.id) === String(mapped.id))) L.unshift(mapped);
+        renderDetailPg(id); // retry now that it's in L
+      })
+      .catch(() => { showToast('Imóvel não encontrado','error'); go('listings'); });
+    return;
+  }
 
   // Update OG meta tags for social sharing
   const purposeStr = l.purpose === 'rent' ? 'para alugar' : 'à venda';
@@ -5951,12 +5968,12 @@ async function renderPainelPg(){
       +'<div style="font-family:var(--fd);font-size:var(--t5);margin-bottom:var(--s2)">Nenhum anúncio ainda</div>'
       +'<p style="font-size:var(--t2);color:var(--cz);margin-bottom:var(--s5)">Publique seu primeiro imóvel gratuitamente em menos de 5 minutos.</p>'
       +'<button class="btn btn-primary btn-md" onclick="go(\'anunciar\')"><i class="ti ti-plus" aria-hidden="true"></i>Criar primeiro anúncio</button></div>'
-    :myListings.map(l=>'<div class="painel-listing-row" onclick="go(\'detail-\'+\''+l.id+'\')">'
+    :myListings.map(l=>'<div class="painel-listing-row" data-listing-id="'+l.id+'" onclick="go(\'detail-\'+\''+l.id+'\')">'
       +'<img class="painel-listing-img" src="'+l.img+'" alt="'+l.title+'" loading="lazy" onerror="this.src=\'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=200&q=50\'">'
       +'<div class="painel-listing-info"><div class="painel-listing-title" style="cursor:pointer;color:var(--t);text-decoration:underline;text-underline-offset:2px" onclick="event.stopPropagation();go(\'detail-'+l.id+'\')">'+l.title+'</div>'
       +'<div class="painel-listing-meta"><span>'+(l.city||'')+'</span>'
       +'<span><i class="ti ti-eye" style="font-size:12px" aria-hidden="true"></i> '+(l.views||0)+' visitas</span>'
-      +'<span style="color:'+(
+      +'<span class="painel-status" style="color:'+(
           l.status==='active'  ? '#059669' :
           l.status==='pending' ? '#b45309' :
           l.status==='sold'    ? '#1d4ed8' : 'var(--cz)'
@@ -6023,47 +6040,49 @@ async function renderPainelPg(){
 }
 
 function removeListing(id){
-  if(!confirm('Remover este anúncio?')) return;
+  if(!confirm('Remover este anúncio permanentemente?')) return;
   apiFetch('/listings/'+id, {method:'DELETE'})
-    .then(() => { showToast('Anúncio removido','default'); renderPainelPg(); })
-    .catch(() => {
-      // Fallback local
-      let myListings=JSON.parse(localStorage.getItem('kaza_my_listings')||'[]');
-      myListings=myListings.filter(l=>String(l.id)!==String(id));
-      localStorage.setItem('kaza_my_listings',JSON.stringify(myListings));
-      renderPainelPg();
+    .then(() => {
       showToast('Anúncio removido','default');
-    });
+      // Update UI immediately — remove card from DOM
+      const card = document.querySelector(`[data-listing-id="${id}"]`);
+      if(card){ card.style.transition='opacity .3s'; card.style.opacity='0'; setTimeout(()=>card.remove(), 300); }
+      else renderPainelPg();
+    })
+    .catch(e => { showToast(e.message||'Erro ao remover','error'); });
 }
 
 async function toggleListingStatus(id, newStatus){
   const label = newStatus==='active' ? 'Reativar este anúncio?' : 'Pausar este anúncio?';
   if(!confirm(label)) return;
   try{
-    // Backend tem PATCH /listings/:id que aceita {status}
-    await apiFetch('/listings/'+id, {
-      method:'PATCH',
-      body: JSON.stringify({ status: newStatus })
-    });
+    await apiFetch('/listings/'+id, { method:'PATCH', body: JSON.stringify({ status: newStatus }) });
     showToast(newStatus==='active' ? 'Anúncio reativado ✓' : 'Anúncio pausado', 'success');
-    renderPainelPg();
-  } catch(e){
-    showToast(e.message || 'Erro ao atualizar status','error');
-  }
+    // Update status badge in DOM immediately
+    const card = document.querySelector(`[data-listing-id="${id}"]`);
+    if(card){
+      const badge = card.querySelector('.painel-status');
+      if(badge){
+        badge.style.color = newStatus==='active' ? '#059669' : 'var(--cz)';
+        badge.textContent = '● ' + (newStatus==='active' ? 'Ativo' : 'Pausado');
+      }
+    }
+    setTimeout(()=> renderPainelPg(), 800); // re-fetch in background to sync buttons
+  } catch(e){ showToast(e.message || 'Erro ao atualizar status','error'); }
 }
 
 async function markAsSold(id){
-  if(!confirm('Marcar como vendido/alugado?\nO anúncio sairá do ar e será registrado no KAZA Índice.')) return;
+  if(!confirm('Marcar como vendido/alugado?\nO anúncio sairá do ar.')) return;
   try{
-    await apiFetch('/listings/'+id, {
-      method:'PATCH',
-      body: JSON.stringify({ status: 'sold' })
-    });
+    await apiFetch('/listings/'+id, { method:'PATCH', body: JSON.stringify({ status: 'sold' }) });
     showToast('Parabéns pela negociação! 🎉','success');
-    renderPainelPg();
-  } catch(e){
-    showToast(e.message || 'Erro ao atualizar','error');
-  }
+    const card = document.querySelector(`[data-listing-id="${id}"]`);
+    if(card){
+      const badge = card.querySelector('.painel-status');
+      if(badge){ badge.style.color='#1d4ed8'; badge.textContent='● Vendido/Alugado'; }
+    }
+    setTimeout(()=> renderPainelPg(), 800);
+  } catch(e){ showToast(e.message || 'Erro ao atualizar','error'); }
 }
 
 async function loadPainelLeads(listingIds){
@@ -6410,9 +6429,13 @@ function doLogout(){
   localStorage.removeItem('kaza_user_wa');
   localStorage.removeItem('kaza_radar_active');
   S.token = null;
-  S.user = null;
+  S.user  = null;
+  // Reset top nav
   const btn = document.getElementById('navLoginBtn');
-  if(btn){ btn.innerHTML = '<i class="ti ti-user" aria-hidden="true"></i>Entrar'; btn.setAttribute('onclick',"go('login')"); }
+  if(btn){ btn.innerHTML = '<i class="ti ti-user" aria-hidden="true"></i>Entrar'; btn.onclick = () => go('login'); }
+  // Reset bottom nav
+  const bnItem = document.getElementById('bnLoginItem');
+  if(bnItem){ bnItem.innerHTML = '<i class="ti ti-user" aria-hidden="true"></i><span>Entrar</span>'; bnItem.onclick = () => go('login'); }
   renderStories();
   showToast('Você saiu da conta','default');
   go('home');
@@ -6435,21 +6458,23 @@ function sendContactForm(listingId){
 
 function updateNavLoginBtn(name){
   if(!name) return;
-  const first = name.split(' ')[0];
+  const first    = name.split(' ')[0];
   const initials = name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
 
   // ── Desktop top nav ──
   const btn = document.getElementById('navLoginBtn');
   if(btn){
     btn.innerHTML = `<span style="width:24px;height:24px;border-radius:50%;background:var(--tl);color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${initials}</span>${first}`;
-    btn.setAttribute('onclick', "go('painel')");
+    btn.onclick = () => go('painel');
+    btn.removeAttribute('href');
   }
 
   // ── Mobile bottom nav ──
   const bnItem = document.getElementById('bnLoginItem');
   if(bnItem){
-    bnItem.setAttribute('onclick', "go('painel')");
+    bnItem.onclick = () => go('painel');
     bnItem.innerHTML = `<i class="ti ti-layout-dashboard" aria-hidden="true"></i><span>${first}</span>`;
+    bnItem.title = 'Meu painel';
   }
 }
 
