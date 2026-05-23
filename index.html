@@ -2797,7 +2797,7 @@ select.rdr-fi{appearance:auto}
   <a class="bn-item" onclick="go('listings')"><i class="ti ti-search" aria-hidden="true"></i>Buscar</a>
   <a class="bn-item" onclick="go('radar')"><i class="ti ti-radar" aria-hidden="true"></i>Radar<span class="bn-radar-dot" id="bnRadarDot" hidden></span></a>
   <a class="bn-item" onclick="go('favoritos')"><i class="ti ti-heart" aria-hidden="true"></i>Salvos<span class="bn-fav-badge" id="bnFavBadge" hidden>0</span></a>
-  <a class="bn-item" onclick="go('login')"><i class="ti ti-user" aria-hidden="true"></i>Entrar</a>
+  <a class="bn-item" id="bnLoginItem" onclick="go('login')"><i class="ti ti-user" aria-hidden="true"></i><span>Entrar</span></a>
 </nav>
 
 <!-- ──────────── WHATSAPP FAB ──────────── -->
@@ -6434,13 +6434,23 @@ function sendContactForm(listingId){
 }
 
 function updateNavLoginBtn(name){
-  const btn = document.getElementById('navLoginBtn');
-  if(!btn || !name) return;
+  if(!name) return;
+  const first = name.split(' ')[0];
   const initials = name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
-  btn.innerHTML = `<span style="width:24px;height:24px;border-radius:50%;background:var(--tl);color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${initials}</span>${name.split(' ')[0]}`;
-  btn.href = '#painel';
-  const bnLogin = document.querySelector('.bn-item[href="#login"]');
-  if(bnLogin){ bnLogin.querySelector('i').className = 'ti ti-user-circle'; bnLogin.lastChild.textContent = name.split(' ')[0]; }
+
+  // ── Desktop top nav ──
+  const btn = document.getElementById('navLoginBtn');
+  if(btn){
+    btn.innerHTML = `<span style="width:24px;height:24px;border-radius:50%;background:var(--tl);color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${initials}</span>${first}`;
+    btn.setAttribute('onclick', "go('painel')");
+  }
+
+  // ── Mobile bottom nav ──
+  const bnItem = document.getElementById('bnLoginItem');
+  if(bnItem){
+    bnItem.setAttribute('onclick', "go('painel')");
+    bnItem.innerHTML = `<i class="ti ti-layout-dashboard" aria-hidden="true"></i><span>${first}</span>`;
+  }
 }
 
 /* ══════════════════════════════════════
@@ -6472,7 +6482,251 @@ function openStoryViewer(stories, startIdx){
 
 /* ── Build the overlay DOM once ── */
 function _svBuild(){
+  const overlay = document.createElement('div');
+  overlay.className = 'sv-overlay';
+  overlay.setAttribute('role','dialog');
+  overlay.setAttribute('aria-modal','true');
+  overlay.setAttribute('aria-label','KAZA Stories');
 
+  overlay.innerHTML = `
+    <div class="sv-wrap" id="svWrap">
+      <div class="sv-progress-row" id="svProgressRow"></div>
+      <div class="sv-header" id="svHeader">
+        <div class="sv-avatar" id="svAvatar"></div>
+        <div class="sv-user">
+          <div class="sv-user-name" id="svUserName"></div>
+          <div class="sv-user-time" id="svUserTime"></div>
+        </div>
+        <div class="sv-controls">
+          <button class="sv-btn" id="svMuteBtn" onclick="svToggleMute()" aria-label="Som">
+            <i class="ti ti-volume"></i>
+          </button>
+          <button class="sv-btn" onclick="closeStoryViewer()" aria-label="Fechar">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+      </div>
+      <video class="sv-video" id="svVideo" preload="auto" playsinline webkit-playsinline style="display:none"></video>
+      <img  class="sv-image" id="svImage" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover" alt="">
+      <div class="sv-loading" id="svLoading">
+        <div class="sv-loading-dot"></div>
+        <div class="sv-loading-dot"></div>
+        <div class="sv-loading-dot"></div>
+      </div>
+      <div class="sv-tap-left"  onpointerdown="_svTapStart(event,'left')"  onpointerup="_svTapEnd(event,'left')"></div>
+      <div class="sv-tap-right" onpointerdown="_svTapStart(event,'right')" onpointerup="_svTapEnd(event,'right')"></div>
+      <div class="sv-paused-icon" id="svPausedIcon"><i class="ti ti-player-pause-filled"></i></div>
+      <div class="sv-footer" id="svFooter"></div>
+    </div>`;
+
+  document.body.appendChild(overlay);
+
+  overlay._onKey = e => {
+    if(e.key==='Escape')     closeStoryViewer();
+    if(e.key==='ArrowRight') svNavigate(1);
+    if(e.key==='ArrowLeft')  svNavigate(-1);
+    if(e.key===' ')          { e.preventDefault(); _svTogglePause(); }
+  };
+  document.addEventListener('keydown', overlay._onKey);
+}
+
+/* ── Load a specific story ── */
+function _svLoad(idx){
+  const { stories, muted } = svState;
+  const s = stories[idx];
+  if(!s){ closeStoryViewer(); return; }
+
+  _svStopProgress();
+  S.storiesSeen[s.id] = true;
+  localStorage.setItem('kaza_stories_seen', JSON.stringify(S.storiesSeen));
+
+  // Handle both 's.users' and 's.user', 's.listings' and 's.listing'
+  const advertiser = s.users || s.user || {};
+  const listing    = s.listings || s.listing || null;
+  const name    = (advertiser.agency_name || advertiser.name || 'KAZA').split(' ')[0];
+  const initials = (advertiser.agency_name || advertiser.name || 'KZ').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+
+  // Detect image vs video
+  const isImage = s.media_type === 'image'
+    || (s.image_url && !s.video_url)
+    || (!s.video_url && s.thumb_url && /\.(jpe?g|png|webp)(\?|$)/i.test(s.thumb_url));
+  const mediaUrl = isImage ? (s.image_url || s.thumb_url || '') : (s.video_url || '');
+
+  // Progress bars
+  const row = document.getElementById('svProgressRow');
+  if(row) row.innerHTML = stories.map((_,i)=>
+    `<div class="sv-bar"><div class="sv-bar-fill" id="svFill${i}" style="width:${i<idx?'100%':'0%'}"></div></div>`
+  ).join('');
+
+  // Header
+  const avatarEl = document.getElementById('svAvatar');
+  if(avatarEl) avatarEl.innerHTML = advertiser.avatar_url ? `<img src="${advertiser.avatar_url}" alt="${name}">` : initials;
+  const nameEl = document.getElementById('svUserName');
+  if(nameEl) nameEl.textContent = name;
+  const timeEl = document.getElementById('svUserTime');
+  if(timeEl) timeEl.textContent = s.created_at ? daysSince(s.created_at) : '';
+  _svUpdateMuteBtn();
+
+  const loadingEl = document.getElementById('svLoading');
+  if(loadingEl) loadingEl.style.display = 'flex';
+
+  // Footer card
+  const footer = document.getElementById('svFooter');
+  if(footer){
+    const listingPhotos = listing?.listing_photos || [];
+    const cover = listingPhotos.find(p=>p.is_cover)?.url || listingPhotos[0]?.url || (isImage ? mediaUrl : s.thumb_url) || '';
+    footer.innerHTML = `
+      ${s.caption ? `<div class="sv-caption">${s.caption}</div>` : ''}
+      ${listing ? `
+        <div class="sv-listing-card" onclick="closeStoryViewer();openDetail('${listing.id}')">
+          ${cover ? `<img class="sv-listing-img" src="${cover}" alt="${listing.title||''}" loading="lazy" onerror="this.style.display='none'">` : `<div class="sv-listing-img" style="background:rgba(30,58,47,.5);display:flex;align-items:center;justify-content:center"><i class="ti ti-home" style="color:#fff;font-size:20px"></i></div>`}
+          <div class="sv-listing-info">
+            <div class="sv-listing-title">${listing.title||''}</div>
+            <div class="sv-listing-loc"><i class="ti ti-map-pin" style="font-size:10px;margin-right:2px"></i>${listing.neighborhood||listing.city||''}</div>
+            <div class="sv-listing-price">${listing.price ? fmt(listing.price, listing.purpose==='rent') : 'Consultar'}</div>
+          </div>
+          <div class="sv-listing-cta">Ver imóvel</div>
+        </div>` : ''}`;
+  }
+
+  // Media
+  const video = document.getElementById('svVideo');
+  const image = document.getElementById('svImage');
+
+  if(!isImage && mediaUrl){
+    if(image) image.style.display = 'none';
+    if(video){
+      video.style.display = 'block';
+      video.muted = muted;
+      video.onloadedmetadata = null; video.oncanplay = null; video.onended = null; video.onerror = null;
+      video.src = mediaUrl;
+      let started = false;
+      const onReady = () => { if(started) return; started=true; if(loadingEl) loadingEl.style.display='none'; _svStartProgress(Math.min(video.duration||15, 60)); };
+      video.onloadedmetadata = onReady;
+      video.oncanplay = () => { if(loadingEl) loadingEl.style.display='none'; };
+      video.onended = () => svNavigate(1);
+      video.onerror = () => { if(loadingEl) loadingEl.style.display='none'; _svStartProgress(15); };
+      video.play().catch(() => { video.muted=true; svState.muted=true; _svUpdateMuteBtn(); video.play().catch(()=>{}); });
+      setTimeout(()=>{ if(!started){ started=true; if(loadingEl) loadingEl.style.display='none'; _svStartProgress(video.duration||15); } }, 3000);
+    }
+  } else {
+    if(video){ try{video.pause();}catch(e){} video.style.display='none'; video.src=''; video.onloadedmetadata=null; video.oncanplay=null; video.onended=null; }
+    const imgSrc = mediaUrl || listing?.listing_photos?.[0]?.url || '';
+    if(image && imgSrc){
+      image.src = imgSrc; image.style.display = 'block';
+      image.onload  = () => { if(loadingEl) loadingEl.style.display='none'; };
+      image.onerror = () => { if(loadingEl) loadingEl.style.display='none'; };
+    } else { if(loadingEl) loadingEl.style.display='none'; }
+    _svStartProgress(s.duration || 5);
+  }
+
+  apiFetch('/stories/'+s.id+'/view', {method:'POST'}).catch(()=>{});
+  _svPreload(idx + 1);
+}
+
+/* ── Preload next video ── */
+function _svPreload(idx){
+  const s = svState.stories[idx];
+  if(!s?.video_url) return;
+  const vid = document.createElement('video');
+  vid.preload = 'metadata'; vid.src = s.video_url; vid.load();
+}
+
+/* ── Progress (requestAnimationFrame) ── */
+function _svStartProgress(duration){
+  const idx = svState.idx;
+  const fillEl = document.getElementById('svFill' + idx);
+  if(!fillEl) return;
+  const totalMs = (duration || 5) * 1000;
+  svState.totalMs  = totalMs;
+  svState.startPct = 0;
+  svState.startTs  = performance.now();
+  svState.paused   = false;
+  const tick = (now) => {
+    if(svState.paused) return;
+    const pct = Math.min(svState.startPct + ((now - svState.startTs) / totalMs) * 100, 100);
+    fillEl.style.width = pct + '%';
+    if(pct < 100) svState.raf = requestAnimationFrame(tick);
+    else svNavigate(1);
+  };
+  svState.raf = requestAnimationFrame(tick);
+}
+
+function _svStopProgress(){
+  if(svState.raf){ cancelAnimationFrame(svState.raf); svState.raf = null; }
+}
+
+/* ── Pause / Resume ── */
+function _svPause(){
+  if(svState.paused) return;
+  svState.paused = true;
+  const fillEl = document.getElementById('svFill' + svState.idx);
+  if(fillEl) svState.startPct = parseFloat(fillEl.style.width) || 0;
+  _svStopProgress();
+  const video = document.getElementById('svVideo');
+  if(video && !video.paused) video.pause();
+  const pi = document.getElementById('svPausedIcon');
+  if(pi) pi.classList.add('visible');
+}
+function _svResume(){
+  if(!svState.paused) return;
+  svState.paused = false;
+  svState.startTs = performance.now();
+  const video = document.getElementById('svVideo');
+  if(video && video.paused) video.play().catch(()=>{});
+  const pi = document.getElementById('svPausedIcon');
+  if(pi) pi.classList.remove('visible');
+  const remaining = svState.totalMs * (1 - svState.startPct / 100);
+  const fromPct = svState.startPct;
+  const tick = (now) => {
+    if(svState.paused) return;
+    const pct = Math.min(fromPct + ((now - svState.startTs) / remaining) * (100 - fromPct), 100);
+    const fillEl = document.getElementById('svFill' + svState.idx);
+    if(fillEl) fillEl.style.width = pct + '%';
+    if(pct < 100) svState.raf = requestAnimationFrame(tick);
+    else svNavigate(1);
+  };
+  svState.raf = requestAnimationFrame(tick);
+}
+function _svTogglePause(){ if(svState.paused) _svResume(); else _svPause(); }
+
+/* ── Tap handling ── */
+let _svTapTimer = null, _svHeld = false;
+function _svTapStart(e, side){ _svHeld=false; _svTapTimer=setTimeout(()=>{ _svHeld=true; _svPause(); }, 200); }
+function _svTapEnd(e, side){ clearTimeout(_svTapTimer); if(_svHeld){ _svResume(); _svHeld=false; return; } svNavigate(side==='left'?-1:1); }
+
+/* ── Navigate ── */
+function svNavigate(dir){
+  _svStopProgress();
+  const newIdx = svState.idx + dir;
+  if(newIdx < 0 || newIdx >= svState.stories.length){ closeStoryViewer(); return; }
+  const video = document.getElementById('svVideo');
+  if(video){ try{video.pause();}catch(e){} video.src=''; }
+  svState.idx = newIdx; svState.paused = false;
+  _svLoad(newIdx);
+}
+
+/* ── Mute ── */
+function svToggleMute(){ svState.muted=!svState.muted; const v=document.getElementById('svVideo'); if(v) v.muted=svState.muted; _svUpdateMuteBtn(); }
+function _svUpdateMuteBtn(){ const b=document.getElementById('svMuteBtn'); if(b) b.innerHTML=`<i class="ti ${svState.muted?'ti-volume-3':'ti-volume'}"></i>`; }
+
+/* ── Close ── */
+function closeStoryViewer(updateRings=true){
+  _svStopProgress();
+  const video = document.getElementById('svVideo');
+  if(video){ try{video.pause(); video.src='';}catch(e){} }
+  const overlay = document.querySelector('.sv-overlay');
+  if(overlay){ if(overlay._onKey) document.removeEventListener('keydown', overlay._onKey); overlay.remove(); }
+  if(updateRings) renderStories();
+}
+
+/* ── Entry point ── */
+function openStory(id){
+  S.storiesSeen[id] = true;
+  localStorage.setItem('kaza_stories_seen', JSON.stringify(S.storiesSeen));
+  const idx = STORIES_DATA.findIndex(s => s.id === id);
+  if(idx >= 0) openStoryViewer(STORIES_DATA, idx);
+  else showToast('Story não encontrado','error');
 }
 
 /* ═══════════════════════════════════════
@@ -6514,13 +6768,16 @@ async function openStoryUploadModal(){
       </div>
 
       <div class="story-drop-zone" id="storyDropZone">
-        <input type="file" accept="video/*" id="storyFileInput" onchange="previewStoryVideo(this)">
-        <i class="ti ti-video-plus" style="font-size:36px;color:var(--cz);margin-bottom:var(--s3);display:block" aria-hidden="true"></i>
-        <div style="font-size:var(--t3);font-weight:600;color:var(--ch)">Selecionar vídeo</div>
-        <div style="font-size:var(--t1);color:var(--cz);margin-top:var(--s2)">MP4, MOV, WebM · Máximo 1 minuto</div>
+        <input type="file" accept="video/mp4,video/mov,video/quicktime,video/webm,image/jpeg,image/jpg,image/png,image/webp" id="storyFileInput" onchange="previewStoryMedia(this)">
+        <i class="ti ti-photo-video" style="font-size:36px;color:var(--cz);margin-bottom:var(--s3);display:block" aria-hidden="true"></i>
+        <div style="font-size:var(--t3);font-weight:600;color:var(--ch)">Selecionar foto ou vídeo</div>
+        <div style="font-size:var(--t1);color:var(--cz);margin-top:var(--s2)">JPG, PNG, WebP · MP4, MOV, WebM · Vídeo máximo 60s</div>
       </div>
 
-      <video id="storyVideoPreview" class="story-video-preview" controls></video>
+      <!-- Preview: vídeo -->
+      <video id="storyVideoPreview" class="story-video-preview" controls style="display:none;width:100%;max-height:260px;border-radius:var(--r-md);object-fit:cover;margin-bottom:var(--s3)"></video>
+      <!-- Preview: imagem -->
+      <img id="storyImagePreview" style="display:none;width:100%;max-height:260px;border-radius:var(--r-md);object-fit:cover;margin-bottom:var(--s3)" alt="Preview">
 
       ${listingOpts ? `
       <div class="wiz-fg" style="margin-top:var(--s4)">
@@ -6548,30 +6805,48 @@ async function openStoryUploadModal(){
   document.body.appendChild(modal);
 }
 
-function previewStoryVideo(input){
+function previewStoryMedia(input){
   const file = input.files[0];
   if(!file) return;
-  const preview = document.getElementById('storyVideoPreview');
-  const zone    = document.getElementById('storyDropZone');
-  const btn     = document.getElementById('storyPublishBtn');
-  if(preview){
-    preview.src = URL.createObjectURL(file);
-    preview.style.display = 'block';
-    if(zone) zone.style.display = 'none';
+  const isVideo = file.type.startsWith('video/');
+  const isImage = file.type.startsWith('image/');
+  if(!isVideo && !isImage){ showToast('Formato não suportado','error'); return; }
+
+  const zone      = document.getElementById('storyDropZone');
+  const vidPrev   = document.getElementById('storyVideoPreview');
+  const imgPrev   = document.getElementById('storyImagePreview');
+  const btn       = document.getElementById('storyPublishBtn');
+  const objectUrl = URL.createObjectURL(file);
+
+  if(zone)    zone.style.display = 'none';
+
+  if(isVideo){
+    if(imgPrev) imgPrev.style.display = 'none';
+    if(vidPrev){ vidPrev.src = objectUrl; vidPrev.style.display = 'block'; }
+  } else {
+    if(vidPrev){ vidPrev.src=''; vidPrev.style.display='none'; }
+    if(imgPrev){ imgPrev.src = objectUrl; imgPrev.style.display = 'block'; }
   }
+
+  // Store media type for publish
+  input.dataset.mediaType = isVideo ? 'video' : 'image';
   if(btn) btn.disabled = false;
 }
 
 async function publishStory(){
   const fileInput = document.getElementById('storyFileInput');
   const file = fileInput?.files[0];
-  if(!file){ showToast('Selecione um vídeo','error'); return; }
+  if(!file){ showToast('Selecione uma foto ou vídeo','error'); return; }
+
+  const mediaType = fileInput.dataset.mediaType || (file.type.startsWith('image/') ? 'image' : 'video');
 
   const btn = document.getElementById('storyPublishBtn');
   if(btn){ btn.disabled=true; btn.innerHTML='<i class="ti ti-loader-2" style="animation:spin .8s linear infinite"></i>Enviando…'; }
 
   const formData = new FormData();
-  formData.append('video', file);
+  // Field name 'media' — backend deve aceitar 'media' para ambos os tipos
+  formData.append('media', file);
+  formData.append('media_type', mediaType);
   const caption   = document.getElementById('storyCaption')?.value.trim();
   const listingId = document.getElementById('storyListing')?.value;
   if(caption)   formData.append('caption',    caption);
@@ -6588,13 +6863,11 @@ async function publishStory(){
     if(!res.ok) throw new Error(data.error || 'Erro ao publicar');
 
     document.querySelector('.story-upload-modal')?.remove();
-    showToast('Story publicado!','success');
-
-    // Reload stories
+    showToast('Story publicado! 🎉','success');
     await loadStoriesFromAPI();
   } catch(e){
     showToast(e.message || 'Erro ao publicar story','error');
-    if(btn){ btn.disabled=false; btn.innerHTML='<i class="ti ti-brand-instagram" aria-hidden="true"></i>Publicar Story'; }
+    if(btn){ btn.disabled=false; btn.innerHTML='<i class="ti ti-speakerphone" aria-hidden="true"></i>Publicar Story'; }
   }
 }
 </script>
