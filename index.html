@@ -2561,9 +2561,21 @@ select.rdr-fi{appearance:auto}
 @media(max-width:700px){
   .painel-listing-img{ width:88px;height:80px; }
   .painel-listing-price{ font-size:var(--t3); }
-  .plc-btn span{ display:none } /* mobile: só ícones */
-  .plc-btn{ padding:8px 10px; }
-  .painel-listing-price-col{ display:none } /* preço fica na info */
+  /* Mobile: grid 2×2 para os botões — texto visível */
+  .painel-listing-actions{
+    display:grid !important;
+    grid-template-columns:1fr 1fr;
+    gap:6px;
+    padding:10px var(--s3);
+  }
+  .plc-spacer{ display:none }
+  .plc-btn{
+    justify-content:center;
+    font-size:11px;
+    padding:8px 6px;
+    border-radius:8px;
+  }
+  .painel-listing-price-col{ display:none }
   .plc-mobile-price{
     font-family:var(--fd);font-size:var(--t3);font-weight:700;
     color:var(--t);margin-top:var(--s2);
@@ -2979,6 +2991,9 @@ function mapListing(r){
     lat:         r.lat  != null ? +r.lat  : null,
     lng:         r.lng  != null ? +r.lng  : null,
     status:      r.status || 'active',
+    was_approved: !!(r.was_approved || r.approved_at),
+    approved_at:  r.approved_at || null,
+    contact_count: r.contact_count || 0,
     user_id:     r.user_id || null,
     main_crop:   r.main_crop || null,
     advertiser:  {
@@ -6151,8 +6166,35 @@ async function renderPainelPg(){
         const statusClass = {active:'active',pending:'pending',sold:'sold',paused:'paused'}[l.status] || 'inactive';
         const statusLabel = {active:'Ativo',pending:'Aguardando',sold:'Vendido',paused:'Pausado',inactive:'Inativo'}[l.status] || 'Inativo';
         const purposeLabel = l.purpose==='rent' ? 'Aluguel' : 'Venda';
-        const isActive = l.status === 'active';
-        const isSold   = l.status === 'sold';
+        const isActive  = l.status === 'active';
+        const isPending = l.status === 'pending';
+        const isRejected= l.status === 'rejected';
+        const isSold    = l.status === 'sold';
+        // Pode pausar/reativar somente se já foi aprovado pelo admin
+        const wasApproved = !!l.was_approved || !!l.approved_at;
+        const canToggle = !isPending && !isRejected && !isSold && wasApproved;
+
+        // Pause/resume button state
+        let pauseBtn = '';
+        if(isPending){
+          pauseBtn = `<button class="plc-btn plc-btn-pause" disabled style="opacity:.45;cursor:not-allowed" title="Aguardando aprovação do admin">
+            <i class="ti ti-clock"></i><span>Aguardando</span>
+          </button>`;
+        } else if(isRejected){
+          pauseBtn = `<button class="plc-btn plc-btn-pause"
+            onclick="event.stopPropagation();resubmitListing('${l.id}')"
+            title="Enviar para nova análise">
+            <i class="ti ti-send"></i><span>Reenviar</span>
+          </button>`;
+        } else if(!isSold && canToggle){
+          pauseBtn = `<button class="plc-btn ${isActive?'plc-btn-pause':'plc-btn-resume'}"
+            onclick="event.stopPropagation();toggleListingStatus('${l.id}','${isActive?'inactive':'active'}')"
+            title="${isActive?'Pausar anúncio':'Reativar anúncio'}">
+            <i class="ti ${isActive?'ti-player-pause':'ti-player-play'}"></i>
+            <span>${isActive?'Pausar':'Reativar'}</span>
+          </button>`;
+        }
+
         return `
         <div class="painel-listing-row" data-listing-id="${l.id}" onclick="go('detail-${l.id}')">
           <div class="plc-top">
@@ -6168,18 +6210,18 @@ async function renderPainelPg(){
                 <div class="painel-listing-meta">
                   ${l.neigh||l.city ? `<span class="meta-pill"><i class="ti ti-map-pin"></i>${l.neigh||l.city}</span>` : ''}
                   <span class="meta-pill"><i class="ti ti-eye"></i>${(l.views||0).toLocaleString('pt-BR')} visitas</span>
-                  ${(l.contact_count||0) > 0 ? `<span class="meta-pill"><i class="ti ti-message"></i>${l.contact_count} leads</span>` : ''}
+                  ${(l.contact_count||0)>0 ? `<span class="meta-pill"><i class="ti ti-message"></i>${l.contact_count} leads</span>` : ''}
                 </div>
               </div>
               <div style="display:flex;align-items:center;gap:var(--s2);margin-top:var(--s2)">
                 <span class="painel-status-badge ${statusClass} painel-status">${statusLabel}</span>
-                <span class="plc-mobile-price">${fmt(l.price, l.purpose==='rent') || 'Consultar'}</span>
+                <span class="plc-mobile-price">${fmt(l.price,l.purpose==='rent')||'Consultar'}</span>
               </div>
             </div>
 
             <div class="painel-listing-price-col">
               <div>
-                <div class="painel-listing-price">${fmt(l.price, l.purpose==='rent') || 'Consultar'}</div>
+                <div class="painel-listing-price">${fmt(l.price,l.purpose==='rent')||'Consultar'}</div>
                 <div class="plc-purpose">${purposeLabel}</div>
               </div>
               <span class="painel-status-badge ${statusClass} painel-status" style="align-self:flex-end">${statusLabel}</span>
@@ -6196,22 +6238,14 @@ async function renderPainelPg(){
             </button>
 
             <button class="plc-btn plc-btn-feature"
-              onclick="featureListing('${l.id}', ${!!l.featured})"
+              onclick="featureListing('${l.id}',${!!l.featured})"
               title="${l.featured?'Remover destaque':'Destacar anúncio'}"
               style="${l.featured?'background:var(--t);color:#fff;border-color:var(--t)':''}">
               <i class="ti ${l.featured?'ti-star-filled':'ti-star'}"></i>
               <span>${l.featured?'Destacado':'Destacar'}</span>
             </button>
 
-            <div class="plc-spacer"></div>
-
-            ${!isSold ? `
-            <button class="plc-btn ${isActive?'plc-btn-pause':'plc-btn-resume'}"
-              onclick="${isActive?`toggleListingStatus('${l.id}','inactive')`:`toggleListingStatus('${l.id}','active')`}"
-              title="${isActive?'Pausar anúncio':'Reativar anúncio'}">
-              <i class="ti ${isActive?'ti-player-pause':'ti-player-play'}"></i>
-              <span>${isActive?'Pausar':'Reativar'}</span>
-            </button>` : ''}
+            ${pauseBtn}
 
             <button class="plc-btn plc-btn-delete"
               onclick="removeListing('${l.id}')"
@@ -6239,10 +6273,193 @@ async function renderPainelPg(){
   }
 }
 
-function editListing(id){
-  // Abre painel de edição — por ora vai para a página de detalhe com flag de edição
-  // TODO: implementar modal/wizard de edição inline
-  showToast('Edição de anúncio em breve 🛠️','info');
+async function editListing(id){
+  const l = L.find(x => String(x.id) === String(id));
+  if(!l){ showToast('Imóvel não encontrado','error'); return; }
+
+  document.getElementById('editListingModal')?.remove();
+  const m = document.createElement('div');
+  m.id = 'editListingModal';
+  m.style.cssText = 'position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)';
+
+  const TL_OPTS = [
+    ['residential','Casa / Apartamento'],['rural','Rural / Fazenda'],
+    ['lot','Lote / Terreno'],['commercial','Comercial'],
+  ].map(([v,t])=>`<option value="${v}" ${l.type===v?'selected':''}>${t}</option>`).join('');
+
+  m.innerHTML = `
+  <div style="background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:560px;
+    padding:0;animation:slideUp .28s var(--ease);
+    max-height:92vh;overflow-y:auto;display:flex;flex-direction:column">
+
+    <!-- Header -->
+    <div style="position:sticky;top:0;background:#fff;z-index:1;
+      padding:20px 22px 14px;border-bottom:1px solid rgba(30,58,47,.07);
+      display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-family:var(--fd);font-size:var(--t5);font-weight:700;letter-spacing:-.015em">Editar anúncio</div>
+        <div style="font-size:var(--t1);color:var(--cz);margin-top:2px">${l.title}</div>
+      </div>
+      <button onclick="document.getElementById('editListingModal').remove()"
+        style="background:none;border:none;cursor:pointer;color:var(--cz);font-size:22px;line-height:1;padding:4px">×</button>
+    </div>
+
+    <!-- Form -->
+    <div style="padding:20px 22px;flex:1" id="editForm">
+
+      <div style="margin-bottom:14px">
+        <label style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cz);display:block;margin-bottom:5px">Título</label>
+        <input class="login-fi" id="ef_title" type="text" value="${(l.title||'').replace(/"/g,'&quot;')}" placeholder="Ex: Casa 3 quartos no Jardins">
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+        <div>
+          <label style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cz);display:block;margin-bottom:5px">Tipo</label>
+          <select class="login-fi" id="ef_type">${TL_OPTS}</select>
+        </div>
+        <div>
+          <label style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cz);display:block;margin-bottom:5px">Finalidade</label>
+          <select class="login-fi" id="ef_purpose">
+            <option value="sale" ${l.purpose==='sale'?'selected':''}>Venda</option>
+            <option value="rent" ${l.purpose==='rent'?'selected':''}>Aluguel</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px">
+        <label style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cz);display:block;margin-bottom:5px">Preço (R$)</label>
+        <input class="login-fi" id="ef_price" type="number" min="0" value="${l.price||''}" placeholder="Ex: 380000">
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+        <div>
+          <label style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cz);display:block;margin-bottom:5px">Cidade</label>
+          <input class="login-fi" id="ef_city" type="text" value="${l.city||''}" placeholder="Ex: Barreiras">
+        </div>
+        <div>
+          <label style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cz);display:block;margin-bottom:5px">Bairro</label>
+          <input class="login-fi" id="ef_neigh" type="text" value="${l.neigh||''}" placeholder="Ex: Jardins">
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px">
+        <div>
+          <label style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cz);display:block;margin-bottom:5px">Quartos</label>
+          <input class="login-fi" id="ef_beds" type="number" min="0" max="20" value="${l.beds||''}" placeholder="0">
+        </div>
+        <div>
+          <label style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cz);display:block;margin-bottom:5px">Banheiros</label>
+          <input class="login-fi" id="ef_baths" type="number" min="0" max="20" value="${l.baths||''}" placeholder="0">
+        </div>
+        <div>
+          <label style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cz);display:block;margin-bottom:5px">Vagas</label>
+          <input class="login-fi" id="ef_park" type="number" min="0" max="20" value="${l.park||''}" placeholder="0">
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px">
+        <label style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cz);display:block;margin-bottom:5px">Área (m² ou ha)</label>
+        <input class="login-fi" id="ef_area" type="number" min="0" value="${l.area||l.area_ha||''}" placeholder="Ex: 120">
+      </div>
+
+      <div style="margin-bottom:20px">
+        <label style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cz);display:block;margin-bottom:5px">Descrição</label>
+        <textarea class="login-fi" id="ef_desc" rows="4"
+          style="resize:vertical;min-height:90px"
+          placeholder="Descreva o imóvel...">${(l.description||'').replace(/</g,'&lt;')}</textarea>
+      </div>
+
+      <div id="editListingErr" style="display:none;background:#fee2e2;color:#b91c1c;font-size:12px;padding:10px 14px;border-radius:8px;margin-bottom:14px"></div>
+
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-outline btn-md" style="flex:1"
+          onclick="document.getElementById('editListingModal').remove()">Cancelar</button>
+        <button class="btn btn-primary btn-md" style="flex:2" id="editListingSaveBtn"
+          onclick="saveListingEdit('${id}')">
+          <i class="ti ti-check"></i>Salvar alterações
+        </button>
+      </div>
+    </div>
+  </div>`;
+
+  m.addEventListener('click', e => { if(e.target===m) m.remove(); });
+  document.body.appendChild(m);
+  setTimeout(()=>document.getElementById('ef_title')?.focus(), 100);
+}
+
+async function saveListingEdit(id){
+  const btn = document.getElementById('editListingSaveBtn');
+  const err = document.getElementById('editListingErr');
+  if(btn){ btn.disabled=true; btn.innerHTML='<i class="ti ti-loader-2" style="animation:spin .8s linear infinite"></i>Salvando…'; }
+  if(err) err.style.display='none';
+
+  const title = document.getElementById('ef_title')?.value.trim();
+  const price = document.getElementById('ef_price')?.value;
+  const type  = document.getElementById('ef_type')?.value;
+  const purpose=document.getElementById('ef_purpose')?.value;
+  const city  = document.getElementById('ef_city')?.value.trim();
+  const neigh = document.getElementById('ef_neigh')?.value.trim();
+  const beds  = document.getElementById('ef_beds')?.value;
+  const baths = document.getElementById('ef_baths')?.value;
+  const park  = document.getElementById('ef_park')?.value;
+  const area  = document.getElementById('ef_area')?.value;
+  const desc  = document.getElementById('ef_desc')?.value.trim();
+
+  if(!title){ _editErr('Título obrigatório'); return; }
+  if(!price || +price <= 0){ _editErr('Preço obrigatório'); return; }
+
+  const isRural = type === 'rural';
+  const payload = {
+    title, price: +price, type, purpose,
+    city: city || undefined,
+    neighborhood: neigh || undefined,
+    bedrooms:     beds  && +beds  > 0 ? +beds  : undefined,
+    bathrooms:    baths && +baths > 0 ? +baths : undefined,
+    parking:      park  && +park  > 0 ? +park  : undefined,
+    [isRural ? 'area_ha' : 'area_m2']: area && +area > 0 ? +area : undefined,
+    description:  desc || undefined,
+  };
+  // Remove undefined
+  Object.keys(payload).forEach(k => payload[k] === undefined && delete payload[k]);
+
+  try{
+    const res = await apiFetch('/listings/'+id, {
+      method: 'PUT',
+      body:   JSON.stringify(payload),
+    });
+    // Update local L cache
+    const idx = L.findIndex(x => String(x.id) === String(id));
+    if(idx >= 0){
+      Object.assign(L[idx], mapListing({...L[idx], ...payload,
+        bedrooms: payload.bedrooms, bathrooms: payload.bathrooms,
+        parking: payload.parking,
+        area_m2: !isRural ? (payload.area_m2||L[idx].area) : undefined,
+        area_ha:  isRural ? (payload.area_ha ||L[idx].area_ha) : undefined,
+      }));
+    }
+    document.getElementById('editListingModal')?.remove();
+    showToast('Anúncio atualizado ✓','success');
+    renderPainelPg(); // re-render painel with fresh data
+  } catch(e){
+    _editErr(e.message || 'Erro ao salvar');
+    if(btn){ btn.disabled=false; btn.innerHTML='<i class="ti ti-check"></i>Salvar alterações'; }
+  }
+}
+
+function _editErr(msg){
+  const e = document.getElementById('editListingErr');
+  if(e){ e.textContent=msg; e.style.display='block'; }
+  const btn = document.getElementById('editListingSaveBtn');
+  if(btn){ btn.disabled=false; btn.innerHTML='<i class="ti ti-check"></i>Salvar alterações'; }
+}
+
+async function resubmitListing(id){
+  if(!confirm('Reenviar este anúncio para análise do administrador?')) return;
+  try{
+    await apiFetch('/listings/'+id, { method:'PATCH', body: JSON.stringify({ status:'pending' }) });
+    showToast('Anúncio reenviado para análise ✓','success');
+    renderPainelPg();
+  } catch(e){ showToast(e.message||'Erro ao reenviar','error'); }
 }
 
 async function featureListing(id, isCurrentlyFeatured){
@@ -6284,21 +6501,34 @@ function removeListing(id){
 }
 
 async function toggleListingStatus(id, newStatus){
+  // Check approval rules on frontend first
+  const l = L.find(x => String(x.id) === String(id));
+  if(l){
+    if(l.status === 'pending'){
+      showToast('Aguarde a aprovação do administrador','info'); return;
+    }
+    if(l.status === 'rejected'){
+      showToast('Anúncio rejeitado. Use "Reenviar" para nova análise.','error'); return;
+    }
+    if(newStatus === 'active' && !l.was_approved){
+      showToast('Este anúncio precisa ser aprovado pelo admin antes de ser reativado.','info'); return;
+    }
+  }
   const label = newStatus==='active' ? 'Reativar este anúncio?' : 'Pausar este anúncio?';
   if(!confirm(label)) return;
   try{
     await apiFetch('/listings/'+id, { method:'PATCH', body: JSON.stringify({ status: newStatus }) });
     showToast(newStatus==='active' ? 'Anúncio reativado ✓' : 'Anúncio pausado', 'success');
-    // Update status badge in DOM immediately
     const card = document.querySelector(`[data-listing-id="${id}"]`);
     if(card){
       const badge = card.querySelector('.painel-status');
       if(badge){
-        badge.style.color = newStatus==='active' ? '#059669' : 'var(--cz)';
-        badge.textContent = '● ' + (newStatus==='active' ? 'Ativo' : 'Pausado');
+        const newClass = newStatus==='active' ? 'active' : 'paused';
+        badge.className = `painel-status-badge ${newClass} painel-status`;
+        badge.textContent = newStatus==='active' ? 'Ativo' : 'Pausado';
       }
     }
-    setTimeout(()=> renderPainelPg(), 800); // re-fetch in background to sync buttons
+    setTimeout(()=> renderPainelPg(), 600);
   } catch(e){ showToast(e.message || 'Erro ao atualizar status','error'); }
 }
 
