@@ -596,6 +596,12 @@ async function doAdminLogin(){
 
 async function checkSession(){
   if(!ADM.token){ showLogin(); return; }
+  // Show loading app immediately — don't block on API call
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').classList.add('show');
+  // Set sidebar user from cached data while we verify
+  document.getElementById('sidebarUserName').textContent = 'Verificando…';
+
   try{
     const res = await api('/auth/me');
     if(!res.user?.is_admin){ doLogout(); return; }
@@ -603,6 +609,7 @@ async function checkSession(){
     initApp();
   } catch(e){
     localStorage.removeItem('kaza_admin_token');
+    ADM.token = null;
     showLogin();
   }
 }

@@ -2816,6 +2816,9 @@ const API_BASE = 'https://web-production-66119.up.railway.app/api';
    Após criar, cole o Client ID abaixo e no .env do backend (GOOGLE_CLIENT_ID)    */
 const GOOGLE_CLIENT_ID = '71141862210-eblq90o715r7ol5k4jc7qq6bebpseuev.apps.googleusercontent.com';
 
+// Ping Railway para reduzir cold start (fire-and-forget)
+fetch(API_BASE.replace('/api','') + '/health', {method:'GET', mode:'no-cors'}).catch(()=>{});
+
 /* Mapeador API → formato interno do frontend */
 function mapListing(r){
   // Extrair foto principal do array aninhado listing_photos
@@ -3640,54 +3643,67 @@ function go(page, purpose, type){
 }
 
 /* ─────────────── INIT ─────────────── */
-document.addEventListener('DOMContentLoaded', async () => {
-  // Restore session from token
-  if(S.token){
-    try{
-      const me = await apiFetch('/auth/me');
-      S.user = me.user || me;
-      updateNavLoginBtn(S.user.name || S.user.email?.split('@')[0]);
-      renderStories(); // show "+" add story button now that user is known
-    } catch(e){
-      // Token expired — clear
-      localStorage.removeItem('kaza_token');
-      S.token = null;
-    }
-  }
-
-  // Load real listings from API (renders with static data first for speed)
+document.addEventListener('DOMContentLoaded', () => {
+  // Render immediately with whatever state we have from localStorage
   renderFeatured();
   renderStories();
   renderHeroMiniCards();
   updateFavBadges();
-  // Inicializar Google Sign-In quando o script carregar
-  if(window.google?.accounts?.id) initGoogleSignIn();
-  else window.addEventListener('load', initGoogleSignIn, {once:true});
   setupCounters();
   checkReturnUser();
   setupHeroCopy();
 
-  // Then reload with real data in background
-  loadListingsFromAPI().then(loaded => {
-    if(loaded){
-      if(S.page === 'home' || !S.page){
-        renderFeatured();
-        renderHeroMiniCards();
+  // Route first — don't block on API calls
+  route();
+
+  // Google Sign-In
+  if(window.google?.accounts?.id) initGoogleSignIn();
+  else window.addEventListener('load', initGoogleSignIn, {once:true});
+
+  // Session check in background — non-blocking
+  if(S.token){
+    // Optimistic: show user from localStorage immediately
+    const cachedName = localStorage.getItem('kaza_user_name');
+    if(cachedName) updateNavLoginBtn(cachedName);
+
+    // Verify token with API in background
+    apiFetch('/auth/me')
+      .then(me => {
+        S.user = me.user || me;
+        const name = S.user.name || S.user.email?.split('@')[0] || '';
+        if(name){
+          localStorage.setItem('kaza_user_name', name);
+          updateNavLoginBtn(name);
+        }
         renderStories();
-      }
+        // If already on painel, refresh with real data
+        if(S.page === 'painel') renderPainelPg();
+      })
+      .catch(() => {
+        // Token invalid — clear silently
+        localStorage.removeItem('kaza_token');
+        localStorage.removeItem('kaza_user_name');
+        S.token = null; S.user = null;
+        // Only redirect if they were on a protected page
+        if(S.page === 'painel') go('login');
+      });
+  }
+
+  // Load real data in background — never blocks the UI
+  loadListingsFromAPI().then(loaded => {
+    if(!loaded) return;
+    if(S.page === 'home' || !S.page){
+      renderFeatured();
+      renderHeroMiniCards();
+      renderStories();
     }
-    if(loaded && S.page === 'listings') renderListingsPg();
+    if(S.page === 'listings') renderListingsPg();
   });
 
-  // Stats reais da API — atualiza contadores e painel de atividade
   loadPublicStats();
-
-  // Load real stories
   loadStoriesFromAPI();
 
-  // Fallback: also listen to hashchange for browser back/forward
   window.addEventListener('hashchange', route);
-  route();
 });
 
 /* ═══════════════════════════════════════════ */
@@ -5926,23 +5942,36 @@ async function wizPublish(){
    PAINEL — DASHBOARD DO ANUNCIANTE
 ═══════════════════════════════════════ */
 async function renderPainelPg(){
-  const root=document.getElementById('page-painel');
-  const userName=(S.user&&S.user.name)||localStorage.getItem('kaza_user_name');
-  if(!userName){ localStorage.setItem('kaza_after_login','#painel'); showToast('Entre na sua conta para acessar o painel','info'); go('login'); return; }
-  const initials=userName.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  const root = document.getElementById('page-painel');
+  const userName = (S.user?.name) || localStorage.getItem('kaza_user_name');
+  if(!userName){
+    localStorage.setItem('kaza_after_login','#painel');
+    showToast('Entre na sua conta para acessar o painel','info');
+    go('login'); return;
+  }
+  const initials = userName.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
 
-  // Show skeleton while loading
-  root.innerHTML='<div class="page-enter"><section class="painel-head"><div class="cnt"><div class="painel-head-inner">'
+  // ── Step 1: Render skeleton immediately (no waiting) ──
+  root.innerHTML = '<div class="page-enter">'
+    +'<section class="painel-head"><div class="cnt"><div class="painel-head-inner">'
     +'<div style="display:flex;align-items:center;gap:var(--s4)"><div class="painel-avatar">'+initials+'</div>'
-    +'<div><div class="painel-greeting">Olá, '+userName.split(' ')[0]+'!</div><div class="painel-greeting-sub">Carregando seu painel…</div></div></div>'
+    +'<div><div class="painel-greeting">Olá, '+userName.split(' ')[0]+'!</div>'
+    +'<div class="painel-greeting-sub" id="painelSubGreeting">Carregando painel…</div></div></div>'
+    +'<div style="display:flex;gap:var(--s2)">'
+    +'<button class="btn btn-outline btn-md" onclick="openStoryUploadModal()" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff"><i class="ti ti-video-plus" aria-hidden="true"></i>Postar Story</button>'
     +'<button class="btn btn-primary btn-md" onclick="go(\'anunciar\')"><i class="ti ti-plus" aria-hidden="true"></i>Novo anúncio</button>'
-    +'</div></div></section>'
-    +'<div class="cnt" style="padding:var(--s6) 0"><div class="painel-stats">'
+    +'<button class="btn btn-md" onclick="doLogout()" title="Sair" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:rgba(255,255,255,.6);padding:10px 12px"><i class="ti ti-logout" aria-hidden="true"></i></button>'
+    +'</div></div></div></section>'
+    +'<div class="cnt" style="padding-bottom:var(--s8)">'
+    +'<div class="painel-stats" id="painelStats">'
     +Array(4).fill('<div class="painel-stat"><div class="skeleton" style="height:32px;width:60px;margin-bottom:8px;border-radius:6px"></div><div class="skeleton" style="height:12px;width:80px;border-radius:4px"></div></div>').join('')
-    +'</div></div></div>';
+    +'</div>'
+    +'<div id="painelListingsSection"><div style="padding:var(--s7) 0;text-align:center;color:var(--cz)"><div class="sp" style="margin:0 auto var(--s3)"></div>Carregando seus anúncios…</div></div>'
+    +'<div id="painelLeadsSection"></div>'
+    +'</div></div>';
 
-  // Load listings and stats in parallel
-  let myListings = [], stats = { active_listings:0, total_leads:0, total_views:0 };
+  // ── Step 2: Fetch data in parallel, then update sections ──
+  let myListings = [], stats = {};
   try{
     const [listRes, statsRes] = await Promise.allSettled([
       apiFetch('/me/listings'),
@@ -5951,92 +5980,84 @@ async function renderPainelPg(){
     if(listRes.status === 'fulfilled'){
       const items = listRes.value.listings || listRes.value.data || listRes.value || [];
       myListings = Array.isArray(items) ? items.map(mapListing) : [];
+      // Cache for instant next load
+      localStorage.setItem('kaza_cached_listings', JSON.stringify(myListings.slice(0,10)));
     }
-    if(statsRes.status === 'fulfilled'){
-      stats = statsRes.value;
-    }
+    if(statsRes.status === 'fulfilled') stats = statsRes.value;
   } catch(e){
-    // Fallback to localStorage
-    myListings = JSON.parse(localStorage.getItem('kaza_my_listings')||'[]');
-    console.warn('[KAZA] Painel API error:', e.message);
+    // Use cached data as fallback
+    try{ myListings = JSON.parse(localStorage.getItem('kaza_cached_listings')||'[]'); }catch(_){}
+    console.warn('[KAZA] Painel API:', e.message);
   }
 
   const totalViews = stats.total_views || myListings.reduce((a,l)=>a+(l.views||0),0);
   const totalLeads = stats.total_leads || myListings.reduce((a,l)=>a+(l.leads||0),0);
-  const listingsHtml=myListings.length===0
-    ?'<div class="painel-empty"><div style="font-size:40px;margin-bottom:var(--s4)">🏡</div>'
-      +'<div style="font-family:var(--fd);font-size:var(--t5);margin-bottom:var(--s2)">Nenhum anúncio ainda</div>'
-      +'<p style="font-size:var(--t2);color:var(--cz);margin-bottom:var(--s5)">Publique seu primeiro imóvel gratuitamente em menos de 5 minutos.</p>'
-      +'<button class="btn btn-primary btn-md" onclick="go(\'anunciar\')"><i class="ti ti-plus" aria-hidden="true"></i>Criar primeiro anúncio</button></div>'
-    :myListings.map(l=>'<div class="painel-listing-row" data-listing-id="'+l.id+'" onclick="go(\'detail-\'+\''+l.id+'\')">'
-      +'<img class="painel-listing-img" src="'+l.img+'" alt="'+l.title+'" loading="lazy" onerror="this.src=\'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=200&q=50\'">'
-      +'<div class="painel-listing-info"><div class="painel-listing-title" style="cursor:pointer;color:var(--t);text-decoration:underline;text-underline-offset:2px" onclick="event.stopPropagation();go(\'detail-'+l.id+'\')">'+l.title+'</div>'
-      +'<div class="painel-listing-meta"><span>'+(l.city||'')+'</span>'
-      +'<span><i class="ti ti-eye" style="font-size:12px" aria-hidden="true"></i> '+(l.views||0)+' visitas</span>'
-      +'<span class="painel-status" style="color:'+(
-          l.status==='active'  ? '#059669' :
-          l.status==='pending' ? '#b45309' :
-          l.status==='sold'    ? '#1d4ed8' : 'var(--cz)'
-        )+';display:flex;align-items:center;gap:4px">● '+(
-          l.status==='active'  ? 'Ativo' :
-          l.status==='pending' ? 'Aguardando aprovação' :
-          l.status==='sold'    ? 'Vendido/Alugado' :
-          l.status==='paused'  ? 'Pausado' : 'Inativo'
-        )+'</span></div></div>'
-      +'<div class="painel-listing-price">'+fmt(l.price,l.purpose==='rent')+'</div>'
-      +'<div class="painel-listing-actions">'
-      +(l.status==='active'
-        ?'<button onclick="event.stopPropagation();toggleListingStatus(\''+l.id+'\',\'inactive\')" title="Pausar anúncio"><i class="ti ti-player-pause" aria-hidden="true"></i></button>'
-        :'<button onclick="event.stopPropagation();toggleListingStatus(\''+l.id+'\',\'active\')" title="Reativar anúncio" style="color:#059669"><i class="ti ti-player-play" aria-hidden="true"></i></button>')
-      +(l.status!=='sold'?'<button onclick="event.stopPropagation();markAsSold(\''+l.id+'\')" title="Marcar como vendido/alugado" style="color:#1d4ed8"><i class="ti ti-check" aria-hidden="true"></i></button>':'')
-      +'<button onclick="event.stopPropagation();removeListing(\''+l.id+'\')" style="color:#c62828;border-color:#fca5a5" title="Remover anúncio"><i class="ti ti-trash" aria-hidden="true"></i></button>'
-      +'</div></div>').join('');
 
-  // Banner para imóveis pendentes
-  const pendingCount = myListings.filter(l => l.status === 'pending').length;
+  // ── Update stats cards ──
+  const statsEl = document.getElementById('painelStats');
+  if(statsEl) statsEl.innerHTML =
+    '<div class="painel-stat"><div class="painel-stat-n">'+myListings.length+'</div><div class="painel-stat-l">Anúncios</div></div>'
+    +'<div class="painel-stat"><div class="painel-stat-n">'+totalViews.toLocaleString('pt-BR')+'</div><div class="painel-stat-l">Visualizações</div></div>'
+    +'<div class="painel-stat"><div class="painel-stat-n">'+totalLeads+'</div><div class="painel-stat-l">Leads</div></div>'
+    +'<div class="painel-stat"><div class="painel-stat-n">'+myListings.filter(l=>l.status==='active').length+'</div><div class="painel-stat-l">Ativos</div></div>';
+
+  // ── Update greeting subtitle ──
+  const sub = document.getElementById('painelSubGreeting');
+  if(sub) sub.textContent = 'Seu painel de anunciante KAZA';
+
+  // ── Build listings HTML ──
+  const pendingCount = myListings.filter(l=>l.status==='pending').length;
   const pendingBanner = pendingCount > 0 ? `
     <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:12px;padding:var(--s3) var(--s4);margin-bottom:var(--s4);display:flex;align-items:center;gap:var(--s3)">
-      <i class="ti ti-clock" style="color:#b45309;font-size:18px;flex-shrink:0" aria-hidden="true"></i>
-      <div>
-        <div style="font-size:var(--t2);font-weight:600;color:#92400e">${pendingCount} imóvel aguardando aprovação</div>
-        <div style="font-size:var(--t1);color:#b45309;margin-top:2px">Nossa equipe irá revisar e ativar seu anúncio em breve. Você será avisado.</div>
-      </div>
+      <i class="ti ti-clock" style="color:#b45309;font-size:18px;flex-shrink:0"></i>
+      <div><div style="font-size:var(--t2);font-weight:600;color:#92400e">${pendingCount} imóvel aguardando aprovação</div>
+      <div style="font-size:var(--t1);color:#b45309;margin-top:2px">Nossa equipe irá revisar em breve.</div></div>
     </div>` : '';
 
-  // Load leads and inject
-  const listingIds = myListings.map(l=>l.id);
-  loadPainelLeads(listingIds).then(leadsHtml => {
-    const leadsContainer = document.getElementById('painelLeadsSection');
-    if(leadsContainer) leadsContainer.innerHTML = leadsHtml;
-  });
+  const listingsHtml = myListings.length === 0
+    ? '<div class="painel-empty"><div style="font-size:40px;margin-bottom:var(--s4)">🏡</div>'
+      +'<div style="font-family:var(--fd);font-size:var(--t5);margin-bottom:var(--s2)">Nenhum anúncio ainda</div>'
+      +'<p style="font-size:var(--t2);color:var(--cz);margin-bottom:var(--s5)">Publique seu primeiro imóvel gratuitamente.</p>'
+      +'<button class="btn btn-primary btn-md" onclick="go(\'anunciar\')"><i class="ti ti-plus"></i>Criar primeiro anúncio</button></div>'
+    : myListings.map(l=>`<div class="painel-listing-row" data-listing-id="${l.id}" onclick="go('detail-${l.id}')">
+        <img class="painel-listing-img" src="${l.img}" alt="${l.title}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=200&q=50'">
+        <div class="painel-listing-info">
+          <div class="painel-listing-title" onclick="event.stopPropagation();go('detail-${l.id}')">${l.title}</div>
+          <div class="painel-listing-meta">
+            <span>${l.city||''}</span>
+            <span><i class="ti ti-eye" style="font-size:12px"></i> ${l.views||0} visitas</span>
+            <span class="painel-status" style="color:${
+              l.status==='active'?'#059669':l.status==='pending'?'#b45309':l.status==='sold'?'#1d4ed8':'var(--cz)'
+            };display:flex;align-items:center;gap:4px">● ${
+              l.status==='active'?'Ativo':l.status==='pending'?'Aguardando aprovação':l.status==='sold'?'Vendido/Alugado':l.status==='paused'?'Pausado':'Inativo'
+            }</span>
+          </div>
+        </div>
+        <div class="painel-listing-price">${fmt(l.price,l.purpose==='rent')}</div>
+        <div class="painel-listing-actions">
+          ${l.status==='active'
+            ?`<button onclick="event.stopPropagation();toggleListingStatus('${l.id}','inactive')" title="Pausar"><i class="ti ti-player-pause"></i></button>`
+            :`<button onclick="event.stopPropagation();toggleListingStatus('${l.id}','active')" title="Reativar" style="color:#059669"><i class="ti ti-player-play"></i></button>`}
+          ${l.status!=='sold'?`<button onclick="event.stopPropagation();markAsSold('${l.id}')" title="Vendido" style="color:#1d4ed8"><i class="ti ti-check"></i></button>`:''}
+          <button onclick="event.stopPropagation();removeListing('${l.id}')" style="color:#c62828" title="Remover"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>`).join('');
 
-  root.innerHTML='<div class="page-enter">'
-    +'<section class="painel-head"><div class="cnt"><div class="painel-head-inner">'
-    +'<div style="display:flex;align-items:center;gap:var(--s4)">'
-    +'<div class="painel-avatar">'+initials+'</div>'
-    +'<div><div class="painel-greeting">Olá, '+userName.split(' ')[0]+'!</div>'
-    +'<div class="painel-greeting-sub">Seu painel de anunciante KAZA</div></div></div>'
-    +'<div style="display:flex;gap:var(--s2)">'
-    +'<button class="btn btn-outline btn-md" onclick="openStoryUploadModal()" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff"><i class="ti ti-video-plus" aria-hidden="true"></i>Postar Story</button>'
-    +'<button class="btn btn-primary btn-md" onclick="go(\'anunciar\')"><i class="ti ti-plus" aria-hidden="true"></i>Novo anúncio</button>'
-    +'<button class="btn btn-md" onclick="doLogout()" title="Sair" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:rgba(255,255,255,.6);padding:10px 12px"><i class="ti ti-logout" aria-hidden="true"></i></button>'
-    +'</div>'
-    +'</div></div></section>'
-    +'<div class="cnt" style="padding-bottom:var(--s8)">'
-    +'<div class="painel-stats">'
-    +'<div class="painel-stat"><div class="painel-stat-n">'+myListings.length+'</div><div class="painel-stat-l">Anúncios ativos</div></div>'
-    +'<div class="painel-stat"><div class="painel-stat-n">'+totalViews.toLocaleString('pt-BR')+'</div><div class="painel-stat-l">Visualizações</div>'+(totalViews>0?'<div class="painel-stat-trend up"><i class="ti ti-trending-up" aria-hidden="true"></i>Total</div>':'')+'</div>'
-    +'<div class="painel-stat"><div class="painel-stat-n">'+totalLeads+'</div><div class="painel-stat-l">Leads recebidos</div></div>'
-    +'<div class="painel-stat"><div class="painel-stat-n">'+myListings.filter(l=>l.status==='active').length+'</div><div class="painel-stat-l">No Radar</div><div class="painel-stat-trend up"><i class="ti ti-radar" aria-hidden="true"></i>Ativos</div></div>'
-    +'</div>'
-    +(myListings.length?'<div class="painel-tip"><i class="ti ti-bulb" style="color:var(--t);font-size:18px;flex-shrink:0" aria-hidden="true"></i><div><strong style="font-size:var(--t2)">Dica do dia:</strong><span style="font-size:var(--t2);color:var(--cz)"> Imóveis com 5+ fotos recebem 3× mais contatos.</span></div></div>':'')
-    +pendingBanner
+  // ── Update listings section ──
+  const listEl = document.getElementById('painelListingsSection');
+  if(listEl) listEl.innerHTML =
+    pendingBanner
     +'<div class="painel-listings-head"><div style="font-family:var(--fd);font-size:var(--t5)">Meus anúncios</div>'
-    +(myListings.length?'<button class="btn btn-outline btn-sm" onclick="go(\'anunciar\')"><i class="ti ti-plus" aria-hidden="true"></i>Novo</button>':'')
-    +'</div>'
-    +listingsHtml
-    +'<div id="painelLeadsSection"></div>'
-    +'</div></div>';
+    +'<button class="btn btn-outline btn-sm" onclick="go(\'anunciar\')" style="font-size:var(--t1)"><i class="ti ti-plus"></i>Novo</button></div>'
+    +listingsHtml;
+
+  // ── Load leads async (non-blocking, lazy) ──
+  if(myListings.length > 0){
+    loadPainelLeads(myListings.map(l=>l.id)).then(leadsHtml => {
+      const el = document.getElementById('painelLeadsSection');
+      if(el && leadsHtml) el.innerHTML = leadsHtml;
+    });
+  }
 }
 
 function removeListing(id){
