@@ -2430,24 +2430,152 @@ select.rdr-fi{appearance:auto}
 .painel-stat-trend.up{color:#059669}
 .painel-stat-trend.neutral{color:var(--cz)}
 .painel-listings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s4)}
-.painel-listing-row{display:flex;align-items:center;gap:var(--s4);padding:var(--s4);background:#fff;border-radius:var(--r-lg);border:1px solid rgba(30,58,47,.07);margin-bottom:var(--s3);transition:all .15s;cursor:pointer}
-.painel-listing-row:hover{box-shadow:var(--sh-sm);border-color:rgba(30,58,47,.15)}
-.painel-listing-img{width:80px;height:60px;border-radius:var(--r-md);object-fit:cover;flex-shrink:0}
-.painel-listing-info{flex:1;min-width:0}
-.painel-listing-title{font-size:var(--t3);font-weight:600;color:var(--ch);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
-.painel-listing-meta{font-size:var(--t1);color:var(--cz);display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
-.painel-listing-price{font-size:var(--t2);font-weight:700;color:var(--t);flex-shrink:0}
-.painel-listing-actions{display:flex;gap:var(--s2);flex-shrink:0}
-.painel-listing-actions button{padding:6px 12px;border-radius:var(--r-sm);font-family:var(--fb);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;border:1.5px solid #e5dccc;background:#fff;color:var(--ch);display:inline-flex;align-items:center;gap:4px}
-.painel-listing-actions button:hover{border-color:var(--t);color:var(--t)}
+/* ── Painel listing card — redesign premium ── */
+.painel-listing-row{
+  background:#fff;
+  border-radius:var(--r-lg);
+  border:1px solid rgba(30,58,47,.07);
+  margin-bottom:var(--s3);
+  overflow:hidden;
+  cursor:pointer;
+  transition:box-shadow .2s var(--ease), border-color .2s, transform .15s var(--ease);
+  position:relative;
+}
+.painel-listing-row:hover{
+  box-shadow:0 6px 24px rgba(30,58,47,.1);
+  border-color:rgba(30,58,47,.14);
+  transform:translateY(-1px);
+}
+.painel-listing-row:active{ transform:translateY(0); }
+
+/* Top section: imagem + info + preço */
+.plc-top{
+  display:flex;align-items:stretch;gap:0;
+}
+.painel-listing-img{
+  width:120px;height:96px;
+  object-fit:cover;flex-shrink:0;
+  border-radius:0;
+  display:block;
+}
+.painel-listing-info{
+  flex:1;min-width:0;
+  padding:var(--s3) var(--s4);
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.painel-listing-title{
+  font-family:var(--fd);
+  font-size:var(--t3);font-weight:700;
+  color:var(--ch);letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  margin-bottom:var(--s2);
+}
+.painel-listing-meta{
+  font-size:var(--t1);color:var(--cz);
+  display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;
+}
+.painel-listing-meta .meta-pill{
+  display:inline-flex;align-items:center;gap:3px;
+}
+.painel-listing-meta .meta-pill i{font-size:11px}
+.painel-status-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  padding:3px 8px;border-radius:99px;flex-shrink:0;
+}
+.painel-status-badge.active { background:#dcfce7;color:#15803d }
+.painel-status-badge.pending{ background:#fef9c3;color:#a16207 }
+.painel-status-badge.sold   { background:#dbeafe;color:#1d4ed8 }
+.painel-status-badge.paused { background:#f3f4f6;color:#6b7280 }
+.painel-status-badge.inactive{background:#f3f4f6;color:#6b7280}
+
+.painel-listing-price-col{
+  padding:var(--s3) var(--s4) var(--s3) 0;
+  display:flex;flex-direction:column;align-items:flex-end;
+  justify-content:space-between;flex-shrink:0;
+}
+.painel-listing-price{
+  font-family:var(--fd);
+  font-size:var(--t4);font-weight:700;
+  color:var(--t);white-space:nowrap;
+}
+.plc-purpose{
+  font-size:var(--t1);color:var(--cz);
+  text-transform:uppercase;letter-spacing:.08em;
+  font-weight:600;margin-top:2px;
+}
+
+/* Divider */
+.plc-divider{
+  height:1px;background:rgba(30,58,47,.06);margin:0;
+}
+
+/* Bottom action bar */
+.painel-listing-actions{
+  display:flex;align-items:center;gap:var(--s2);
+  padding:10px var(--s4);
+  background:#fafaf9;
+}
+.plc-spacer{ flex:1 }
+
+/* Action buttons */
+.plc-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:var(--fb);font-size:12px;font-weight:600;
+  border-radius:8px;padding:6px 12px;cursor:pointer;
+  border:1.5px solid transparent;
+  transition:all .15s var(--ease);
+  white-space:nowrap;flex-shrink:0;
+  -webkit-tap-highlight-color:transparent;
+}
+.plc-btn:active{ transform:scale(.95); }
+
+/* Editar */
+.plc-btn-edit{
+  background:#fff;border-color:rgba(30,58,47,.15);color:var(--ch);
+}
+.plc-btn-edit:hover{ border-color:var(--v);color:var(--v);background:#f5f9f7; }
+
+/* Destacar */
+.plc-btn-feature{
+  background:rgba(196,98,45,.07);border-color:rgba(196,98,45,.2);color:var(--t);
+}
+.plc-btn-feature:hover{ background:var(--t);color:#fff;border-color:var(--t); }
+
+/* Pausar / Reativar */
+.plc-btn-pause{
+  background:#f9f9f8;border-color:rgba(0,0,0,.1);color:#6b7280;
+}
+.plc-btn-pause:hover{ background:#f3f4f6;border-color:#9ca3af;color:#374151; }
+.plc-btn-resume{
+  background:#f0fdf4;border-color:rgba(5,150,105,.25);color:#059669;
+}
+.plc-btn-resume:hover{ background:#059669;color:#fff;border-color:#059669; }
+
+/* Excluir */
+.plc-btn-delete{
+  background:#fff;border-color:rgba(220,38,38,.18);color:#dc2626;
+}
+.plc-btn-delete:hover{ background:#fef2f2;border-color:#dc2626; }
+
+@media(max-width:700px){
+  .painel-listing-img{ width:88px;height:80px; }
+  .painel-listing-price{ font-size:var(--t3); }
+  .plc-btn span{ display:none } /* mobile: só ícones */
+  .plc-btn{ padding:8px 10px; }
+  .painel-listing-price-col{ display:none } /* preço fica na info */
+  .plc-mobile-price{
+    font-family:var(--fd);font-size:var(--t3);font-weight:700;
+    color:var(--t);margin-top:var(--s2);
+  }
+}
+@media(min-width:701px){
+  .plc-mobile-price{ display:none }
+}
 .painel-tip{background:linear-gradient(135deg,rgba(196,98,45,.06),rgba(30,58,47,.04));border:1px solid rgba(196,98,45,.15);border-radius:var(--r-lg);padding:var(--s4) var(--s5);display:flex;align-items:flex-start;gap:var(--s3);margin-bottom:var(--s4)}
 .painel-empty{text-align:center;padding:var(--s7) var(--s5);background:#fff;border-radius:var(--r-lg);border:1px solid rgba(30,58,47,.07)}
+.painel-listings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s4)}
 @media(max-width:900px){.painel-stats{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:600px){
-  .painel-stats{grid-template-columns:1fr 1fr}
-  .painel-listing-actions{display:none}
-  .painel-listing-img{width:64px;height:48px}
-}
 </style>
 </head>
 <body>
@@ -6019,29 +6147,80 @@ async function renderPainelPg(){
       +'<div style="font-family:var(--fd);font-size:var(--t5);margin-bottom:var(--s2)">Nenhum anúncio ainda</div>'
       +'<p style="font-size:var(--t2);color:var(--cz);margin-bottom:var(--s5)">Publique seu primeiro imóvel gratuitamente.</p>'
       +'<button class="btn btn-primary btn-md" onclick="go(\'anunciar\')"><i class="ti ti-plus"></i>Criar primeiro anúncio</button></div>'
-    : myListings.map(l=>`<div class="painel-listing-row" data-listing-id="${l.id}" onclick="go('detail-${l.id}')">
-        <img class="painel-listing-img" src="${l.img}" alt="${l.title}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=200&q=50'">
-        <div class="painel-listing-info">
-          <div class="painel-listing-title" onclick="event.stopPropagation();go('detail-${l.id}')">${l.title}</div>
-          <div class="painel-listing-meta">
-            <span>${l.city||''}</span>
-            <span><i class="ti ti-eye" style="font-size:12px"></i> ${l.views||0} visitas</span>
-            <span class="painel-status" style="color:${
-              l.status==='active'?'#059669':l.status==='pending'?'#b45309':l.status==='sold'?'#1d4ed8':'var(--cz)'
-            };display:flex;align-items:center;gap:4px">● ${
-              l.status==='active'?'Ativo':l.status==='pending'?'Aguardando aprovação':l.status==='sold'?'Vendido/Alugado':l.status==='paused'?'Pausado':'Inativo'
-            }</span>
+    : myListings.map(l => {
+        const statusClass = {active:'active',pending:'pending',sold:'sold',paused:'paused'}[l.status] || 'inactive';
+        const statusLabel = {active:'Ativo',pending:'Aguardando',sold:'Vendido',paused:'Pausado',inactive:'Inativo'}[l.status] || 'Inativo';
+        const purposeLabel = l.purpose==='rent' ? 'Aluguel' : 'Venda';
+        const isActive = l.status === 'active';
+        const isSold   = l.status === 'sold';
+        return `
+        <div class="painel-listing-row" data-listing-id="${l.id}" onclick="go('detail-${l.id}')">
+          <div class="plc-top">
+            <img class="painel-listing-img"
+              src="${l.img}"
+              alt="${l.title}"
+              loading="lazy"
+              onerror="this.src='https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=300&q=60'">
+
+            <div class="painel-listing-info">
+              <div>
+                <div class="painel-listing-title">${l.title}</div>
+                <div class="painel-listing-meta">
+                  ${l.neigh||l.city ? `<span class="meta-pill"><i class="ti ti-map-pin"></i>${l.neigh||l.city}</span>` : ''}
+                  <span class="meta-pill"><i class="ti ti-eye"></i>${(l.views||0).toLocaleString('pt-BR')} visitas</span>
+                  ${(l.contact_count||0) > 0 ? `<span class="meta-pill"><i class="ti ti-message"></i>${l.contact_count} leads</span>` : ''}
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:var(--s2);margin-top:var(--s2)">
+                <span class="painel-status-badge ${statusClass} painel-status">${statusLabel}</span>
+                <span class="plc-mobile-price">${fmt(l.price, l.purpose==='rent') || 'Consultar'}</span>
+              </div>
+            </div>
+
+            <div class="painel-listing-price-col">
+              <div>
+                <div class="painel-listing-price">${fmt(l.price, l.purpose==='rent') || 'Consultar'}</div>
+                <div class="plc-purpose">${purposeLabel}</div>
+              </div>
+              <span class="painel-status-badge ${statusClass} painel-status" style="align-self:flex-end">${statusLabel}</span>
+            </div>
           </div>
-        </div>
-        <div class="painel-listing-price">${fmt(l.price,l.purpose==='rent')}</div>
-        <div class="painel-listing-actions">
-          ${l.status==='active'
-            ?`<button onclick="event.stopPropagation();toggleListingStatus('${l.id}','inactive')" title="Pausar"><i class="ti ti-player-pause"></i></button>`
-            :`<button onclick="event.stopPropagation();toggleListingStatus('${l.id}','active')" title="Reativar" style="color:#059669"><i class="ti ti-player-play"></i></button>`}
-          ${l.status!=='sold'?`<button onclick="event.stopPropagation();markAsSold('${l.id}')" title="Vendido" style="color:#1d4ed8"><i class="ti ti-check"></i></button>`:''}
-          <button onclick="event.stopPropagation();removeListing('${l.id}')" style="color:#c62828" title="Remover"><i class="ti ti-trash"></i></button>
-        </div>
-      </div>`).join('');
+
+          <div class="plc-divider"></div>
+
+          <div class="painel-listing-actions" onclick="event.stopPropagation()">
+            <button class="plc-btn plc-btn-edit"
+              onclick="editListing('${l.id}')"
+              title="Editar anúncio">
+              <i class="ti ti-pencil"></i><span>Editar</span>
+            </button>
+
+            <button class="plc-btn plc-btn-feature"
+              onclick="featureListing('${l.id}', ${!!l.featured})"
+              title="${l.featured?'Remover destaque':'Destacar anúncio'}"
+              style="${l.featured?'background:var(--t);color:#fff;border-color:var(--t)':''}">
+              <i class="ti ${l.featured?'ti-star-filled':'ti-star'}"></i>
+              <span>${l.featured?'Destacado':'Destacar'}</span>
+            </button>
+
+            <div class="plc-spacer"></div>
+
+            ${!isSold ? `
+            <button class="plc-btn ${isActive?'plc-btn-pause':'plc-btn-resume'}"
+              onclick="${isActive?`toggleListingStatus('${l.id}','inactive')`:`toggleListingStatus('${l.id}','active')`}"
+              title="${isActive?'Pausar anúncio':'Reativar anúncio'}">
+              <i class="ti ${isActive?'ti-player-pause':'ti-player-play'}"></i>
+              <span>${isActive?'Pausar':'Reativar'}</span>
+            </button>` : ''}
+
+            <button class="plc-btn plc-btn-delete"
+              onclick="removeListing('${l.id}')"
+              title="Excluir anúncio">
+              <i class="ti ti-trash"></i><span>Excluir</span>
+            </button>
+          </div>
+        </div>`;
+      }).join('');
 
   // ── Update listings section ──
   const listEl = document.getElementById('painelListingsSection');
@@ -6057,6 +6236,37 @@ async function renderPainelPg(){
       const el = document.getElementById('painelLeadsSection');
       if(el && leadsHtml) el.innerHTML = leadsHtml;
     });
+  }
+}
+
+function editListing(id){
+  // Abre painel de edição — por ora vai para a página de detalhe com flag de edição
+  // TODO: implementar modal/wizard de edição inline
+  showToast('Edição de anúncio em breve 🛠️','info');
+}
+
+async function featureListing(id, isCurrentlyFeatured){
+  const newVal = !isCurrentlyFeatured;
+  try{
+    await apiFetch('/listings/'+id, {
+      method:'PATCH',
+      body: JSON.stringify({ featured: newVal }),
+    });
+    showToast(newVal ? '⭐ Anúncio destacado!' : 'Destaque removido', 'success');
+    // Update button in DOM
+    const card = document.querySelector(`[data-listing-id="${id}"]`);
+    if(card){
+      const btn = card.querySelector('.plc-btn-feature');
+      if(btn){
+        btn.innerHTML = `<i class="ti ${newVal?'ti-star-filled':'ti-star'}"></i><span>${newVal?'Destacado':'Destacar'}</span>`;
+        btn.style.background   = newVal ? 'var(--t)' : '';
+        btn.style.color        = newVal ? '#fff'     : '';
+        btn.style.borderColor  = newVal ? 'var(--t)' : '';
+        btn.setAttribute('onclick', `featureListing('${id}', ${newVal})`);
+      }
+    }
+  } catch(e){
+    showToast('Erro ao atualizar destaque','error');
   }
 }
 
