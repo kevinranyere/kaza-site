@@ -2588,6 +2588,47 @@ select.rdr-fi{appearance:auto}
 .painel-empty{text-align:center;padding:var(--s7) var(--s5);background:#fff;border-radius:var(--r-lg);border:1px solid rgba(30,58,47,.07)}
 .painel-listings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s4)}
 @media(max-width:900px){.painel-stats{grid-template-columns:repeat(2,1fr)}}
+
+/* Photo grid in edit modal */
+.edit-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-bottom:12px}
+.edit-photo-item{
+  position:relative;border-radius:10px;overflow:hidden;
+  aspect-ratio:4/3;background:#f3f4f6;
+  border:2px solid transparent;transition:border-color .15s;
+}
+.edit-photo-item.is-cover{border-color:var(--t)}
+.edit-photo-item img{width:100%;height:100%;object-fit:cover;display:block}
+.edit-photo-actions{
+  position:absolute;inset:0;
+  background:rgba(0,0,0,.45);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  opacity:0;transition:opacity .15s;
+}
+.edit-photo-item:hover .edit-photo-actions{ opacity:1 }
+.edit-photo-btn{
+  font-size:10px;font-weight:700;
+  padding:4px 8px;border-radius:6px;
+  border:none;cursor:pointer;font-family:var(--fb);
+  display:flex;align-items:center;gap:3px;white-space:nowrap;
+}
+.edit-photo-btn.cover-btn{ background:var(--t);color:#fff; }
+.edit-photo-btn.del-btn{   background:#dc2626;color:#fff; }
+.edit-photo-cover-badge{
+  position:absolute;top:5px;left:5px;
+  background:var(--t);color:#fff;
+  font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 6px;border-radius:4px;
+}
+.edit-photo-upload{
+  border:2px dashed rgba(30,58,47,.2);
+  border-radius:10px;
+  padding:16px;text-align:center;cursor:pointer;
+  transition:border-color .15s,background .15s;
+  position:relative;overflow:hidden;
+}
+.edit-photo-upload:hover,.edit-photo-upload.drag{ border-color:var(--t);background:#fff8f5 }
+.edit-photo-upload input{ position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0 }
+@media(max-width:400px){ .edit-photo-grid{grid-template-columns:repeat(3,1fr)} }
 </style>
 </head>
 <body>
@@ -6369,6 +6410,23 @@ async function editListing(id){
           placeholder="Descreva o imóvel...">${(l.description||'').replace(/</g,'&lt;')}</textarea>
       </div>
 
+      <!-- ── Fotos ── -->
+      <div style="margin-bottom:20px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <label style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cz)">Fotos do imóvel</label>
+          <span id="efPhotoCount" style="font-size:var(--t1);color:var(--cz)"></span>
+        </div>
+        <div id="efPhotoGrid" class="edit-photo-grid"></div>
+        <div class="edit-photo-upload" id="efUploadZone">
+          <input type="file" id="efPhotoInput" accept="image/jpeg,image/jpg,image/png,image/webp"
+            multiple onchange="efUploadPhotos(this, '${id}')">
+          <i class="ti ti-photo-plus" style="font-size:26px;color:var(--cz);display:block;margin-bottom:6px"></i>
+          <div style="font-size:var(--t2);font-weight:600;color:var(--ch)">Adicionar fotos</div>
+          <div style="font-size:var(--t1);color:var(--cz);margin-top:3px">JPG, PNG, WebP · Máx. 15 fotos</div>
+        </div>
+        <div id="efPhotoErr" style="display:none;background:#fee2e2;color:#b91c1c;font-size:12px;padding:8px 12px;border-radius:8px;margin-top:8px"></div>
+      </div>
+
       <div id="editListingErr" style="display:none;background:#fee2e2;color:#b91c1c;font-size:12px;padding:10px 14px;border-radius:8px;margin-bottom:14px"></div>
 
       <div style="display:flex;gap:10px">
@@ -6385,6 +6443,154 @@ async function editListing(id){
   m.addEventListener('click', e => { if(e.target===m) m.remove(); });
   document.body.appendChild(m);
   setTimeout(()=>document.getElementById('ef_title')?.focus(), 100);
+
+  // Drag-over feedback
+  const zone = document.getElementById('efUploadZone');
+  if(zone){
+    zone.addEventListener('dragover',  e=>{ e.preventDefault(); zone.classList.add('drag'); });
+    zone.addEventListener('dragleave', ()=>zone.classList.remove('drag'));
+    zone.addEventListener('drop', e=>{
+      e.preventDefault(); zone.classList.remove('drag');
+      const input = document.getElementById('efPhotoInput');
+      if(input && e.dataTransfer.files.length){
+        // Simulate file input change
+        Object.defineProperty(input, 'files', { value: e.dataTransfer.files, writable: true });
+        efUploadPhotos(input, id);
+      }
+    });
+  }
+
+  // Load photos after modal renders
+  efLoadPhotos(id, l.listing_photos || l.photos?.map((u,i)=>({id:'local_'+i,url:u,is_cover:i===0})) || []);
+}
+
+/* ── Photo section in edit modal ── */
+function efLoadPhotos(listingId, cachedPhotos){
+  // Show cached photos immediately, then refresh from API
+  efRenderPhotoGrid(listingId, cachedPhotos);
+
+  apiFetch('/listings/' + listingId + '/photos').then(res => {
+    const photos = res.photos || res || [];
+    if(photos.length) efRenderPhotoGrid(listingId, photos);
+  }).catch(() => {/* use cached */});
+}
+
+function efRenderPhotoGrid(listingId, photos){
+  const grid  = document.getElementById('efPhotoGrid');
+  const count = document.getElementById('efPhotoCount');
+  if(!grid) return;
+
+  // Store in closure for reference
+  window._efPhotos = photos;
+  window._efListingId = listingId;
+
+  if(count) count.textContent = photos.length + '/15 fotos';
+
+  if(!photos.length){
+    grid.innerHTML = '<p style="font-size:var(--t2);color:var(--cz);grid-column:1/-1;padding:6px 0">Nenhuma foto cadastrada ainda.</p>';
+    return;
+  }
+
+  grid.innerHTML = photos.map(p => `
+    <div class="edit-photo-item ${p.is_cover?'is-cover':''}" data-photo-id="${p.id}">
+      <img src="${p.url}" alt="foto" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=200&q=50'">
+      ${p.is_cover ? '<span class="edit-photo-cover-badge">Capa</span>' : ''}
+      <div class="edit-photo-actions">
+        ${!p.is_cover ? `<button class="edit-photo-btn cover-btn" onclick="efSetCover('${listingId}','${p.id}')"><i class="ti ti-star"></i>Capa</button>` : ''}
+        <button class="edit-photo-btn del-btn" onclick="efDeletePhoto('${listingId}','${p.id}')"><i class="ti ti-trash"></i>Remover</button>
+      </div>
+    </div>`).join('');
+}
+
+async function efSetCover(listingId, photoId){
+  try{
+    await apiFetch('/listings/'+listingId+'/photos/'+photoId+'/cover', { method:'PATCH' });
+    // Update locally
+    const photos = (window._efPhotos||[]).map(p => ({...p, is_cover: p.id === photoId}));
+    efRenderPhotoGrid(listingId, photos);
+    showToast('Foto de capa atualizada ✓','success');
+    // Update L cache
+    const li = L.find(x => String(x.id) === String(listingId));
+    if(li && li.listing_photos){
+      li.listing_photos.forEach(p => { p.is_cover = p.id === photoId; });
+      const cover = li.listing_photos.find(p=>p.id===photoId);
+      if(cover) li.img = cover.url;
+    }
+  } catch(e){ showToast('Erro ao definir capa','error'); }
+}
+
+async function efDeletePhoto(listingId, photoId){
+  if(!confirm('Remover esta foto?')) return;
+  try{
+    await apiFetch('/listings/'+listingId+'/photos/'+photoId, { method:'DELETE' });
+    const photos = (window._efPhotos||[]).filter(p => p.id !== photoId);
+    efRenderPhotoGrid(listingId, photos);
+    showToast('Foto removida','default');
+    // Update L cache
+    const li = L.find(x => String(x.id) === String(listingId));
+    if(li && li.listing_photos){
+      li.listing_photos = li.listing_photos.filter(p => p.id !== photoId);
+      const cover = li.listing_photos.find(p=>p.is_cover);
+      if(cover) li.img = cover.url;
+    }
+  } catch(e){ showToast('Erro ao remover foto','error'); }
+}
+
+async function efUploadPhotos(input, listingId){
+  const files = Array.from(input.files);
+  if(!files.length) return;
+
+  const currentCount = (window._efPhotos||[]).length;
+  if(currentCount + files.length > 15){
+    const errEl = document.getElementById('efPhotoErr');
+    if(errEl){ errEl.textContent = `Limite de 15 fotos. Você tem ${currentCount} e tentou adicionar ${files.length}.`; errEl.style.display='block'; }
+    return;
+  }
+
+  // Show loading state
+  const zone = document.getElementById('efUploadZone');
+  const origHTML = zone?.innerHTML;
+  if(zone) zone.innerHTML = '<div style="padding:12px;text-align:center;color:var(--cz)"><div class="sp" style="margin:0 auto 8px"></div>Enviando '+files.length+' foto(s)…</div>';
+
+  try{
+    const token = S.token || localStorage.getItem('kaza_token');
+    const form  = new FormData();
+    files.forEach(f => form.append('photos', f));
+
+    const res = await fetch(API_BASE + '/listings/' + listingId + '/photos', {
+      method:  'POST',
+      headers: token ? { Authorization: 'Bearer '+token } : {},
+      body:    form,
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error || 'Erro no upload');
+
+    // Merge new photos into the grid
+    const newPhotos = data.photos || [];
+    const allPhotos = [...(window._efPhotos||[]), ...newPhotos];
+    efRenderPhotoGrid(listingId, allPhotos);
+    showToast(files.length + ' foto(s) adicionada(s) ✓','success');
+
+    // Update L cache
+    const li = L.find(x => String(x.id) === String(listingId));
+    if(li){ li.listing_photos = allPhotos; li.photos = allPhotos.map(p=>p.url); if(!li.img && allPhotos[0]) li.img = allPhotos[0].url; }
+
+    const errEl = document.getElementById('efPhotoErr');
+    if(errEl) errEl.style.display='none';
+
+  } catch(e){
+    const errEl = document.getElementById('efPhotoErr');
+    if(errEl){ errEl.textContent = e.message || 'Erro ao enviar fotos'; errEl.style.display='block'; }
+    showToast('Erro ao enviar fotos','error');
+  } finally {
+    // Restore upload zone
+    if(zone && origHTML) zone.innerHTML = origHTML;
+    if(input) input.value = '';
+
+    // Re-bind the input handler (was replaced by innerHTML)
+    const newInput = document.getElementById('efPhotoInput');
+    if(newInput) newInput.addEventListener('change', function(){ efUploadPhotos(this, listingId); });
+  }
 }
 
 async function saveListingEdit(id){
