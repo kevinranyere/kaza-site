@@ -5658,7 +5658,7 @@ function renderAnunciarPg(){
     catch(e){ WIZ.step = 1; WIZ.data = {}; }
     localStorage.removeItem('kaza_pending_listing');
   } else {
-    WIZ.step = 1; WIZ.data = {};
+    WIZ.step = 1; WIZ.data = { purpose: 'sale' }; // default: venda
   }
 
   renderWizStep();
@@ -6103,12 +6103,11 @@ function wizNext(){
   _wizClearErrors();
   if(WIZ.step===1){
     if(!WIZ.data.type){
-      // Shake the whole grid instead
       const grid = document.querySelector('.wiz-type-grid');
       if(grid){ grid.classList.add('wiz-shake'); setTimeout(()=>grid.classList.remove('wiz-shake'),400); }
       showToast('Selecione o tipo de imóvel para continuar','error'); return;
     }
-    if(!WIZ.data.purpose){ _wizError('wizPurpose','Selecione a finalidade'); return; }
+    // purpose tem default 'sale' — não bloquear aqui
   }
   if(WIZ.step===2){
     if(!WIZ.data.title?.trim()){ _wizError('wizTitle','Informe o título do anúncio'); return; }
