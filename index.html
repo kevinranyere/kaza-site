@@ -2147,6 +2147,40 @@ select.rdr-fi{appearance:auto}
 .login-divider{display:flex;align-items:center;gap:var(--s3);margin:var(--s4) 0;font-size:var(--t1);color:var(--cz)}
 .login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:#e8e0d4}
 .login-social{width:100%;padding:11px;background:#fff;color:var(--ch);border:1.5px solid #e8e0d4;border-radius:var(--r-md);font-family:var(--fb);font-size:var(--t2);font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:var(--s2);transition:all .15s var(--ease);margin-bottom:var(--s3)}
+
+/* Registro: cards de tipo de conta */
+.reg-type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.reg-type-card{
+  border:1.5px solid #e8e0d4;border-radius:var(--r-md);
+  padding:12px 8px;text-align:center;cursor:pointer;
+  transition:all .15s var(--ease);
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  background:#fff;
+}
+.reg-type-card:hover{border-color:var(--t);background:#fff8f5}
+.reg-type-card.selected{border-color:var(--t);background:#fff8f5;box-shadow:0 0 0 3px rgba(196,98,45,.1)}
+.reg-type-card i{font-size:20px;color:var(--cz)}
+.reg-type-card.selected i{color:var(--t)}
+.reg-type-card span{font-size:12px;font-weight:700;color:var(--ch)}
+.reg-type-card small{font-size:10px;color:var(--cz);line-height:1.3}
+/* CRECI badge para profissionais */
+.creci-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  background:#dcfce7;color:#15803d;
+  font-size:11px;font-weight:700;
+  padding:3px 8px;border-radius:99px;
+  border:1px solid #bbf7d0;
+}
+/* Featured badge no card */
+.featured-badge{
+  position:absolute;top:8px;left:8px;z-index:2;
+  background:var(--t);color:#fff;
+  font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:3px 7px;border-radius:99px;
+  display:flex;align-items:center;gap:3px;
+}
+/* Featured highlight no card */
+.card[data-featured="true"]{border:1.5px solid rgba(196,98,45,.3);box-shadow:0 4px 20px rgba(196,98,45,.1)}
 .login-social:hover{border-color:var(--t);background:var(--a)}
 .login-forgot{text-align:right;margin-top:calc(var(--s2) * -1);margin-bottom:var(--s4);font-size:var(--t1)}
 .login-forgot a{color:var(--t);cursor:pointer}
@@ -6279,8 +6313,8 @@ async function renderPainelPg(){
             </button>
 
             <button class="plc-btn plc-btn-feature"
-              onclick="featureListing('${l.id}',${!!l.featured})"
-              title="${l.featured?'Remover destaque':'Destacar anúncio'}"
+              onclick="featureListingModal('${l.id}')"
+              title="${l.featured?'Gerenciar destaque':'Destacar anúncio'}"
               style="${l.featured?'background:var(--t);color:#fff;border-color:var(--t)':''}">
               <i class="ti ${l.featured?'ti-star-filled':'ti-star'}"></i>
               <span>${l.featured?'Destacado':'Destacar'}</span>
@@ -6856,7 +6890,7 @@ function buildLoginForm(){
 function buildRegisterForm(){
   return `
     <h2 class="login-title">Crie sua conta grátis</h2>
-    <p class="login-sub">Anuncie imóveis, salve favoritos e ative o Radar em um só lugar.</p>
+    <p class="login-sub">Anuncie imóveis, salve favoritos e ative o Radar.</p>
 
     <button class="login-social" onclick="doGoogleLogin()" aria-label="Cadastrar com Google">
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
@@ -6870,6 +6904,32 @@ function buildRegisterForm(){
 
     <div class="login-divider">ou</div>
 
+    <!-- Tipo de conta -->
+    <div class="login-fg">
+      <label class="login-fl">Tipo de conta</label>
+      <div class="reg-type-grid">
+        <label class="reg-type-card" onclick="regSetType('person')">
+          <input type="radio" name="regType" value="person" checked style="display:none">
+          <i class="ti ti-user"></i>
+          <span>Particular</span>
+          <small>Proprietário, familiar<br>ou responsável</small>
+        </label>
+        <label class="reg-type-card" onclick="regSetType('broker')">
+          <input type="radio" name="regType" value="broker" style="display:none">
+          <i class="ti ti-id-badge-2"></i>
+          <span>Corretor</span>
+          <small>Profissional com<br>registro CRECI</small>
+        </label>
+        <label class="reg-type-card" onclick="regSetType('agency')">
+          <input type="radio" name="regType" value="agency" style="display:none">
+          <i class="ti ti-building-store"></i>
+          <span>Imobiliária</span>
+          <small>Empresa ou<br>equipe de corretores</small>
+        </label>
+      </div>
+    </div>
+
+    <!-- Dados básicos -->
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)">
       <div class="login-fg" style="margin-bottom:0">
         <label class="login-fl" for="regName">Nome</label>
@@ -6880,6 +6940,36 @@ function buildRegisterForm(){
         <input class="login-fi" type="tel" id="regWa" placeholder="(77) 9..." inputmode="tel">
       </div>
     </div>
+
+    <!-- Nome da imobiliária (só para agency) -->
+    <div class="login-fg" id="regAgencyWrap" style="display:none;margin-top:var(--s3)">
+      <label class="login-fl" for="regAgencyName">Nome da imobiliária</label>
+      <input class="login-fi" type="text" id="regAgencyName" placeholder="Ex: KAZA Imóveis Ltda.">
+    </div>
+
+    <!-- CRECI (só para broker) -->
+    <div class="login-fg" id="regCreciWrap" style="display:none;margin-top:var(--s3)">
+      <label class="login-fl" for="regCreci">
+        CRECI <span style="color:#dc2626">*</span>
+        <span style="font-weight:400;color:var(--cz);margin-left:4px">— obrigatório</span>
+      </label>
+      <div style="position:relative">
+        <input class="login-fi" type="text" id="regCreci"
+          placeholder="CRECI-BA 12345"
+          maxlength="18"
+          oninput="formatCRECI(this)"
+          style="font-family:var(--fb);letter-spacing:.04em">
+        <div id="creciStatus" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px"></div>
+      </div>
+      <div style="font-size:11px;color:var(--cz);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap">
+        <span>Exemplos:</span>
+        <a onclick="document.getElementById('regCreci').value='CRECI-BA ';document.getElementById('regCreci').focus()" style="color:var(--t);cursor:pointer">BA</a>
+        <a onclick="document.getElementById('regCreci').value='CRECI-DF ';document.getElementById('regCreci').focus()" style="color:var(--t);cursor:pointer">DF</a>
+        <a onclick="document.getElementById('regCreci').value='CRECI-SP ';document.getElementById('regCreci').focus()" style="color:var(--t);cursor:pointer">SP</a>
+        <a onclick="document.getElementById('regCreci').value='CRECI-MG ';document.getElementById('regCreci').focus()" style="color:var(--t);cursor:pointer">MG</a>
+      </div>
+    </div>
+
     <div class="login-fg" style="margin-top:var(--s3)">
       <label class="login-fl" for="regEmail">E-mail</label>
       <input class="login-fi" type="email" id="regEmail" placeholder="seu@email.com" autocomplete="email" inputmode="email">
@@ -6900,7 +6990,8 @@ function buildRegisterForm(){
 
     <div class="login-terms">
       Ao criar uma conta você concorda com os
-      <a>Termos de Uso</a> e a <a>Política de Privacidade</a>.
+      <button onclick="go('termos')" style="background:none;border:none;cursor:pointer;color:var(--t);font-family:inherit;font-size:inherit;padding:0">Termos de Uso</button> e a
+      <button onclick="go('privacidade')" style="background:none;border:none;cursor:pointer;color:var(--t);font-family:inherit;font-size:inherit;padding:0">Política de Privacidade</button>.
     </div>
 
     <div class="login-footer" style="margin-top:var(--s3)">
@@ -6917,10 +7008,16 @@ function switchLoginTab(tab){
   const isRegister = tab === 'cadastro';
   tabs.forEach((t,i) => t.classList.toggle('on', isRegister ? i===1 : i===0));
   tabs.forEach((t,i) => t.setAttribute('aria-selected', String(isRegister ? i===1 : i===0)));
+  if(isRegister) _regType = 'person';
   area.style.opacity = '0';
   area.style.transform = 'translateY(8px)';
   setTimeout(() => {
     area.innerHTML = isRegister ? buildRegisterForm() : buildLoginForm();
+    if(isRegister){
+      // Mark first card (Particular) as selected
+      const first = area.querySelector('.reg-type-card');
+      if(first) first.classList.add('selected');
+    }
     requestAnimationFrame(() => {
       area.style.transition = 'opacity .2s ease, transform .2s ease';
       area.style.opacity = '1';
@@ -7057,38 +7154,176 @@ async function doLogin(){
   }
 }
 
+/* ─── Registro: tipo de conta ─── */
+let _regType = 'person';
+
+function regSetType(type){
+  _regType = type;
+  document.querySelectorAll('.reg-type-card').forEach(c => {
+    c.classList.toggle('selected', c.querySelector('input')?.value === type);
+  });
+  // Mostrar/ocultar campos específicos
+  const creciWrap  = document.getElementById('regCreciWrap');
+  const agencyWrap = document.getElementById('regAgencyWrap');
+  if(creciWrap)  creciWrap.style.display  = type === 'broker' ? '' : 'none';
+  if(agencyWrap) agencyWrap.style.display = type === 'agency' ? '' : 'none';
+}
+
+/* ─── Auto-format CRECI ─── */
+const STATES_BR = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+
+function formatCRECI(input){
+  let v = input.value.toUpperCase().replace(/[^A-Z0-9\s\-]/g, '');
+
+  // Se começa sem "CRECI", adicionar prefixo
+  if(!v.startsWith('CRECI')){
+    // Pode estar digitando só o estado — ex: "BA1234"
+    // Normalizar: remover "CRECI-" ou "CRECI " se já tem
+    v = v.replace(/^CRECI[-\s]?/,'');
+  } else {
+    v = v.replace(/^CRECI[-\s]?/,'');
+  }
+
+  // Separar estado (2 letras) do número
+  const stateMatch = v.match(/^([A-Z]{1,2})/);
+  const numMatch   = v.match(/[0-9]+/);
+
+  let state = stateMatch ? stateMatch[1] : '';
+  let num   = numMatch   ? numMatch[0].replace(/\D/g,'').substring(0,6) : '';
+
+  // Montar formatado
+  let formatted = 'CRECI-' + state;
+  if(state.length === 2) formatted += ' ' + num;
+  else if(state.length > 0) formatted += num;
+
+  input.value = formatted;
+
+  // Validação visual
+  const status = document.getElementById('creciStatus');
+  if(status && state.length === 2 && num.length >= 4){
+    const stateValid = STATES_BR.includes(state);
+    status.innerHTML = stateValid
+      ? '<span style="color:#059669">✓ válido</span>'
+      : '<span style="color:#dc2626">estado inválido</span>';
+  } else if(status){ status.innerHTML=''; }
+}
+
+/* ─── doRegister atualizado ─── */
 async function doRegister(){
-  const name  = document.getElementById('regName')?.value.trim();
-  const email = document.getElementById('regEmail')?.value.trim();
-  const wa    = document.getElementById('regWa')?.value.trim();
-  const pass  = document.getElementById('regPass')?.value;
+  const name     = document.getElementById('regName')?.value.trim();
+  const email    = document.getElementById('regEmail')?.value.trim();
+  const wa       = document.getElementById('regWa')?.value.trim();
+  const pass     = document.getElementById('regPass')?.value;
+  const creci    = document.getElementById('regCreci')?.value.trim();
+  const agency   = document.getElementById('regAgencyName')?.value.trim();
+  const userType = _regType || 'person';
+
   if(!name){ showToast('Informe seu nome','error'); return; }
   if(!email || !email.includes('@')){ showToast('Informe um e-mail válido','error'); return; }
   if(!pass || pass.length < 8){ showToast('Senha deve ter ao menos 8 caracteres','error'); return; }
+
+  // Validação CRECI para corretor
+  if(userType === 'broker'){
+    if(!creci){ showToast('CRECI é obrigatório para corretores','error'); document.getElementById('regCreci')?.focus(); return; }
+    const creciClean = creci.replace('CRECI-','').trim();
+    const parts = creciClean.split(' ');
+    const stateOk = parts[0]?.length === 2 && STATES_BR.includes(parts[0]);
+    const numOk   = parts[1]?.length >= 4;
+    if(!stateOk || !numOk){ showToast('CRECI inválido. Ex: CRECI-BA 12345','error'); document.getElementById('regCreci')?.focus(); return; }
+  }
+
   const btn = document.querySelector('.login-btn');
-  if(btn){ btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader-2" style="animation:spin .8s linear infinite"></i>Criando conta...'; }
+  if(btn){ btn.disabled=true; btn.innerHTML='<i class="ti ti-loader-2" style="animation:spin .8s linear infinite"></i>Criando conta...'; }
+
   try{
     const res = await apiFetch('/auth/register', {
       method:'POST',
-      body: JSON.stringify({ name, email, password:pass, phone:wa })
+      body: JSON.stringify({
+        name, email, password: pass, phone: wa,
+        user_type:    userType,
+        creci:        userType === 'broker'  ? creci : undefined,
+        agency_name:  userType === 'agency'  ? (agency||name) : undefined,
+      })
     });
     const token = res.token || res.access_token;
     const user  = res.user || res;
-    S.token = token;
-    S.user  = { ...user, name };
+    S.token = token; S.user = { ...user, name };
     localStorage.setItem('kaza_token', token);
     localStorage.setItem('kaza_user_name', name);
     if(wa) localStorage.setItem('kaza_user_wa', wa);
     updateNavLoginBtn(name);
-    showToast('Conta criada! Bem-vindo à KAZA, ' + name.split(' ')[0] + '!','success');
+    showToast('Conta criada! Bem-vindo à KAZA, ' + name.split(' ')[0] + '! 🎉','success');
     const after = localStorage.getItem('kaza_after_login') || 'home';
     localStorage.removeItem('kaza_after_login');
     go(after.replace('#',''));
   } catch(e){
-    showToast(e.message || 'Erro ao criar conta. Tente novamente.','error');
-    if(btn){ btn.disabled = false; btn.innerHTML = '<i class="ti ti-user-plus" aria-hidden="true"></i>Criar minha conta grátis'; }
+    showToast(e.message || 'Erro ao criar conta.','error');
+    if(btn){ btn.disabled=false; btn.innerHTML='<i class="ti ti-user-plus"></i>Criar minha conta grátis'; }
   }
 }
+
+/* ─── Feature listing modal ─── */
+function featureListingModal(id){
+  const l = L.find(x => String(x.id) === String(id));
+  if(!l) return;
+  document.getElementById('featureModal')?.remove();
+  const m = document.createElement('div');
+  m.id = 'featureModal';
+  m.style.cssText='position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)';
+  m.innerHTML=`
+  <div style="background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:24px 22px 32px;animation:slideUp .28s var(--ease)">
+    <div style="width:36px;height:4px;background:#e0d8d0;border-radius:2px;margin:0 auto 20px"></div>
+    <div style="font-family:var(--fd);font-size:1.25rem;letter-spacing:-.02em;margin-bottom:4px">⭐ Destacar anúncio</div>
+    <p style="font-size:var(--t2);color:var(--cz);margin-bottom:20px;line-height:1.55">Imóveis destacados aparecem primeiro nas buscas e no feed. Mais visibilidade, mais leads.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+      ${[
+        ['7','9,90','Ideal para testar'],
+        ['15','19,90','Mais visibilidade'],
+        ['30','39,90','Máximo resultado'],
+      ].map(([d,p,tag])=>`
+        <label class="feat-plan" style="display:flex;align-items:center;gap:14px;border:1.5px solid #e8e0d4;border-radius:12px;padding:14px 16px;cursor:pointer;transition:all .15s">
+          <input type="radio" name="featPlan" value="${d}" ${d==='15'?'checked':''} style="accent-color:var(--t)">
+          <div style="flex:1">
+            <div style="font-weight:700;font-size:var(--t3);color:var(--ch)">⭐ ${d} dias</div>
+            <div style="font-size:var(--t1);color:var(--cz);margin-top:2px">${tag}</div>
+          </div>
+          <div style="font-family:var(--fd);font-size:1.1rem;font-weight:700;color:var(--t)">R$ ${p}</div>
+        </label>`).join('')}
+    </div>
+    <div style="background:#fff8f5;border:1px solid rgba(196,98,45,.2);border-radius:10px;padding:12px 14px;margin-bottom:20px;font-size:var(--t1);color:var(--cz);line-height:1.6">
+      🚀 <strong style="color:var(--ch)">O que você ganha:</strong> aparece primeiro no feed, badge ⭐ Destaque, prioridade no Radar e nas buscas.
+    </div>
+    <button class="btn btn-primary btn-md" style="width:100%;justify-content:center;font-size:var(--t3)"
+      onclick="confirmFeature('${id}')">
+      <i class="ti ti-star-filled"></i>Confirmar destaque
+    </button>
+    <p style="text-align:center;font-size:11px;color:var(--cz);margin-top:10px">Pagamento via WhatsApp · Ativação manual em até 2h</p>
+    <button onclick="document.getElementById('featureModal').remove()" style="position:absolute;top:16px;right:16px;background:none;border:none;color:var(--cz);font-size:20px;cursor:pointer">×</button>
+  </div>`;
+  m.addEventListener('click',e=>{if(e.target===m)m.remove();});
+  document.body.appendChild(m);
+  // Highlight selected plan on click
+  m.querySelectorAll('.feat-plan').forEach(el=>{
+    el.addEventListener('click',()=>{
+      m.querySelectorAll('.feat-plan').forEach(x=>{ x.style.borderColor='#e8e0d4';x.style.background='#fff'; });
+      el.style.borderColor='var(--t)'; el.style.background='#fff8f5';
+    });
+  });
+  m.querySelector('.feat-plan:nth-child(2)').style.borderColor='var(--t)';
+  m.querySelector('.feat-plan:nth-child(2)').style.background='#fff8f5';
+}
+
+function confirmFeature(id){
+  const plan = document.querySelector('input[name="featPlan"]:checked')?.value || '15';
+  const planLabels = {'7':'R$ 9,90/7 dias','15':'R$ 19,90/15 dias','30':'R$ 39,90/30 dias'};
+  document.getElementById('featureModal')?.remove();
+  const wa = '5577999999999'; // número KAZA
+  const l  = L.find(x=>String(x.id)===String(id));
+  const msg = encodeURIComponent(`Olá KAZA! Quero destacar meu anúncio:\n*${l?.title||'Imóvel'}*\nPlano: ${planLabels[plan]}\nID: ${id}`);
+  window.open('https://wa.me/'+wa+'?text='+msg,'_blank');
+  showToast('Solicitação enviada! Ativação em até 2h após confirmação do pagamento.','success');
+}
+
 
 function doLogout(){
   localStorage.removeItem('kaza_token');
