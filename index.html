@@ -2452,9 +2452,37 @@ select.rdr-fi{appearance:auto}
 ═══════════════════════════════════════ */
 .painel-head{background:var(--v);color:#fff;padding:var(--s6) 0}
 .painel-head-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--s4)}
-.painel-avatar{width:52px;height:52px;border-radius:50%;background:var(--t);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.4rem;color:#fff;flex-shrink:0}
+.painel-avatar{width:52px;height:52px;border-radius:50%;background:var(--t);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.4rem;color:#fff;flex-shrink:0;overflow:hidden;flex-shrink:0}
+.painel-avatar img{width:100%;height:100%;object-fit:cover}
 .painel-greeting{font-family:var(--fd);font-size:var(--t5);letter-spacing:-.015em}
 .painel-greeting-sub{font-size:var(--t2);color:rgba(255,255,255,.6);margin-top:3px}
+
+/* ── Painel nav tabs ── */
+.painel-nav{
+  background:var(--v);
+  border-top:1px solid rgba(255,255,255,.08);
+}
+.painel-nav-inner{
+  display:flex;align-items:center;gap:0;
+  overflow-x:auto;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.painel-nav-inner::-webkit-scrollbar{display:none}
+.painel-nav-item{
+  display:flex;align-items:center;gap:6px;
+  padding:12px 16px;
+  font-size:var(--t2);font-weight:500;
+  color:rgba(255,255,255,.55);
+  cursor:pointer;border:none;background:none;
+  font-family:var(--fb);white-space:nowrap;
+  border-bottom:2px solid transparent;
+  transition:color .15s,border-color .15s;
+  flex-shrink:0;
+}
+.painel-nav-item:hover{color:rgba(255,255,255,.85)}
+.painel-nav-item.active{color:#fff;border-bottom-color:var(--tl)}
+.painel-nav-item i{font-size:15px}
+
 .painel-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s4);margin:var(--s6) 0}
 .painel-stat{background:#fff;border-radius:var(--r-lg);padding:var(--s4) var(--s4);border:1px solid rgba(30,58,47,.07);transition:all .15s}
 .painel-stat:hover{box-shadow:var(--sh-sm)}
@@ -2463,7 +2491,38 @@ select.rdr-fi{appearance:auto}
 .painel-stat-trend{display:inline-flex;align-items:center;gap:3px;font-size:var(--t1);margin-top:var(--s1)}
 .painel-stat-trend.up{color:#059669}
 .painel-stat-trend.neutral{color:var(--cz)}
-.painel-listings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s4)}
+
+/* ── Minha conta ── */
+.profile-section{background:#fff;border-radius:var(--r-lg);border:1px solid rgba(30,58,47,.07);margin-bottom:var(--s5);overflow:hidden}
+.profile-section-hd{
+  padding:var(--s4) var(--s5);
+  border-bottom:1px solid rgba(30,58,47,.06);
+  font-size:var(--t2);font-weight:700;color:var(--ch);
+  display:flex;align-items:center;gap:8px;
+}
+.profile-section-hd i{color:var(--t);font-size:16px}
+.profile-section-body{padding:var(--s5)}
+.profile-field{margin-bottom:var(--s4)}
+.profile-field:last-child{margin-bottom:0}
+.profile-label{font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cz);display:block;margin-bottom:5px}
+.profile-type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.profile-type-card{
+  border:1.5px solid #e8e0d4;border-radius:var(--r-md);
+  padding:10px 6px;text-align:center;cursor:pointer;
+  transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:#fff;
+}
+.profile-type-card:hover{border-color:var(--t);background:#fff8f5}
+.profile-type-card.selected{border-color:var(--t);background:#fff8f5;box-shadow:0 0 0 3px rgba(196,98,45,.1)}
+.profile-type-card i{font-size:18px;color:var(--cz)}
+.profile-type-card.selected i{color:var(--t)}
+.profile-type-card span{font-size:11px;font-weight:700;color:var(--ch)}
+.profile-type-card small{font-size:9px;color:var(--cz);line-height:1.3}
+@media(max-width:600px){
+  .profile-type-grid{grid-template-columns:1fr 1fr 1fr}
+  .painel-nav-item span{display:none}
+  .painel-nav-item{padding:10px 12px}
+}
 /* ── Painel listing card — redesign premium ── */
 .painel-listing-row{
   background:#fff;
@@ -6159,7 +6218,10 @@ async function wizPublish(){
 /* ═══════════════════════════════════════
    PAINEL — DASHBOARD DO ANUNCIANTE
 ═══════════════════════════════════════ */
-async function renderPainelPg(){
+let _painelTab = 'listings'; // 'listings' | 'perfil'
+
+async function renderPainelPg(tab){
+  if(tab) _painelTab = tab;
   const root = document.getElementById('page-painel');
   const userName = (S.user?.name) || localStorage.getItem('kaza_user_name');
   if(!userName){
@@ -6167,28 +6229,79 @@ async function renderPainelPg(){
     showToast('Entre na sua conta para acessar o painel','info');
     go('login'); return;
   }
+  const userType = S.user?.type || 'person';
+  const avatarUrl= S.user?.avatar_url || '';
   const initials = userName.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
 
-  // ── Step 1: Render skeleton immediately (no waiting) ──
-  root.innerHTML = '<div class="page-enter">'
-    +'<section class="painel-head"><div class="cnt"><div class="painel-head-inner">'
-    +'<div style="display:flex;align-items:center;gap:var(--s4)"><div class="painel-avatar">'+initials+'</div>'
-    +'<div><div class="painel-greeting">Olá, '+userName.split(' ')[0]+'!</div>'
-    +'<div class="painel-greeting-sub" id="painelSubGreeting">Carregando painel…</div></div></div>'
-    +'<div style="display:flex;gap:var(--s2)">'
-    +'<button class="btn btn-outline btn-md" onclick="openStoryUploadModal()" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff"><i class="ti ti-video-plus" aria-hidden="true"></i>Postar Story</button>'
-    +'<button class="btn btn-primary btn-md" onclick="go(\'anunciar\')"><i class="ti ti-plus" aria-hidden="true"></i>Novo anúncio</button>'
-    +'<button class="btn btn-md" onclick="doLogout()" title="Sair" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:rgba(255,255,255,.6);padding:10px 12px"><i class="ti ti-logout" aria-hidden="true"></i></button>'
-    +'</div></div></div></section>'
-    +'<div class="cnt" style="padding-bottom:var(--s8)">'
-    +'<div class="painel-stats" id="painelStats">'
+  const typeLabel = {person:'Particular',broker:'Corretor',agency:'Imobiliária'}[userType] || 'Particular';
+  const typeBadge = userType==='broker'
+    ? `<span style="background:#e0f2fe;color:#0369a1;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:8px;border:1px solid #bae6fd">● CORRETOR</span>`
+    : userType==='agency'
+    ? `<span style="background:rgba(30,58,47,.15);color:rgba(255,255,255,.8);font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:8px">● IMOBILIÁRIA</span>`
+    : '';
+
+  const avatarHtml = avatarUrl
+    ? `<img src="${avatarUrl}" alt="${userName}">`
+    : initials;
+
+  // Header + tabs — always rendered
+  root.innerHTML = `<div class="page-enter">
+    <section class="painel-head">
+      <div class="cnt">
+        <div class="painel-head-inner">
+          <div style="display:flex;align-items:center;gap:var(--s4)">
+            <div class="painel-avatar">${avatarHtml}</div>
+            <div>
+              <div class="painel-greeting">Olá, ${userName.split(' ')[0]}!${typeBadge}</div>
+              <div class="painel-greeting-sub" id="painelSubGreeting">Seu painel de anunciante</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:var(--s2)">
+            <button class="btn btn-outline btn-md" onclick="openStoryUploadModal()" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff"><i class="ti ti-video-plus"></i><span class="btn-label">Story</span></button>
+            <button class="btn btn-primary btn-md" onclick="go('anunciar')"><i class="ti ti-plus"></i><span class="btn-label">Novo anúncio</span></button>
+            <button class="btn btn-md" onclick="doLogout()" title="Sair" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:rgba(255,255,255,.6);padding:10px 12px"><i class="ti ti-logout"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab nav -->
+    <nav class="painel-nav">
+      <div class="cnt">
+        <div class="painel-nav-inner">
+          <button class="painel-nav-item ${_painelTab==='listings'?'active':''}" onclick="renderPainelPg('listings')">
+            <i class="ti ti-home-2"></i><span>Meus anúncios</span>
+          </button>
+          <button class="painel-nav-item ${_painelTab==='perfil'?'active':''}" onclick="renderPainelPg('perfil')">
+            <i class="ti ti-user-circle"></i><span>Minha conta</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="cnt" style="padding-bottom:var(--s8)" id="painelBody">
+      <div style="padding:var(--s6) 0;text-align:center;color:var(--cz)">
+        <div class="sp" style="margin:0 auto var(--s3)"></div>Carregando…
+      </div>
+    </div>
+  </div>`;
+
+  if(_painelTab === 'perfil'){
+    renderPainelPerfil();
+  } else {
+    await renderPainelListings();
+  }
+}
+async function renderPainelListings(){
+  const body = document.getElementById('painelBody');
+  if(!body) return;
+
+  body.innerHTML = '<div class="painel-stats" id="painelStats">'
     +Array(4).fill('<div class="painel-stat"><div class="skeleton" style="height:32px;width:60px;margin-bottom:8px;border-radius:6px"></div><div class="skeleton" style="height:12px;width:80px;border-radius:4px"></div></div>').join('')
     +'</div>'
     +'<div id="painelListingsSection"><div style="padding:var(--s7) 0;text-align:center;color:var(--cz)"><div class="sp" style="margin:0 auto var(--s3)"></div>Carregando seus anúncios…</div></div>'
-    +'<div id="painelLeadsSection"></div>'
-    +'</div></div>';
+    +'<div id="painelLeadsSection"></div>';
 
-  // ── Step 2: Fetch data in parallel, then update sections ──
   let myListings = [], stats = {};
   try{
     const [listRes, statsRes] = await Promise.allSettled([
@@ -6198,20 +6311,16 @@ async function renderPainelPg(){
     if(listRes.status === 'fulfilled'){
       const items = listRes.value.listings || listRes.value.data || listRes.value || [];
       myListings = Array.isArray(items) ? items.map(mapListing) : [];
-      // Cache for instant next load
       localStorage.setItem('kaza_cached_listings', JSON.stringify(myListings.slice(0,10)));
     }
     if(statsRes.status === 'fulfilled') stats = statsRes.value;
   } catch(e){
-    // Use cached data as fallback
     try{ myListings = JSON.parse(localStorage.getItem('kaza_cached_listings')||'[]'); }catch(_){}
-    console.warn('[KAZA] Painel API:', e.message);
   }
 
   const totalViews = stats.total_views || myListings.reduce((a,l)=>a+(l.views||0),0);
   const totalLeads = stats.total_leads || myListings.reduce((a,l)=>a+(l.leads||0),0);
 
-  // ── Update stats cards ──
   const statsEl = document.getElementById('painelStats');
   if(statsEl) statsEl.innerHTML =
     '<div class="painel-stat"><div class="painel-stat-n">'+myListings.length+'</div><div class="painel-stat-l">Anúncios</div></div>'
@@ -6219,11 +6328,6 @@ async function renderPainelPg(){
     +'<div class="painel-stat"><div class="painel-stat-n">'+totalLeads+'</div><div class="painel-stat-l">Leads</div></div>'
     +'<div class="painel-stat"><div class="painel-stat-n">'+myListings.filter(l=>l.status==='active').length+'</div><div class="painel-stat-l">Ativos</div></div>';
 
-  // ── Update greeting subtitle ──
-  const sub = document.getElementById('painelSubGreeting');
-  if(sub) sub.textContent = 'Seu painel de anunciante KAZA';
-
-  // ── Build listings HTML ──
   const pendingCount = myListings.filter(l=>l.status==='pending').length;
   const pendingBanner = pendingCount > 0 ? `
     <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:12px;padding:var(--s3) var(--s4);margin-bottom:var(--s4);display:flex;align-items:center;gap:var(--s3)">
@@ -6245,40 +6349,20 @@ async function renderPainelPg(){
         const isPending = l.status === 'pending';
         const isRejected= l.status === 'rejected';
         const isSold    = l.status === 'sold';
-        // Pode pausar/reativar somente se já foi aprovado pelo admin
         const wasApproved = !!l.was_approved || !!l.approved_at;
         const canToggle = !isPending && !isRejected && !isSold && wasApproved;
-
-        // Pause/resume button state
         let pauseBtn = '';
         if(isPending){
-          pauseBtn = `<button class="plc-btn plc-btn-pause" disabled style="opacity:.45;cursor:not-allowed" title="Aguardando aprovação do admin">
-            <i class="ti ti-clock"></i><span>Aguardando</span>
-          </button>`;
+          pauseBtn = `<button class="plc-btn plc-btn-pause" disabled style="opacity:.45;cursor:not-allowed"><i class="ti ti-clock"></i><span>Aguardando</span></button>`;
         } else if(isRejected){
-          pauseBtn = `<button class="plc-btn plc-btn-pause"
-            onclick="event.stopPropagation();resubmitListing('${l.id}')"
-            title="Enviar para nova análise">
-            <i class="ti ti-send"></i><span>Reenviar</span>
-          </button>`;
+          pauseBtn = `<button class="plc-btn plc-btn-pause" onclick="event.stopPropagation();resubmitListing('${l.id}')"><i class="ti ti-send"></i><span>Reenviar</span></button>`;
         } else if(!isSold && canToggle){
-          pauseBtn = `<button class="plc-btn ${isActive?'plc-btn-pause':'plc-btn-resume'}"
-            onclick="event.stopPropagation();toggleListingStatus('${l.id}','${isActive?'inactive':'active'}')"
-            title="${isActive?'Pausar anúncio':'Reativar anúncio'}">
-            <i class="ti ${isActive?'ti-player-pause':'ti-player-play'}"></i>
-            <span>${isActive?'Pausar':'Reativar'}</span>
-          </button>`;
+          pauseBtn = `<button class="plc-btn ${isActive?'plc-btn-pause':'plc-btn-resume'}" onclick="event.stopPropagation();toggleListingStatus('${l.id}','${isActive?'inactive':'active'}')"><i class="ti ${isActive?'ti-player-pause':'ti-player-play'}"></i><span>${isActive?'Pausar':'Reativar'}</span></button>`;
         }
-
         return `
         <div class="painel-listing-row" data-listing-id="${l.id}" onclick="go('detail-${l.id}')">
           <div class="plc-top">
-            <img class="painel-listing-img"
-              src="${l.img}"
-              alt="${l.title}"
-              loading="lazy"
-              onerror="this.src='https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=300&q=60'">
-
+            <img class="painel-listing-img" src="${l.img}" alt="${l.title}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=300&q=60'">
             <div class="painel-listing-info">
               <div>
                 <div class="painel-listing-title">${l.title}</div>
@@ -6293,58 +6377,222 @@ async function renderPainelPg(){
                 <span class="plc-mobile-price">${fmt(l.price,l.purpose==='rent')||'Consultar'}</span>
               </div>
             </div>
-
             <div class="painel-listing-price-col">
-              <div>
-                <div class="painel-listing-price">${fmt(l.price,l.purpose==='rent')||'Consultar'}</div>
-                <div class="plc-purpose">${purposeLabel}</div>
-              </div>
+              <div><div class="painel-listing-price">${fmt(l.price,l.purpose==='rent')||'Consultar'}</div><div class="plc-purpose">${purposeLabel}</div></div>
               <span class="painel-status-badge ${statusClass} painel-status" style="align-self:flex-end">${statusLabel}</span>
             </div>
           </div>
-
           <div class="plc-divider"></div>
-
           <div class="painel-listing-actions" onclick="event.stopPropagation()">
-            <button class="plc-btn plc-btn-edit"
-              onclick="editListing('${l.id}')"
-              title="Editar anúncio">
-              <i class="ti ti-pencil"></i><span>Editar</span>
-            </button>
-
-            <button class="plc-btn plc-btn-feature"
-              onclick="featureListingModal('${l.id}')"
-              title="${l.featured?'Gerenciar destaque':'Destacar anúncio'}"
-              style="${l.featured?'background:var(--t);color:#fff;border-color:var(--t)':''}">
-              <i class="ti ${l.featured?'ti-star-filled':'ti-star'}"></i>
-              <span>${l.featured?'Destacado':'Destacar'}</span>
-            </button>
-
+            <button class="plc-btn plc-btn-edit" onclick="editListing('${l.id}')"><i class="ti ti-pencil"></i><span>Editar</span></button>
+            <button class="plc-btn plc-btn-feature" onclick="featureListingModal('${l.id}')" style="${l.featured?'background:var(--t);color:#fff;border-color:var(--t)':''}"><i class="ti ${l.featured?'ti-star-filled':'ti-star'}"></i><span>${l.featured?'Destacado':'Destacar'}</span></button>
             ${pauseBtn}
-
-            <button class="plc-btn plc-btn-delete"
-              onclick="removeListing('${l.id}')"
-              title="Excluir anúncio">
-              <i class="ti ti-trash"></i><span>Excluir</span>
-            </button>
+            <button class="plc-btn plc-btn-delete" onclick="removeListing('${l.id}')"><i class="ti ti-trash"></i><span>Excluir</span></button>
           </div>
         </div>`;
       }).join('');
 
-  // ── Update listings section ──
   const listEl = document.getElementById('painelListingsSection');
   if(listEl) listEl.innerHTML =
     pendingBanner
     +'<div class="painel-listings-head"><div style="font-family:var(--fd);font-size:var(--t5)">Meus anúncios</div>'
-    +'<button class="btn btn-outline btn-sm" onclick="go(\'anunciar\')" style="font-size:var(--t1)"><i class="ti ti-plus"></i>Novo</button></div>'
+    +'<button class="btn btn-outline btn-sm" onclick="go(\'anunciar\')"><i class="ti ti-plus"></i>Novo</button></div>'
     +listingsHtml;
 
-  // ── Load leads async (non-blocking, lazy) ──
   if(myListings.length > 0){
     loadPainelLeads(myListings.map(l=>l.id)).then(leadsHtml => {
       const el = document.getElementById('painelLeadsSection');
       if(el && leadsHtml) el.innerHTML = leadsHtml;
     });
+  }
+}
+
+/* ─── Minha Conta / Perfil ─── */
+function renderPainelPerfil(){
+  const body = document.getElementById('painelBody');
+  if(!body) return;
+  const u = S.user || {};
+  const userType = u.type || 'person';
+  let _profileType = userType;
+
+  body.innerHTML = `
+    <div style="max-width:640px;padding:var(--s6) 0">
+
+      <!-- Dados pessoais -->
+      <div class="profile-section">
+        <div class="profile-section-hd"><i class="ti ti-user"></i>Dados pessoais</div>
+        <div class="profile-section-body">
+
+          <!-- Avatar -->
+          <div style="display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s5)">
+            <div id="profAvatar" style="width:72px;height:72px;border-radius:50%;background:var(--t);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.6rem;color:#fff;overflow:hidden;flex-shrink:0">
+              ${u.avatar_url ? `<img src="${u.avatar_url}" style="width:100%;height:100%;object-fit:cover">` : (u.name||'K').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase()}
+            </div>
+            <div>
+              <div style="font-weight:700;color:var(--ch);font-size:var(--t3)">${u.name||''}</div>
+              <div style="font-size:var(--t2);color:var(--cz);margin-top:2px">${u.email||''}</div>
+              ${u.creci ? `<div style="margin-top:4px"><span class="creci-badge"><i class="ti ti-rosette-discount-check"></i>${u.creci}</span></div>` : ''}
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)">
+            <div class="profile-field">
+              <label class="profile-label">Nome completo</label>
+              <input class="login-fi" id="pf_name" type="text" value="${(u.name||'').replace(/"/g,'&quot;')}" placeholder="Seu nome">
+            </div>
+            <div class="profile-field">
+              <label class="profile-label">WhatsApp</label>
+              <input class="login-fi" id="pf_phone" type="tel" value="${u.phone||''}" placeholder="(77) 9..." inputmode="tel">
+            </div>
+          </div>
+          <div class="profile-field">
+            <label class="profile-label">Cidade</label>
+            <input class="login-fi" id="pf_city" type="text" value="${u.city||''}" placeholder="Ex: Barreiras">
+          </div>
+
+          <!-- Tipo de conta -->
+          <div class="profile-field" id="profTypeWrap">
+            <label class="profile-label">Tipo de conta</label>
+            <div class="profile-type-grid">
+              <label class="profile-type-card ${userType==='person'?'selected':''}" onclick="profSetType('person')">
+                <input type="radio" name="profType" value="person" ${userType==='person'?'checked':''} style="display:none">
+                <i class="ti ti-user"></i><span>Particular</span><small>Proprietário ou responsável</small>
+              </label>
+              <label class="profile-type-card ${userType==='broker'?'selected':''}" onclick="profSetType('broker')">
+                <input type="radio" name="profType" value="broker" ${userType==='broker'?'checked':''} style="display:none">
+                <i class="ti ti-id-badge-2"></i><span>Corretor</span><small>Profissional CRECI</small>
+              </label>
+              <label class="profile-type-card ${userType==='agency'?'selected':''}" onclick="profSetType('agency')">
+                <input type="radio" name="profType" value="agency" ${userType==='agency'?'checked':''} style="display:none">
+                <i class="ti ti-building-store"></i><span>Imobiliária</span><small>Empresa</small>
+              </label>
+            </div>
+          </div>
+
+          <!-- CRECI (broker) -->
+          <div class="profile-field" id="profCreciWrap" style="${userType!=='broker'?'display:none':''}">
+            <label class="profile-label">CRECI <span style="color:#dc2626">*</span></label>
+            <div style="position:relative">
+              <input class="login-fi" id="pf_creci" type="text" value="${u.creci||''}" placeholder="CRECI-BA 12345" maxlength="18" oninput="formatCRECI(this)">
+              <div id="profCreciStatus" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px"></div>
+            </div>
+          </div>
+
+          <!-- Nome imobiliária (agency) -->
+          <div class="profile-field" id="profAgencyWrap" style="${userType!=='agency'?'display:none':''}">
+            <label class="profile-label">Nome da imobiliária</label>
+            <input class="login-fi" id="pf_agency" type="text" value="${u.agency_name||''}" placeholder="Ex: KAZA Imóveis Ltda.">
+          </div>
+
+          <div id="profDataErr" style="display:none;background:#fee2e2;color:#b91c1c;font-size:12px;padding:8px 12px;border-radius:8px;margin-top:8px"></div>
+
+          <div style="margin-top:var(--s4)">
+            <button class="btn btn-primary btn-md" onclick="saveProfile()" id="profSaveBtn">
+              <i class="ti ti-check"></i>Salvar alterações
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alterar senha -->
+      <div class="profile-section">
+        <div class="profile-section-hd"><i class="ti ti-lock"></i>Alterar senha</div>
+        <div class="profile-section-body">
+          <div class="profile-field">
+            <label class="profile-label">Senha atual</label>
+            <div class="login-fi-wrap">
+              <input class="login-fi" id="pf_pass_cur" type="password" placeholder="Senha atual">
+              <button class="login-fi-eye" onclick="togglePass('pf_pass_cur',this)"><i class="ti ti-eye"></i></button>
+            </div>
+          </div>
+          <div class="profile-field">
+            <label class="profile-label">Nova senha</label>
+            <div class="login-fi-wrap">
+              <input class="login-fi" id="pf_pass_new" type="password" placeholder="Mínimo 8 caracteres">
+              <button class="login-fi-eye" onclick="togglePass('pf_pass_new',this)"><i class="ti ti-eye"></i></button>
+            </div>
+          </div>
+          <div id="profPassErr" style="display:none;background:#fee2e2;color:#b91c1c;font-size:12px;padding:8px 12px;border-radius:8px;margin-bottom:8px"></div>
+          <button class="btn btn-outline btn-md" onclick="savePassword()" id="profPassBtn">
+            <i class="ti ti-lock-open"></i>Alterar senha
+          </button>
+        </div>
+      </div>
+
+      <!-- Zona de perigo -->
+      <div style="padding:var(--s4);background:#fef2f2;border:1px solid #fecaca;border-radius:var(--r-lg)">
+        <div style="font-size:var(--t2);font-weight:600;color:#991b1b;margin-bottom:4px">Encerrar sessão</div>
+        <div style="font-size:var(--t2);color:#dc2626;margin-bottom:var(--s3)">Desconecta você de todos os dispositivos.</div>
+        <button class="btn btn-md" onclick="doLogout()" style="background:#fff;border-color:#fca5a5;color:#dc2626"><i class="ti ti-logout"></i>Sair da conta</button>
+      </div>
+
+    </div>`;
+}
+
+function profSetType(type){
+  document.querySelectorAll('.profile-type-card').forEach(c=>{
+    c.classList.toggle('selected', c.querySelector('input')?.value === type);
+  });
+  document.getElementById('profCreciWrap').style.display = type==='broker' ? '' : 'none';
+  document.getElementById('profAgencyWrap').style.display = type==='agency' ? '' : 'none';
+}
+
+async function saveProfile(){
+  const btn = document.getElementById('profSaveBtn');
+  const errEl = document.getElementById('profDataErr');
+  if(errEl) errEl.style.display='none';
+
+  const name    = document.getElementById('pf_name')?.value.trim();
+  const phone   = document.getElementById('pf_phone')?.value.trim();
+  const city    = document.getElementById('pf_city')?.value.trim();
+  const type    = document.querySelector('input[name="profType"]:checked')?.value || S.user?.type || 'person';
+  const creci   = document.getElementById('pf_creci')?.value.trim();
+  const agency  = document.getElementById('pf_agency')?.value.trim();
+
+  if(!name){ if(errEl){errEl.textContent='Nome obrigatório';errEl.style.display='block';} return; }
+  if(type==='broker' && !creci){ if(errEl){errEl.textContent='CRECI obrigatório para corretores';errEl.style.display='block';} return; }
+
+  if(btn){ btn.disabled=true; btn.innerHTML='<i class="ti ti-loader-2" style="animation:spin .8s linear infinite"></i>Salvando…'; }
+
+  try{
+    const res = await apiFetch('/auth/me', {
+      method:'PUT',
+      body: JSON.stringify({
+        name, phone: phone||undefined, city: city||undefined, type,
+        creci:       type==='broker' ? creci : undefined,
+        agency_name: type==='agency' ? (agency||undefined) : undefined,
+      })
+    });
+    // Update S.user
+    S.user = { ...S.user, ...res.user };
+    localStorage.setItem('kaza_user_name', res.user.name);
+    updateNavLoginBtn(res.user.name);
+    showToast('Perfil atualizado ✓','success');
+    renderPainelPg('perfil'); // re-render com dados atualizados
+  } catch(e){
+    if(errEl){ errEl.textContent=e.message||'Erro ao salvar'; errEl.style.display='block'; }
+    if(btn){ btn.disabled=false; btn.innerHTML='<i class="ti ti-check"></i>Salvar alterações'; }
+  }
+}
+
+async function savePassword(){
+  const btn   = document.getElementById('profPassBtn');
+  const errEl = document.getElementById('profPassErr');
+  const cur   = document.getElementById('pf_pass_cur')?.value;
+  const nw    = document.getElementById('pf_pass_new')?.value;
+  if(errEl) errEl.style.display='none';
+  if(!cur){ if(errEl){errEl.textContent='Informe a senha atual';errEl.style.display='block';} return; }
+  if(!nw||nw.length<8){ if(errEl){errEl.textContent='Nova senha precisa ter ao menos 8 caracteres';errEl.style.display='block';} return; }
+  if(btn){ btn.disabled=true; btn.innerHTML='<i class="ti ti-loader-2" style="animation:spin .8s linear infinite"></i>Alterando…'; }
+  try{
+    await apiFetch('/auth/me/password', { method:'PATCH', body: JSON.stringify({ current_password:cur, new_password:nw }) });
+    showToast('Senha alterada com sucesso ✓','success');
+    document.getElementById('pf_pass_cur').value = '';
+    document.getElementById('pf_pass_new').value = '';
+  } catch(e){
+    if(errEl){ errEl.textContent=e.message||'Erro ao alterar senha'; errEl.style.display='block'; }
+  } finally {
+    if(btn){ btn.disabled=false; btn.innerHTML='<i class="ti ti-lock-open"></i>Alterar senha'; }
   }
 }
 
