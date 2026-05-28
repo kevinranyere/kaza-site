@@ -2419,13 +2419,33 @@ select.rdr-fi{appearance:auto}
 .wiz-title{font-family:var(--fd);font-size:var(--t5);color:var(--ch);margin-bottom:var(--s2);letter-spacing:-.015em}
 .wiz-sub{font-size:var(--t2);color:var(--cz);margin-bottom:var(--s5);line-height:1.5}
 .wiz-type-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s3);margin-bottom:var(--s5)}
-.wiz-type-opt{border:2px solid #e8e0d4;border-radius:var(--r-lg);padding:var(--s4);cursor:pointer;transition:all .15s var(--ease);background:#fff;text-align:left}
-.wiz-type-opt:hover{border-color:var(--t);background:#fff8f5}
-.wiz-type-opt.on{border-color:var(--v);background:rgba(30,58,47,.03)}
+.wiz-type-opt{
+  border:2px solid #e8e0d4;border-radius:var(--r-lg);padding:var(--s4);
+  cursor:pointer;transition:border-color .15s var(--ease),background .15s,box-shadow .15s,transform .12s;
+  background:#fff;text-align:left;position:relative;overflow:hidden;
+}
+.wiz-type-opt:hover{border-color:var(--t);background:#fff8f5;transform:translateY(-1px)}
+.wiz-type-opt:active{transform:scale(.98)}
+.wiz-type-opt.on{border-color:var(--v);background:rgba(30,58,47,.04);box-shadow:0 0 0 3px rgba(30,58,47,.07)}
+.wiz-type-opt::after{
+  content:'✓';position:absolute;top:8px;right:8px;
+  width:20px;height:20px;border-radius:50%;
+  background:var(--v);color:#fff;font-size:11px;font-weight:800;line-height:20px;text-align:center;
+  opacity:0;transform:scale(.4) rotate(-10deg);
+  transition:opacity .15s,transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+.wiz-type-opt.on::after{opacity:1;transform:scale(1) rotate(0deg)}
 .wiz-type-icon{font-size:28px;color:var(--cz);margin-bottom:var(--s2)}
 .wiz-type-opt.on .wiz-type-icon{color:var(--t)}
 .wiz-type-name{font-size:var(--t3);font-weight:600;color:var(--ch);margin-bottom:3px}
 .wiz-type-desc{font-size:var(--t1);color:var(--cz)}
+/* Shake for validation */
+@keyframes wizShake{0%,100%{transform:translateX(0)}15%,45%,75%{transform:translateX(-5px)}30%,60%,90%{transform:translateX(5px)}}
+.wiz-shake{animation:wizShake .38s var(--ease)}
+/* Inline field errors */
+.wiz-fi.error,.login-fi.error{border-color:#dc2626 !important;box-shadow:0 0 0 3px rgba(220,38,38,.1) !important}
+.wiz-error-msg{font-size:11px;color:#dc2626;margin-top:4px;font-weight:500;display:none}
+.wiz-error-msg.show{display:block}
 .wiz-fg{margin-bottom:var(--s4)}
 .wiz-fl{display:block;font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--cz);margin-bottom:var(--s2)}
 .wiz-fi{width:100%;padding:12px 14px;border:1.5px solid #e8e0d4;border-radius:var(--r-md);font:inherit;font-size:var(--t3);outline:none;color:var(--ch);background:#fff;transition:border-color .15s}
@@ -2461,6 +2481,7 @@ select.rdr-fi{appearance:auto}
 .painel-nav{
   background:var(--v);
   border-top:1px solid rgba(255,255,255,.08);
+  overflow-x:hidden; /* prevent lateral scroll */
 }
 .painel-nav-inner{
   display:flex;align-items:center;gap:0;
@@ -2530,6 +2551,7 @@ select.rdr-fi{appearance:auto}
   border:1px solid rgba(30,58,47,.07);
   margin-bottom:var(--s3);
   overflow:hidden;
+  min-width:0; /* critical for overflow-x fix */
   cursor:pointer;
   transition:box-shadow .2s var(--ease), border-color .2s, transform .15s var(--ease);
   position:relative;
@@ -5689,10 +5711,12 @@ function wizStep2(){
   return '<div class="wiz-title">Informações do imóvel</div>'
     +'<div class="wiz-sub">Quanto mais detalhes, mais leads você recebe.</div>'
     +'<div class="wiz-fg"><label class="wiz-fl" for="wizTitle">Título do anúncio</label>'
-    +'<input class="wiz-fi" type="text" id="wizTitle" placeholder="Ex: Casa 3/4 com piscina no Jardins" value="'+(WIZ.data.title||'')+'" oninput="WIZ.data.title=this.value"></div>'
+    +'<input class="wiz-fi" type="text" id="wizTitle" placeholder="Ex: Casa 3/4 com piscina no Jardins" value="'+(WIZ.data.title||'')+'" oninput="WIZ.data.title=this.value;document.getElementById(\'wizTitle_err\').classList.remove(\'show\');this.classList.remove(\'error\')">'
+    +'<span class="wiz-error-msg" id="wizTitle_err"></span></div>'
     +'<div class="wiz-fi-row">'
-    +'<div class="wiz-fg"><label class="wiz-fl" for="wizPrice">Preço (R$)</label>'
-    +'<input class="wiz-fi" type="number" id="wizPrice" placeholder="380000" value="'+(WIZ.data.price||'')+'" oninput="WIZ.data.price=this.value"></div>'
+    +'<div class="wiz-fg"><label class="wiz-fl" for="wizPrice">Preço</label>'
+    +'<input class="wiz-fi" type="text" inputmode="numeric" id="wizPrice" placeholder="Ex: R$ 380.000" value="'+(WIZ.data.price ? wizFmtPrice(+WIZ.data.price) : '')+'" oninput="wizOnPriceInput(this)">'
+    +'<span class="wiz-error-msg" id="wizPrice_err"></span></div>'
     +'<div class="wiz-fg"><label class="wiz-fl" for="wizPurpose">Finalidade</label>'
     +'<select class="wiz-fi" id="wizPurpose" onchange="WIZ.data.purpose=this.value">'
     +'<option value="sale" '+(WIZ.data.purpose==='sale'?'selected':'')+'>Venda</option>'
@@ -6003,15 +6027,96 @@ function wizStep5(){
 }
 
 function wizSetType(v){ WIZ.data.type=v; renderWizStep(); }
+/* ─── Price formatter ─── */
+function wizFmtPrice(n){
+  if(!n || isNaN(n)) return '';
+  return 'R$ ' + Number(n).toLocaleString('pt-BR');
+}
+function wizOnPriceInput(el){
+  const raw = el.value.replace(/\D/g,'');
+  WIZ.data.price = raw ? +raw : '';
+  el.value = raw ? wizFmtPrice(+raw) : '';
+  // Move cursor to end
+  const len = el.value.length;
+  setTimeout(()=>{ try{ el.setSelectionRange(len,len); }catch(e){} }, 0);
+  document.getElementById('wizPrice_err')?.classList.remove('show');
+  el.classList.remove('error');
+}
+
+/* ─── Avatar upload (Minha Conta) ─── */
+function triggerAvatarUpload(){
+  const input = document.createElement('input');
+  input.type='file'; input.accept='image/*';
+  input.onchange = async () => {
+    const file = input.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      // Preview imediato
+      const av = document.getElementById('profAvatar');
+      if(av) av.innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+    };
+    reader.readAsDataURL(file);
+    // Upload para Cloudinary via backend
+    const token = S.token || localStorage.getItem('kaza_token');
+    const form = new FormData();
+    form.append('avatar', file);
+    try{
+      const res = await fetch(API_BASE + '/auth/me/avatar', {
+        method:'POST',
+        headers: token ? { Authorization:'Bearer '+token } : {},
+        body: form,
+      });
+      const data = await res.json();
+      if(res.ok && data.avatar_url){
+        S.user = {...S.user, avatar_url: data.avatar_url};
+        showToast('Foto atualizada ✓','success');
+        // Update painel avatar too
+        const pa = document.getElementById('painelAvatarMain');
+        if(pa) pa.innerHTML = `<img src="${data.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+      }
+    } catch(e){ showToast('Erro ao salvar foto','error'); }
+  };
+  input.click();
+}
+
+function _wizError(fieldId, msg){
+  const el = document.getElementById(fieldId);
+  if(el){
+    el.classList.add('error','wiz-shake');
+    setTimeout(()=>el.classList.remove('wiz-shake'), 400);
+    el.focus();
+    // Show inline error message if wrapper exists
+    const errEl = document.getElementById(fieldId + '_err');
+    if(errEl){ errEl.textContent = msg; errEl.classList.add('show'); }
+  }
+  showToast(msg,'error');
+}
+function _wizClearErrors(){
+  document.querySelectorAll('.wiz-fi.error,.login-fi.error').forEach(el=>{
+    el.classList.remove('error');
+  });
+  document.querySelectorAll('.wiz-error-msg.show').forEach(el=>el.classList.remove('show'));
+}
+
 function wizNext(){
-  if(WIZ.step===1&&!WIZ.data.type){ showToast('Selecione o tipo de imóvel','error'); return; }
-  if(WIZ.step===2&&!WIZ.data.title){ showToast('Informe o título do anúncio','error'); return; }
-  if(WIZ.step===2&&!WIZ.data.price){ showToast('Informe o preço','error'); return; }
+  _wizClearErrors();
+  if(WIZ.step===1){
+    if(!WIZ.data.type){
+      // Shake the whole grid instead
+      const grid = document.querySelector('.wiz-type-grid');
+      if(grid){ grid.classList.add('wiz-shake'); setTimeout(()=>grid.classList.remove('wiz-shake'),400); }
+      showToast('Selecione o tipo de imóvel para continuar','error'); return;
+    }
+    if(!WIZ.data.purpose){ _wizError('wizPurpose','Selecione a finalidade'); return; }
+  }
+  if(WIZ.step===2){
+    if(!WIZ.data.title?.trim()){ _wizError('wizTitle','Informe o título do anúncio'); return; }
+    if(!WIZ.data.price || +WIZ.data.price <= 0){ _wizError('wizPrice','Informe o preço'); return; }
+  }
   if(WIZ.step===3){
     if(!WIZ.data.cep || WIZ.data.cep.replace(/\D/g,'').length !== 8){
-      showToast('Digite um CEP válido','error');
-      document.getElementById('wizCep')?.focus();
-      return;
+      _wizError('wizCep','Digite um CEP válido (8 dígitos)'); return;
     }
     if(!WIZ.data.city){ showToast('Cidade não encontrada. Verifique o CEP.','error'); return; }
   }
@@ -6259,7 +6364,7 @@ async function renderPainelPg(tab){
           <div style="display:flex;gap:var(--s2)">
             <button class="btn btn-outline btn-md" onclick="openStoryUploadModal()" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff"><i class="ti ti-video-plus"></i><span class="btn-label">Story</span></button>
             <button class="btn btn-primary btn-md" onclick="go('anunciar')"><i class="ti ti-plus"></i><span class="btn-label">Novo anúncio</span></button>
-            <button class="btn btn-md" onclick="doLogout()" title="Sair" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:rgba(255,255,255,.6);padding:10px 12px"><i class="ti ti-logout"></i></button>
+            <button class="btn btn-md" onclick="doLogout()" title="Sair" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:rgba(255,255,255,.7);padding:10px 14px"><i class="ti ti-logout"></i><span style="margin-left:4px">Sair</span></button>
           </div>
         </div>
       </div>
@@ -6271,6 +6376,9 @@ async function renderPainelPg(tab){
         <div class="painel-nav-inner">
           <button class="painel-nav-item ${_painelTab==='listings'?'active':''}" onclick="renderPainelPg('listings')">
             <i class="ti ti-home-2"></i><span>Meus anúncios</span>
+          </button>
+          <button class="painel-nav-item ${_painelTab==='leads'?'active':''}" onclick="renderPainelPg('leads')">
+            <i class="ti ti-message-dots"></i><span>Leads</span>
           </button>
           <button class="painel-nav-item ${_painelTab==='perfil'?'active':''}" onclick="renderPainelPg('perfil')">
             <i class="ti ti-user-circle"></i><span>Minha conta</span>
@@ -6288,18 +6396,59 @@ async function renderPainelPg(tab){
 
   if(_painelTab === 'perfil'){
     renderPainelPerfil();
+  } else if(_painelTab === 'leads'){
+    renderPainelLeadsTab();
   } else {
     await renderPainelListings();
   }
 }
+async function renderPainelLeadsTab(){
+  const body = document.getElementById('painelBody');
+  if(!body) return;
+  // Skeleton
+  body.innerHTML = Array(3).fill(`
+    <div style="background:#fff;border-radius:var(--r-lg);border:1px solid rgba(30,58,47,.07);padding:var(--s4);margin-bottom:var(--s3);display:flex;gap:var(--s4);align-items:center">
+      <div class="skeleton" style="width:48px;height:48px;border-radius:50%;flex-shrink:0"></div>
+      <div style="flex:1"><div class="skeleton" style="height:14px;width:60%;border-radius:4px;margin-bottom:8px"></div><div class="skeleton" style="height:12px;width:40%;border-radius:4px"></div></div>
+    </div>`).join('');
+
+  try{
+    const myListings = JSON.parse(localStorage.getItem('kaza_cached_listings')||'[]');
+    const ids = myListings.map(l=>l.id).filter(Boolean);
+    if(!ids.length){
+      body.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><i class="ti ti-message-off"></i></div><h3>Nenhum lead ainda</h3><p>Publique um imóvel para começar a receber contatos de compradores interessados.</p><div class="empty-state-actions"><button class="btn btn-primary btn-md" onclick="go('anunciar')"><i class="ti ti-plus"></i>Publicar imóvel</button></div></div>`;
+      return;
+    }
+    const leadsHtml = await loadPainelLeads(ids);
+    body.innerHTML = leadsHtml || `<div class="empty-state"><div class="empty-state-icon"><i class="ti ti-message-off"></i></div><h3>Nenhum lead recebido</h3><p>Seus leads aparecerão aqui quando compradores clicarem em "Falar no WhatsApp" nos seus anúncios.</p></div>`;
+  } catch(e){
+    body.innerHTML = `<div style="padding:var(--s6);text-align:center;color:var(--cz)">Erro ao carregar leads. Tente novamente.</div>`;
+  }
+}
+
 async function renderPainelListings(){
   const body = document.getElementById('painelBody');
   if(!body) return;
 
+  // Shimmer skeleton cards
   body.innerHTML = '<div class="painel-stats" id="painelStats">'
     +Array(4).fill('<div class="painel-stat"><div class="skeleton" style="height:32px;width:60px;margin-bottom:8px;border-radius:6px"></div><div class="skeleton" style="height:12px;width:80px;border-radius:4px"></div></div>').join('')
     +'</div>'
-    +'<div id="painelListingsSection"><div style="padding:var(--s7) 0;text-align:center;color:var(--cz)"><div class="sp" style="margin:0 auto var(--s3)"></div>Carregando seus anúncios…</div></div>'
+    +'<div id="painelListingsSection">'
+    +Array(2).fill(`<div class="painel-listing-row" style="cursor:default">
+      <div class="plc-top">
+        <div class="skeleton painel-listing-img" style="flex-shrink:0"></div>
+        <div class="painel-listing-info">
+          <div class="skeleton" style="height:16px;width:70%;border-radius:4px;margin-bottom:8px"></div>
+          <div class="skeleton" style="height:12px;width:45%;border-radius:4px"></div>
+        </div>
+      </div>
+      <div class="plc-divider"></div>
+      <div style="padding:10px var(--s4);display:flex;gap:8px">
+        ${Array(4).fill('<div class="skeleton" style="height:32px;width:70px;border-radius:8px"></div>').join('')}
+      </div>
+    </div>`).join('')
+    +'</div>'
     +'<div id="painelLeadsSection"></div>';
 
   let myListings = [], stats = {};
@@ -6423,10 +6572,15 @@ function renderPainelPerfil(){
         <div class="profile-section-hd"><i class="ti ti-user"></i>Dados pessoais</div>
         <div class="profile-section-body">
 
-          <!-- Avatar -->
+          <!-- Avatar with upload -->
           <div style="display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s5)">
-            <div id="profAvatar" style="width:72px;height:72px;border-radius:50%;background:var(--t);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.6rem;color:#fff;overflow:hidden;flex-shrink:0">
-              ${u.avatar_url ? `<img src="${u.avatar_url}" style="width:100%;height:100%;object-fit:cover">` : (u.name||'K').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase()}
+            <div style="position:relative;flex-shrink:0">
+              <div id="profAvatar" style="width:72px;height:72px;border-radius:50%;background:var(--t);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.6rem;color:#fff;overflow:hidden;cursor:pointer" onclick="triggerAvatarUpload()" title="Trocar foto">
+                ${u.avatar_url ? `<img src="${u.avatar_url}" style="width:100%;height:100%;object-fit:cover">` : (u.name||'K').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase()}
+              </div>
+              <button onclick="triggerAvatarUpload()" style="position:absolute;bottom:0;right:0;width:22px;height:22px;border-radius:50%;background:var(--v);color:#fff;border:2px solid #fff;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center" title="Trocar foto">
+                <i class="ti ti-camera"></i>
+              </button>
             </div>
             <div>
               <div style="font-weight:700;color:var(--ch);font-size:var(--t3)">${u.name||''}</div>
