@@ -9,8 +9,8 @@
 <meta property="og:title"       id="ogTitle"       content="KAZA Imóveis — Oeste da Bahia">
 <meta property="og:description" id="ogDesc"        content="O marketplace imobiliário do Oeste Baiano. Encontre casas, fazendas, lotes e imóveis comerciais.">
 <meta property="og:type"        id="ogType"        content="website">
-<meta property="og:url"         id="ogUrl"         content="https://kaza-site.vercel.app">
-<meta property="og:image"       id="ogImage"       content="https://kaza-site.vercel.app/og-default.jpg">
+<meta property="og:url"         id="ogUrl"         content="https://kaza-imoveis.kaza-site.workers.dev">
+<meta property="og:image"       id="ogImage"       content="https://kaza-imoveis.kaza-site.workers.dev/og-default.jpg">
 <meta property="og:image:width"  content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:site_name"   content="KAZA Imóveis">
@@ -19,8 +19,8 @@
 <meta name="twitter:card"        content="summary_large_image">
 <meta name="twitter:title"       id="twTitle"  content="KAZA Imóveis — Oeste da Bahia">
 <meta name="twitter:description" id="twDesc"   content="O marketplace imobiliário do Oeste Baiano.">
-<meta name="twitter:image"       id="twImage"  content="https://kaza-site.vercel.app/og-default.jpg">
-<link rel="canonical" id="canonical" href="https://kaza-site.vercel.app">
+<meta name="twitter:image"       id="twImage"  content="https://kaza-imoveis.kaza-site.workers.dev/og-default.jpg">
+<link rel="canonical" id="canonical" href="https://kaza-imoveis.kaza-site.workers.dev">
 <!-- Google Identity Services -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <title>KAZA Imóveis — Oeste da Bahia</title>
@@ -4097,7 +4097,7 @@ function route(){
 ═══════════════════════════════════════ */
 function buildWaLink(l){
   const price = fmt(l.price, l.purpose==='rent');
-  const url   = `https://kaza-site.vercel.app/#detail-${l.id}`;
+  const url   = `https://kaza-imoveis.kaza-site.workers.dev/#detail-${l.id}`;
   const msg = encodeURIComponent(
     `Olá! Vi o imóvel *${l.title}* no portal KAZA Imóveis.\n` +
     `💰 ${price}\n` +
@@ -4394,7 +4394,7 @@ function renderStaticPage(key){
 /* ─── Dynamic OG / meta tags ─── */
 function updateOGTags({ title, description, image, url, type }){
   const set = (id, val) => { const el=document.getElementById(id); if(el) el.setAttribute('content',val); };
-  const base = 'https://kaza-site.vercel.app';
+  const base = 'https://kaza-imoveis.kaza-site.workers.dev';
   const fullUrl = url ? base + url : base;
   document.title = title || 'KAZA Imóveis — Oeste da Bahia';
   set('metaDesc', description || '');
