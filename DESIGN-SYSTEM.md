@@ -17,7 +17,7 @@ Contraste medido pelo WCAG AA: mínimo de 4,5:1 para texto comum e 3:1 para text
 | `--ch` | `#1A1A1A` | Texto principal | — |
 | `--cz` | `#6B635C` | Texto secundário | 5,9:1 no branco · 5,2:1 no creme |
 | `--line` | `#E5DCCC` | Bordas e divisórias | — |
-| `--ok` / `--ok-bg` | `#1B7F4B` / `#DCFCE7` | Sucesso | 5,0:1 no branco |
+| `--ok` / `--ok-bg` | `#187344` / `#DCFCE7` | Sucesso | 5,9:1 no branco · 5,1:1 no creme |
 | `--err` / `--err-bg` | `#B91C1C` / `#FEE2E2` | Erro | 6,5:1 no branco |
 | `--warn` / `--warn-bg` | `#B45309` / `#FEF3C7` | Atenção | 5,0:1 no branco |
 | `--wa` | `#1B7F4B` | Botão WhatsApp | O verde oficial `#25D366` dá só 2:1 com texto branco |

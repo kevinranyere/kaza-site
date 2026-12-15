@@ -39,7 +39,7 @@
   --cz:#6B635C;     /* texto secundário: 5,9:1 no branco, 5,2:1 no creme */
   --line:#E5DCCC;   /* bordas e divisórias */
   /* ── Cores de estado ── */
-  --ok:#1B7F4B;  --ok-bg:#DCFCE7;   /* sucesso; 5,0:1 no branco */
+  --ok:#187344;  --ok-bg:#DCFCE7;   /* sucesso; 5,9:1 no branco, 5,1:1 no creme */
   --err:#B91C1C; --err-bg:#FEE2E2;  /* erro; 6,5:1 no branco */
   --warn:var(--warn);--warn-bg:#FEF3C7; /* atenção; 5,0:1 no branco */
   --wa:#1B7F4B;                     /* botão WhatsApp (o verde oficial #25D366 dá 2:1 com texto branco) */
@@ -2929,6 +2929,44 @@ h1,h2,h3{text-wrap:balance}
 .detail-specs{gap:var(--s2)}
 .detail-specs>*{background:#fff;border:1px solid rgba(30,58,47,.08);border-radius:14px;padding:var(--s3)}
 
+/* Números em sans (como os preços) */
+.sb-n,.radar-stat-n,.rdr-stat-n,.painel-stat-n,.crt-step-n{font-family:var(--fb);font-weight:800;letter-spacing:-.02em}
+
+/* Página do imóvel */
+.detail-media{padding-top:var(--s4)}
+.detail-media .detail-gallery{border-radius:24px;max-height:560px;background:#e9e3d8}
+.detail-media .gallery-thumbs{background:transparent;padding:var(--s3) 0 0;border:0}
+.detail-media .gallery-thumb{border-radius:12px}
+.detail-back-bar{background:transparent}
+.detail-kind{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;font-size:var(--t0);font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ok);margin-bottom:var(--s2)}
+.detail-title{letter-spacing:-.02em}
+.detail-price{color:var(--ch);font-weight:800;letter-spacing:-.03em}
+.contact-price{color:var(--ch);font-weight:800}
+.sticky-price-main{color:var(--ch);font-weight:800}
+.detail-spec{border-radius:16px}
+.detail-contact-card,.detail-sidebar>div{border-radius:22px}
+.login-card{border-radius:24px;box-shadow:0 18px 50px -24px rgba(30,58,47,.25)}
+
+/* Página para corretores: hero claro como a home */
+.crt-hero{background:radial-gradient(ellipse 60% 80% at 90% 10%,rgba(196,98,45,.09),transparent 60%),var(--a);color:var(--ch)}
+.crt-hero::before{display:none}
+.crt-tag{color:var(--t)}
+.crt-h1{color:var(--v)}
+.crt-h1 em{color:var(--t)}
+.crt-sub{color:var(--cz)}
+.crt-btn-outline{color:var(--v);border-color:var(--v)}
+.crt-btn-outline:hover{background:rgba(30,58,47,.06);border-color:var(--v)}
+.crt-card{border-radius:20px;border:1px solid rgba(30,58,47,.08);box-shadow:none}
+.crt-card:hover{box-shadow:0 24px 48px -20px rgba(30,58,47,.3);border-color:transparent}
+.crt-icon{border-radius:14px}
+
+/* Anúncio, login, salvos e painel: mesmos raios e bordas dos cards */
+.wiz-card{border-radius:24px;box-shadow:0 18px 50px -24px rgba(30,58,47,.25)}
+.wiz-type-opt{border-radius:16px}
+.painel-stat{border-radius:18px}
+.painel-empty .empty-ico{width:72px;height:72px;margin:0 auto var(--s4);border-radius:50%;background:var(--a);display:flex;align-items:center;justify-content:center}
+.painel-empty .empty-ico i{font-size:32px;color:var(--t)}
+
 @media(max-width:900px){
   .hero2-grid{grid-template-columns:minmax(0,1fr)}
   .hero2-media{display:none}
@@ -4618,7 +4656,7 @@ function renderStaticPage(key){
         <div class="cnt">
           <div class="crt-tag">Para profissionais</div>
           <h1 class="crt-h1">Anuncie seus imóveis.<br>Receba leads <em>qualificados</em>.</h1>
-          <p class="crt-sub">A KAZA é o marketplace imobiliário do Oeste Baiano. Conecte-se a compradores reais da região, com painel completo e notificações no WhatsApp — sem mensalidade.</p>
+          <p class="crt-sub">A KAZA é o marketplace imobiliário do Oeste Baiano. Conecte-se a compradores da região, com painel de anunciante e contato direto pelo WhatsApp, sem mensalidade.</p>
           <div style="display:flex;gap:var(--s3);flex-wrap:wrap;margin-top:var(--s5)">
             <button class="btn btn-primary btn-lg" onclick="go('anunciar')"><i class="ti ti-speakerphone"></i>Criar conta grátis</button>
             <button class="btn btn-outline btn-lg crt-btn-outline" onclick="go('login')"><i class="ti ti-login"></i>Já tenho conta</button>
@@ -4635,12 +4673,12 @@ function renderStaticPage(key){
           </div>
           <div class="crt-grid">
             ${[
-              ['ti-speakerphone','Anúncios gratuitos','Publique quantos imóveis quiser sem custo. Planos de destaque em breve para aumentar visibilidade.','Grátis para sempre'],
+              ['ti-speakerphone','Anúncios gratuitos','Publique seus imóveis sem custo. Quem quiser mais visibilidade pode pedir um destaque.','Sem mensalidade'],
               ['ti-messages','Leads diretos no WhatsApp','Compradores interessados falam diretamente com você pelo número cadastrado. Sem intermediários.','Contato direto'],
-              ['ti-radar','KAZA Radar','Seus imóveis aparecem automaticamente para compradores com alertas compatíveis ativados. Sem precisar fazer nada.','Notificação automática'],
+              ['ti-radar','KAZA Radar','Compradores cadastram o que procuram. Quando o seu imóvel combina com um pedido, a equipe KAZA avisa a pessoa.','Compradores à espera'],
               ['ti-circle-dashed','KAZA Stories','Grave um vídeo curto do imóvel e apareça no topo da home para todos os visitantes.','Máxima visibilidade'],
-              ['ti-layout-dashboard','Painel completo','Acompanhe visualizações, leads recebidos e status de cada anúncio em tempo real.','Dados em tempo real'],
-              ['ti-rosette-discount-check','Perfil verificado CRECI','Cadastre seu CRECI e ganhe o selo de verificação. Gera mais confiança e melhora sua posição nos resultados.','Mais credibilidade'],
+              ['ti-layout-dashboard','Painel do anunciante','Acompanhe visualizações, contatos recebidos e o status de cada anúncio.','Seus números'],
+              ['ti-rosette-discount-check','Perfil verificado','Informe seu CRECI no perfil. Depois que a equipe confere, seu perfil ganha o selo de verificado.','Mais credibilidade'],
             ].map(([ic,t,d,tag])=>`
               <div class="crt-card">
                 <div class="crt-icon"><i class="ti ${ic}"></i></div>
@@ -4662,8 +4700,8 @@ function renderStaticPage(key){
           <div class="crt-steps">
             ${[
               ['1','Crie sua conta','Nome, e-mail e senha. Ou entre com Google em um clique.'],
-              ['2','Publique seu imóvel','Preencha o wizard de 5 etapas com título, preço, fotos e localização.'],
-              ['3','Aguarde aprovação','Nossa equipe revisa e aprova o anúncio em até 24h.'],
+              ['2','Publique seu imóvel','Preencha as 5 etapas do anúncio: tipo, preço, fotos e localização.'],
+              ['3','Aguarde a aprovação','A equipe KAZA revisa o anúncio antes de ele aparecer no site.'],
               ['4','Receba leads','Compradores interessados falam diretamente no seu WhatsApp.'],
             ].map(([n,t,d])=>`
               <div class="crt-step">
@@ -4812,7 +4850,7 @@ function renderDetailPg(id){
     ...(l.area_ha && l.area_ha>0 ? [['Área total',l.area_ha+' ha' ]] : []),
     ...(ppm2 ? [['Preço por m²', 'R$ '+ppm2.toLocaleString('pt-BR')]] : []),
     ['Publicado',     time                                    ],
-    ['Visualizações', (l.views||0).toLocaleString('pt-BR')+' visualizações'],
+    ['Visualizações', (l.views||0).toLocaleString('pt-BR')],
   ].filter(([,v]) => v != null && v !== '' && v !== 'null' && v !== 'undefined');
 
   const similars = L.filter(x => x.id!==l.id && x.type===l.type).slice(0,3);
@@ -4826,6 +4864,7 @@ function renderDetailPg(id){
           <span>Voltar para resultados</span>
         </button>
       </div>
+      <div class="cnt detail-media">
       <div class="detail-gallery" id="detailGallery" data-imgs='${JSON.stringify(imgs)}' data-cur="0">
         ${imgs.length ? `<img class="gallery-main-img" id="galleryMain" src="${esc(imgs[0])}" alt="${esc(l.title)}" loading="eager" fetchpriority="high">
         <div class="gallery-overlay" aria-hidden="true"></div>
@@ -4835,7 +4874,8 @@ function renderDetailPg(id){
         </button>` : `<div class="img-ph" style="aspect-ratio:16/10;height:auto" role="img" aria-label="Imóvel sem fotos"><i class="ti ti-photo-off" aria-hidden="true"></i></div>`}
       </div>
       <div class="gallery-thumbs" aria-label="Miniaturas da galeria">
-        ${imgs.map((img,i)=>`<img class="gallery-thumb ${i===0?'active':''}" src="${img}" alt="${l.title} — foto ${i+1}" loading="lazy" onclick="switchGalleryImg(${i})" onerror="this.style.display='none'">`).join('')}
+        ${imgs.length > 1 ? imgs.map((img,i)=>`<img class="gallery-thumb ${i===0?'active':''}" src="${esc(img)}" alt="${esc(l.title)} — foto ${i+1}" loading="lazy" onclick="switchGalleryImg(${i})" onerror="this.style.display='none'">`).join('') : ''}
+      </div>
       </div>
       <div class="cnt">
         <div class="detail-layout">
@@ -4847,8 +4887,8 @@ function renderDetailPg(id){
               <i class="ti ti-chevron-right" aria-hidden="true"></i>
               <span>${esc(l.neigh || l.city)}</span>
             </nav>
-            <div class="detail-badges">
-              ${btagH(l.type)} ${ptagH(l.purpose)}
+            <div class="detail-kind">
+              <span>${l.purpose === 'rent' ? 'Aluguel' : 'Venda'} · ${TL_MAP[l.type] || 'Imóvel'}</span>
               ${l.featured?'<span class="badge badge-feat"><i class="ti ti-star" aria-hidden="true"></i>Destaque</span>':''}
             </div>
             <h1 class="detail-title">${esc(l.title)}</h1>
@@ -4873,7 +4913,7 @@ function renderDetailPg(id){
                 <div class="detail-spec-lbl">${s.lbl}</div>
               </div>`).join('')}</div>`:''}
             <h2 class="detail-sec-title">Sobre o imóvel</h2>
-            <p class="detail-desc ${(l.description||'').length > 280 ? 'clamped' : ''}" id="detailDesc" style="white-space:pre-line">${l.description ? esc(l.description) : 'O anunciante ainda não incluiu uma descrição. Fale com ele pelo WhatsApp para saber mais.'}</p>
+            <p class="detail-desc ${(l.description||'').length > 280 ? 'clamped' : ''}" id="detailDesc" style="white-space:pre-line">${l.description ? esc(l.description) : 'O anunciante ainda não incluiu uma descrição. Entre em contato com o anunciante para saber mais.'}</p>
             ${(l.description||'').length > 280 ? `<button class="action-pill" style="margin-bottom:var(--s5)" onclick="toggleDesc()" id="descToggle"><i class="ti ti-chevron-down" aria-hidden="true"></i>Ver descrição completa</button>` : '<div style="margin-bottom:var(--s5)"></div>'}
             <h2 class="detail-sec-title">Ficha técnica</h2>
             <table class="detail-info-table" aria-label="Informações do imóvel">
@@ -6893,7 +6933,7 @@ async function renderPainelListings(){
     </div>` : '';
 
   const listingsHtml = myListings.length === 0
-    ? '<div class="painel-empty"><div style="font-size:40px;margin-bottom:var(--s4)">🏡</div>'
+    ? '<div class="painel-empty"><div class="empty-ico"><i class="ti ti-home-plus" aria-hidden="true"></i></div>'
       +'<div style="font-family:var(--fd);font-size:var(--t5);margin-bottom:var(--s2)">Nenhum anúncio ainda</div>'
       +'<p style="font-size:var(--t2);color:var(--cz);margin-bottom:var(--s5)">Publique seu primeiro imóvel gratuitamente.</p>'
       +'<button class="btn btn-primary btn-md" onclick="go(\'anunciar\')"><i class="ti ti-plus"></i>Criar primeiro anúncio</button></div>'
