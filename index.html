@@ -139,6 +139,21 @@ nav.navbar{
   margin-left:var(--s2);
 }
 .nav-links{display:flex;gap:var(--s1);margin-left:auto;align-items:center}
+.hamburger{display:none;margin-left:auto;width:44px;height:44px;border:0;background:transparent;color:#fff;font-size:24px;border-radius:10px;cursor:pointer;align-items:center;justify-content:center}
+.hamburger:focus-visible{outline:2px solid var(--tl);outline-offset:2px}
+.nav-drawer{position:absolute;top:100%;right:12px;left:12px;background:#fff;border-radius:var(--r-lg);box-shadow:0 16px 40px rgba(0,0,0,.22);padding:var(--s2);display:flex;flex-direction:column;z-index:200}
+.nav-drawer[hidden]{display:none}
+.nav-drawer a{display:flex;align-items:center;gap:12px;padding:14px 12px;border-radius:10px;color:var(--ch);font-weight:500;text-decoration:none;font-size:var(--t3)}
+.nav-drawer a i{font-size:20px;color:var(--v)}
+.nav-drawer a:hover,.nav-drawer a:focus-visible{background:var(--a)}
+.nav-drawer .nd-cta{margin-top:4px;background:var(--t);color:#fff;justify-content:center}
+.nav-drawer .nd-cta i{color:#fff}
+.nav-drawer .nd-cta:hover{background:var(--t);filter:brightness(1.05)}
+@media(min-width:721px) and (max-width:1000px){
+  .nl[data-nav=home],.nl[data-nav=comprar],.nl[data-nav=alugar],.nl[data-nav=rurais]{display:none}
+  .hamburger{display:inline-flex;margin-left:var(--s1)}
+}
+@media(min-width:721px){.nav-drawer{left:auto;width:320px}}
 .nl{
   color:rgba(255,255,255,.75);
   font-size:var(--t2);font-weight:500;
@@ -1208,6 +1223,7 @@ footer.kz-footer{
   body{padding-bottom:64px}
   .nl{display:none}
   .nl.show-mobile{display:inline-flex}
+  .hamburger{display:inline-flex}
   .nav-links .btn{display:none}
   .bot-nav{display:flex}
   
@@ -1282,6 +1298,15 @@ footer.kz-footer{
 .pill.active i{color:var(--tl)}
 .pill.more{background:transparent;border-style:dashed;color:var(--cz)}
 .pill.more:hover{border-color:var(--t);color:var(--t);border-style:solid}
+.seg{display:inline-flex;flex-shrink:0;background:#fff;border:1.5px solid #e5dccc;border-radius:var(--r-full);padding:2px}
+.seg button{border:0;background:transparent;font:500 var(--t2)/1 var(--fb);color:var(--ch);padding:7px 14px;border-radius:var(--r-full);cursor:pointer;min-height:32px}
+.seg button.on{background:var(--v);color:#fff}
+.seg button:focus-visible,.pill:focus-visible,.fchip:focus-visible,.fchip-clear:focus-visible{outline:2px solid var(--t);outline-offset:2px}
+.fchips{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.fchip{display:inline-flex;align-items:center;gap:6px;background:rgba(196,98,45,.1);color:#8A3F17;border:1px solid rgba(196,98,45,.28);font:500 var(--t1)/1.2 var(--fb);padding:7px 10px 7px 12px;border-radius:var(--r-full);cursor:pointer;min-height:32px;max-width:100%}
+.fchip i{font-size:13px}
+.fchip:hover{background:rgba(196,98,45,.18)}
+.fchip-clear{border:0;background:none;color:var(--cz);font:500 var(--t1) var(--fb);text-decoration:underline;cursor:pointer;padding:6px 4px;min-height:32px}
 .pill-count{
   display:inline-flex;align-items:center;justify-content:center;
   min-width:18px;height:18px;padding:0 5px;
@@ -2822,18 +2847,26 @@ select.rdr-fi{appearance:auto}
 <nav class="navbar">
   <a class="logo" onclick="go('home')" role="link" aria-label="KAZA Imóveis - Início">KAZA<span class="dot">.</span><span class="sub">Imóveis</span></a>
   <div class="nav-links">
-    <a class="nl active" onclick="go('home')">Início</a>
-    <a class="nl" onclick="go('listings','sale')">Comprar</a>
-    <a class="nl" onclick="go('listings','rent')">Alugar</a>
-    <a class="nl" onclick="go('listings',null,'rural')">Rurais</a>
-    <a class="nl" onclick="go('radar')"><i class="ti ti-radar" aria-hidden="true"></i>Radar</a>
-    <a class="nl" onclick="go('favoritos')" aria-label="Imóveis salvos"><i class="ti ti-heart" aria-hidden="true"></i><span class="fav-badge" id="favBadgeNav" hidden>0</span></a>
-    <a class="nl" onclick="go('login')" id="navLoginBtn"><i class="ti ti-user" aria-hidden="true"></i>Entrar</a>
+    <a class="nl active" data-nav="home" href="/" onclick="event.preventDefault();go('home')">Início</a>
+    <a class="nl" data-nav="comprar" href="/comprar" onclick="event.preventDefault();navListings({purpose:'sale'})">Comprar</a>
+    <a class="nl" data-nav="alugar" href="/alugar" onclick="event.preventDefault();navListings({purpose:'rent'})">Alugar</a>
+    <a class="nl" data-nav="rurais" href="/rurais" onclick="event.preventDefault();navListings({type:'rural'})">Rurais</a>
+    <a class="nl" data-nav="radar" href="/#radar" onclick="event.preventDefault();go('radar')"><i class="ti ti-radar" aria-hidden="true"></i>Radar</a>
+    <a class="nl" data-nav="favoritos" onclick="go('favoritos')" aria-label="Imóveis salvos"><i class="ti ti-heart" aria-hidden="true"></i><span class="fav-badge" id="favBadgeNav" hidden>0</span></a>
+    <a class="nl" data-nav="login" onclick="go('login')" id="navLoginBtn"><i class="ti ti-user" aria-hidden="true"></i>Entrar</a>
     <a class="btn btn-primary btn-md" onclick="go('anunciar')"><i class="ti ti-plus" aria-hidden="true"></i>Anunciar grátis</a>
   </div>
-  <button class="hamburger" id="hamburgerBtn" aria-label="Abrir menu" aria-expanded="false" onclick="toggleDrawer()">
+  <button class="hamburger" id="hamburgerBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="navDrawer" onclick="toggleDrawer()">
     <i class="ti ti-menu-2" aria-hidden="true"></i>
   </button>
+  <div class="nav-drawer" id="navDrawer" hidden>
+    <a href="/comprar" onclick="event.preventDefault();toggleDrawer(false);navListings({purpose:'sale'})"><i class="ti ti-home-dollar" aria-hidden="true"></i>Comprar</a>
+    <a href="/alugar" onclick="event.preventDefault();toggleDrawer(false);navListings({purpose:'rent'})"><i class="ti ti-key" aria-hidden="true"></i>Alugar</a>
+    <a href="/rurais" onclick="event.preventDefault();toggleDrawer(false);navListings({type:'rural'})"><i class="ti ti-tractor" aria-hidden="true"></i>Imóveis rurais</a>
+    <a href="/#radar" onclick="event.preventDefault();toggleDrawer(false);go('radar')"><i class="ti ti-radar" aria-hidden="true"></i>KAZA Radar</a>
+    <a href="/#painel" onclick="event.preventDefault();toggleDrawer(false);go('painel')"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Meu painel</a>
+    <a href="/#anunciar" class="nd-cta" onclick="event.preventDefault();toggleDrawer(false);go('anunciar')"><i class="ti ti-plus" aria-hidden="true"></i>Anunciar grátis</a>
+  </div>
 </nav>
 
 <main class="page page-enter" id="page-home">
@@ -3094,9 +3127,9 @@ select.rdr-fi{appearance:auto}
       <div>
         <div class="foot-col-title">Explorar</div>
         <div class="foot-links">
-          <a href="#listings">Comprar</a>
-          <a href="#listings">Alugar</a>
-          <a href="#listings">Imóveis rurais</a>
+          <a href="/comprar" onclick="event.preventDefault();navListings({purpose:'sale'})">Comprar</a>
+          <a href="/alugar" onclick="event.preventDefault();navListings({purpose:'rent'})">Alugar</a>
+          <a href="/rurais" onclick="event.preventDefault();navListings({type:'rural'})">Imóveis rurais</a>
           <a href="#radar">KAZA Radar</a>
           <a href="#indice">KAZA Índice</a>
         </div>
@@ -3924,17 +3957,15 @@ function doSearch(){
   const purpose = document.getElementById('searchPurpose')?.value         || 'all';
   const priceVal= document.getElementById('searchPrice')?.value           || 'all';
 
+  S.f = F_DEFAULT();
   S.f.q       = q.toLowerCase();
-  S.f.type    = type    !== 'all' ? type    : '';
-  S.f.purpose = purpose !== 'all' ? purpose : '';
-  S.f.minPrice = 0; S.f.maxPrice = 0;
-
+  S.f.type    = type    || 'all';
+  S.f.purpose = purpose || 'all';
   if(priceVal !== 'all'){
     const [minP, maxP] = priceVal.split('-').map(Number);
-    S.f.minPrice = minP || 0;
-    S.f.maxPrice = maxP || 0;
+    S.f.minP = minP || 0;
+    S.f.maxP = maxP && maxP < F_MAXP ? maxP : F_MAXP;
   }
-
   go('listings');
 }
 
@@ -3950,8 +3981,11 @@ function openDetail(id){
 /* ─────────────── NAVIGATION ─────────────── */
 function go(page, purpose, type){
   // Apply filter shortcuts from nav
-  if(purpose) S.f.purpose = purpose;
-  if(type)    S.f.type    = type;
+  if(purpose || type){
+    S.f = F_DEFAULT();
+    if(purpose) S.f.purpose = purpose;
+    if(type)    S.f.type    = type;
+  }
   // Update URL without relying on hashchange to re-render
   const hash = '#' + page;
   if(location.hash === hash){
@@ -4032,9 +4066,72 @@ document.addEventListener('DOMContentLoaded', () => {
 /* ═══════════════════════════════════════════ */
 
 S.page = 'home';
-S.f = {type:'all', purpose:'all', city:'all', minP:0, maxP:10000000, beds:'any', minArea:0};
+const F_MAXP = 10000000;
+const F_DEFAULT = () => ({type:'all', purpose:'all', city:'all', minP:0, maxP:F_MAXP, beds:'any', minArea:0, q:''});
+S.f = F_DEFAULT();
 S.sort = 'recent';
 S.view = 'grid';
+
+// Atalhos de busca usados no menu, rodapé e URLs /comprar, /alugar, /rurais
+const LIST_PATHS = { '/comprar':{purpose:'sale'}, '/alugar':{purpose:'rent'}, '/rurais':{type:'rural'}, '/imoveis':{} };
+const PAGE_PATHS = { '/radar':'radar', '/anunciar':'anunciar', '/entrar':'login', '/cadastro':'cadastro', '/painel':'painel', '/favoritos':'favoritos' };
+function navListings(preset){
+  S.f = { ...F_DEFAULT(), ...(preset || {}) };
+  go('listings');
+}
+
+// Filtros na URL (#listings?tipo=rural&cidade=...) para compartilhar e voltar
+const F_URL = { type:'tipo', purpose:'finalidade', city:'cidade', minP:'min', maxP:'max', beds:'quartos', minArea:'area', q:'q' };
+function filtersToQuery(){
+  const d = F_DEFAULT(), qs = new URLSearchParams();
+  Object.entries(F_URL).forEach(([k, n]) => { if(S.f[k] !== d[k] && S.f[k] !== '' && S.f[k] != null) qs.set(n, S.f[k]); });
+  if(S.sort !== 'recent') qs.set('ordem', S.sort);
+  const str = qs.toString();
+  return str ? '?' + str : '';
+}
+function filtersFromQuery(str){
+  const qs = new URLSearchParams(str), f = F_DEFAULT();
+  Object.entries(F_URL).forEach(([k, n]) => {
+    if(!qs.has(n)) return;
+    const v = qs.get(n);
+    f[k] = ['minP','maxP','minArea'].includes(k) ? (+v || f[k]) : (k === 'q' ? v.toLowerCase() : v);
+  });
+  S.f = f;
+  S.sort = SORT_LABELS[qs.get('ordem')] ? qs.get('ordem') : 'recent';
+}
+function syncListingsUrl(){
+  if(S.page !== 'listings') return;
+  const h = '#listings' + filtersToQuery();
+  if(location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h);
+  S._routedHash = h;
+}
+
+function toggleDrawer(force){
+  const d = document.getElementById('navDrawer'), b = document.getElementById('hamburgerBtn');
+  if(!d) return;
+  const open = typeof force === 'boolean' ? force : d.hidden;
+  d.hidden = !open;
+  b?.setAttribute('aria-expanded', String(open));
+  if(open) setTimeout(() => document.addEventListener('click', _drawerOutside), 0);
+  else document.removeEventListener('click', _drawerOutside);
+}
+function _drawerOutside(e){
+  if(!e.target.closest('#navDrawer') && !e.target.closest('#hamburgerBtn')) toggleDrawer(false);
+}
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !document.getElementById('navDrawer')?.hidden) toggleDrawer(false); });
+
+function updateNavActive(page){
+  const f = S.f;
+  const key = page !== 'listings' ? page
+    : f.type === 'rural' ? 'rurais'
+    : f.purpose === 'rent' ? 'alugar'
+    : f.purpose === 'sale' ? 'comprar' : '';
+  document.querySelectorAll('.nl[data-nav]').forEach(a => {
+    const on = a.dataset.nav === key;
+    a.classList.toggle('active', on);
+    if(on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+}
 S._map = null;
 
 const SORT_LABELS = {
@@ -4046,7 +4143,23 @@ const SORT_LABELS = {
 };
 
 function route(){
+  // Caminhos como /comprar e /radar (o servidor entrega o index.html para eles)
+  if(!location.hash || location.hash === '#'){
+    const path = location.pathname.replace(/\/+$/, '').toLowerCase();
+    if(LIST_PATHS[path]){
+      S.f = { ...F_DEFAULT(), ...LIST_PATHS[path] };
+      history.replaceState(null, '', '/#listings' + filtersToQuery());
+    } else if(PAGE_PATHS[path]){
+      history.replaceState(null, '', '/#' + PAGE_PATHS[path]);
+    }
+  }
   const hash = location.hash || '#home';
+  // go() chama route() duas vezes (direto e pelo hashchange): ignora a repetição
+  if(hash === S._routedHash && Date.now() - (S._routedAt || 0) < 400) return;
+  const prevPage = S.page;
+  if(prevPage === 'listings') S._listScroll = window.scrollY;
+  S._routedHash = hash; S._routedAt = Date.now();
+  if(hash.startsWith('#listings?')) filtersFromQuery(hash.slice(hash.indexOf('?') + 1));
   const allPages = ['home','listings','detail','radar','favoritos','login','anunciar','painel','termos','privacidade','lgpd','corretores'];
   allPages.forEach(p => {
     const el = document.getElementById('page-' + p);
@@ -4072,7 +4185,10 @@ function route(){
   const pageEl = document.getElementById('page-' + page);
   if(pageEl) pageEl.hidden = false;
 
-  window.scrollTo({top:0, behavior:'instant' in Element.prototype?'instant':'auto'});
+  // Voltando do imóvel para a lista: retoma onde a pessoa estava
+  const restoreScroll = page === 'listings' && prevPage === 'detail' && S._listScroll > 0;
+  if(!restoreScroll) window.scrollTo({top:0, behavior:'instant'});
+  toggleDrawer(false);
   document.body.classList.toggle('detail-open', page === 'detail');
 
   const stickyBar = document.getElementById('detailStickyBar');
@@ -4088,16 +4204,7 @@ function route(){
       (onclick.includes("'login'")&&page==='login')
     );
   });
-  document.querySelectorAll('.nl').forEach(a => {
-    const onclick = a.getAttribute('onclick') || '';
-    a.classList.toggle('active',
-      (onclick.includes("'home'")&&page==='home')||
-      (onclick.includes("'listings'")&&page==='listings')||
-      (onclick.includes("'radar'")&&page==='radar')||
-      (onclick.includes("'favoritos'")&&page==='favoritos')||
-      (onclick.includes("'login'")&&page==='login')
-    );
-  });
+  updateNavActive(page);
 
   switch(page){
     case 'listings':    renderListingsPg(); break;
@@ -4112,6 +4219,7 @@ function route(){
     case 'anunciar':    renderAnunciarPg(); break;
     case 'painel':      renderPainelPg(); break;
   }
+  if(restoreScroll) requestAnimationFrame(() => window.scrollTo({top:S._listScroll, behavior:'instant'}));
 }
 
 /* ═══════════════════════════════════════
@@ -5298,12 +5406,9 @@ function applyFilters(list){
     if(f.type    && f.type    !== 'all' && l.type    !== f.type)    return false;
     if(f.purpose && f.purpose !== 'all' && l.purpose !== f.purpose) return false;
     if(f.city    && f.city    !== 'all' && l.city    !== f.city)    return false;
-    // Filtros de preço da busca rápida (doSearch)
-    if(f.minPrice && f.minPrice > 0 && l.price < f.minPrice) return false;
-    if(f.maxPrice && f.maxPrice > 0 && l.price > f.maxPrice) return false;
-    // Filtros avançados da página de listagem
-    if(f.minP && l.price < f.minP) return false;
-    if(f.maxP && l.price > f.maxP) return false;
+    // Preço (anúncio "sob consulta" só sai quando há faixa definida)
+    if(f.minP > 0 && !(l.price >= f.minP)) return false;
+    if(f.maxP < F_MAXP && !(l.price > 0 && l.price <= f.maxP)) return false;
     if(f.beds !== 'any' && (l.beds || 0) < +f.beds) return false;
     if(f.minArea && ((l.area || (l.area_ha ? l.area_ha * 10000 : 0)) < f.minArea)) return false;
     // Filtro de texto
@@ -5331,8 +5436,8 @@ function applyFilters(list){
 function activeFilterCount(){
   const f = S.f;
   let n = 0;
-  if(f.purpose !== 'all') n++;
-  if(f.minP > 0 || f.maxP < 10000000) n++;
+  if(f.city !== 'all') n++;
+  if(f.minP > 0 || f.maxP < F_MAXP) n++;
   if(f.beds !== 'any') n++;
   if(f.minArea > 0) n++;
   return n;
@@ -5343,39 +5448,46 @@ function renderListingsPg(){
   const res = applyFilters(L);
   const f = S.f;
 
+  // Categorias rápidas (guia UX 05)
   const typePills = [
-    ['all', 'Todos', 'ti-circle'],
-    ['residential', 'Residencial', 'ti-home'],
-    ['rural', 'Rural', 'ti-tractor'],
-    ['lot', 'Lote', 'ti-layout-board'],
-    ['commercial', 'Comercial', 'ti-building'],
+    ['all', 'Todos', 'ti-layout-grid'],
+    ['residential', 'Casas e aptos', 'ti-home'],
+    ['rural', 'Fazendas e sítios', 'ti-tractor'],
+    ['lot', 'Lotes e terrenos', 'ti-ruler-2'],
+    ['commercial', 'Comerciais', 'ti-building-store'],
   ];
-
-  const purposeLabel = f.purpose === 'sale' ? 'Comprar' : f.purpose === 'rent' ? 'Alugar' : 'Comprar ou Alugar';
-  const priceLabel = (f.minP > 0 || f.maxP < 10000000)
-    ? `${f.minP ? fmt(f.minP) : 'R$ 0'} – ${f.maxP < 10000000 ? fmt(f.maxP) : '∞'}`
-    : 'Preço';
+  const hasPrice = f.minP > 0 || f.maxP < F_MAXP;
+  const priceLabel = hasPrice ? priceRangeTxt() : 'Preço';
   const bedsLabel = f.beds !== 'any' ? `${f.beds}+ quartos` : 'Quartos';
+  const showBeds = !['rural','lot'].includes(f.type);
   const advCount = activeFilterCount();
+  const titleTxt = f.type === 'rural' ? 'Imóveis rurais'
+    : f.purpose === 'rent' ? 'Imóveis para alugar'
+    : f.purpose === 'sale' ? 'Imóveis à venda' : 'Imóveis';
 
   root.innerHTML = `
     <!-- Header -->
     <section class="listings-head">
       <div class="cnt">
-        <h1 class="listings-title">Imóveis no <em>Oeste Baiano</em></h1>
-        <div class="listings-sub" id="resultSub"><strong>${res.length}</strong> ${res.length === 1 ? 'imóvel encontrado' : 'imóveis encontrados'}${buildActiveLabel()}</div>
+        <h1 class="listings-title">${titleTxt} no <em>Oeste Baiano</em></h1>
+        <div class="listings-sub" id="resultSub" aria-live="polite"><strong>${res.length}</strong> ${res.length === 1 ? 'imóvel encontrado' : 'imóveis encontrados'}</div>
         <div class="fbar">
-          <div class="pill-row" role="tablist" aria-label="Tipo de imóvel">
+          <div class="pill-row" role="group" aria-label="Categoria do imóvel">
             ${typePills.map(([v,l,ic]) =>
-              `<button class="pill ${f.type === v ? 'active' : ''}" role="tab" aria-selected="${f.type === v}" onclick="setType('${v}')"><i class="ti ${ic}" aria-hidden="true"></i>${l}</button>`
+              `<button class="pill ${f.type === v ? 'active' : ''}" aria-pressed="${f.type === v}" onclick="setType('${v}')"><i class="ti ${ic}" aria-hidden="true"></i>${l}</button>`
             ).join('')}
           </div>
-          <div class="pill-row" aria-label="Filtros adicionais">
-            <button class="pill ${f.purpose !== 'all' ? 'active' : ''}" onclick="cyclePurpose()"><i class="ti ti-arrows-exchange-2" aria-hidden="true"></i>${purposeLabel}<i class="ti ti-chevron-down" aria-hidden="true"></i></button>
-            <button class="pill ${(f.minP > 0 || f.maxP < 10000000) ? 'active' : ''}" onclick="openFilterSheet('price')"><i class="ti ti-currency-real" aria-hidden="true"></i>${priceLabel}</button>
-            <button class="pill ${f.beds !== 'any' ? 'active' : ''}" onclick="openFilterSheet('beds')"><i class="ti ti-bed" aria-hidden="true"></i>${bedsLabel}</button>
+          <div class="pill-row" role="group" aria-label="Filtros adicionais">
+            <div class="seg" role="group" aria-label="Finalidade">
+              <button class="${f.purpose === 'sale' ? 'on' : ''}" aria-pressed="${f.purpose === 'sale'}" onclick="setPurpose('sale')">Comprar</button>
+              <button class="${f.purpose === 'rent' ? 'on' : ''}" aria-pressed="${f.purpose === 'rent'}" onclick="setPurpose('rent')">Alugar</button>
+            </div>
+            <button class="pill ${f.city !== 'all' ? 'active' : ''}" onclick="openFilterSheet('city')"><i class="ti ti-map-pin" aria-hidden="true"></i>${f.city !== 'all' ? esc(f.city) : 'Cidade'}</button>
+            <button class="pill ${hasPrice ? 'active' : ''}" onclick="openFilterSheet('price')"><i class="ti ti-currency-real" aria-hidden="true"></i>${priceLabel}</button>
+            ${showBeds ? `<button class="pill ${f.beds !== 'any' ? 'active' : ''}" onclick="openFilterSheet('beds')"><i class="ti ti-bed" aria-hidden="true"></i>${bedsLabel}</button>` : ''}
             <button class="pill more" onclick="openFilterSheet()"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i>Filtros${advCount ? `<span class="pill-count">${advCount}</span>` : ''}</button>
           </div>
+          ${activeChipsH()}
         </div>
       </div>
     </section>
@@ -5407,18 +5519,11 @@ function renderListingsPg(){
   `;
 
   if(S.view === 'map') initListingMap(res);
+  syncListingsUrl();
+  updateNavActive('listings');
 
   // Close sort menu on outside click
   document.addEventListener('click', closeSortMenuOutside);
-}
-
-function buildActiveLabel(){
-  const f = S.f;
-  const parts = [];
-  if(f.type !== 'all') parts.push(TL_MAP[f.type]);
-  if(f.purpose !== 'all') parts.push(f.purpose === 'sale' ? 'Venda' : 'Aluguel');
-  if(f.beds !== 'any') parts.push(`${f.beds}+ quartos`);
-  return parts.length ? ' · ' + parts.join(' · ') : '';
 }
 
 function renderListingsBody(res){
@@ -5458,25 +5563,46 @@ function renderListingsBody(res){
 
 function refreshListings(){
   if(S.page !== 'listings') return;
-  const res = applyFilters(L);
-  const sub = document.getElementById('resultSub');
-  const body = document.getElementById('listingsBody');
-  const count = document.querySelector('.result-count');
-  if(sub) sub.innerHTML = `<strong>${res.length}</strong> ${res.length === 1 ? 'imóvel encontrado' : 'imóveis encontrados'}${buildActiveLabel()}`;
-  if(count) count.innerHTML = `<strong>${res.length}</strong> ${res.length === 1 ? 'resultado' : 'resultados'}`;
-  if(body) body.innerHTML = renderListingsBody(res);
-  if(S.view === 'map') initListingMap(res);
-  // Re-render pill row to update active state
-  // Simplest: full re-render
   renderListingsPg();
 }
 
 function setType(v){ S.f.type = v; refreshListings(); }
-function cyclePurpose(){
-  const order = ['all', 'sale', 'rent'];
-  const idx = order.indexOf(S.f.purpose);
-  S.f.purpose = order[(idx + 1) % order.length];
+// Toque na finalidade ativa desmarca (volta a mostrar venda e aluguel)
+function setPurpose(v){
+  S.f.purpose = S.f.purpose === v ? 'all' : v;
   refreshListings();
+}
+
+function priceRangeTxt(){
+  const f = S.f;
+  if(f.minP > 0 && f.maxP < F_MAXP) return fmt(f.minP) + ' a ' + fmt(f.maxP);
+  if(f.minP > 0) return 'A partir de ' + fmt(f.minP);
+  return 'Até ' + fmt(f.maxP);
+}
+
+// Filtros ativos, cada um removível (guia UX 05)
+function activeChipsH(){
+  const f = S.f, chips = [];
+  if(f.q) chips.push(['q', `“${esc(f.q)}”`]);
+  if(f.purpose !== 'all') chips.push(['purpose', f.purpose === 'sale' ? 'Comprar' : 'Alugar']);
+  if(f.type !== 'all') chips.push(['type', TL_MAP[f.type] || esc(f.type)]);
+  if(f.city !== 'all') chips.push(['city', esc(f.city)]);
+  if(f.minP > 0 || f.maxP < F_MAXP) chips.push(['price', priceRangeTxt()]);
+  if(f.beds !== 'any') chips.push(['beds', f.beds + '+ quartos']);
+  if(f.minArea > 0) chips.push(['minArea', 'Área a partir de ' + f.minArea.toLocaleString('pt-BR') + ' m²']);
+  if(!chips.length) return '';
+  return `<div class="fchips" role="group" aria-label="Filtros ativos">
+    ${chips.map(([k, t]) => `<button class="fchip" onclick="rmFilter('${k}')" aria-label="Remover filtro ${t.replace(/"/g,'')}">${t}<i class="ti ti-x" aria-hidden="true"></i></button>`).join('')}
+    ${chips.length > 1 ? `<button class="fchip-clear" onclick="resetFilters()">Limpar tudo</button>` : ''}
+  </div>`;
+}
+function rmFilter(k){
+  const d = F_DEFAULT();
+  if(k === 'price'){ S.f.minP = d.minP; S.f.maxP = d.maxP; }
+  else S.f[k] = d[k];
+  refreshListings();
+  // Mantém o foco no grupo de filtros (acessibilidade por teclado)
+  (document.querySelector('.fchip') || document.querySelector('.pill-row .pill'))?.focus({preventScroll:true});
 }
 function setSort(k){ S.sort = k; closeSortMenu(); refreshListings(); }
 function setView(v){
@@ -5485,7 +5611,7 @@ function setView(v){
   refreshListings();
 }
 function resetFilters(){
-  S.f = {type:'all', purpose:'all', city:'all', minP:0, maxP:10000000, beds:'any', minArea:0};
+  S.f = F_DEFAULT();
   S.sort = 'recent';
   refreshListings();
   showToast('Filtros limpos', 'default');
@@ -5524,6 +5650,14 @@ function openFilterSheet(focus){
     <div class="sheet-header">
       <div class="sheet-title" id="filterSheetTitle">Filtros avançados</div>
       <button class="sheet-close" onclick="closeFilterSheet()" aria-label="Fechar"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+
+    <div class="sheet-group" id="grp-city">
+      <label class="sheet-label" for="cityInput">Cidade</label>
+      <select id="cityInput" class="fi" style="width:100%;padding:12px 16px;border:1.5px solid #ddd;border-radius:10px;font:inherit;font-size:var(--t3);background:#fff">
+        <option value="all">Todas as cidades</option>
+        ${filterCities().map(c => `<option ${f.city === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+      </select>
     </div>
 
     <div class="sheet-group" id="grp-price">
@@ -5588,12 +5722,20 @@ function openFilterSheet(focus){
   [minEl, maxEl].forEach(el => el.addEventListener('input', updateRangeUI));
   updateRangeUI();
 
+  if(focus === 'city') setTimeout(() => document.getElementById('cityInput')?.focus(), 320);
   if(focus === 'price' || focus === 'beds'){
     setTimeout(() => {
       const target = document.getElementById('grp-' + focus);
       if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
     }, 320);
   }
+}
+
+// Cidades da região + as que aparecem nos anúncios
+function filterCities(){
+  const base = ['Barreiras','Luís Eduardo Magalhães','São Desidério','Formosa do Rio Preto','Riachão das Neves','Santa Rita de Cássia'];
+  L.forEach(l => { if(l.city && !base.includes(l.city)) base.push(l.city); });
+  return base;
 }
 
 function closeFilterSheet(){
@@ -5613,13 +5755,15 @@ function clearSheetFilters(){
   document.getElementById('minP').value = 0;
   document.getElementById('maxP').value = 10000000;
   document.getElementById('minAreaInput').value = '';
+  document.getElementById('cityInput').value = 'all';
   document.querySelectorAll('.step-opt').forEach(b => b.classList.toggle('on', b.dataset.val === 'any'));
   document.getElementById('minP').dispatchEvent(new Event('input'));
 }
 
 function applySheetFilters(){
+  S.f.city = document.getElementById('cityInput').value || 'all';
   S.f.minP = +document.getElementById('minP').value || 0;
-  S.f.maxP = +document.getElementById('maxP').value || 10000000;
+  S.f.maxP = +document.getElementById('maxP').value || F_MAXP;
   const beds = document.querySelector('.step-opt.on');
   S.f.beds = beds ? beds.dataset.val : 'any';
   S.f.minArea = +document.getElementById('minAreaInput').value || 0;
@@ -7844,11 +7988,12 @@ function confirmFeature(id){
   const plan = document.querySelector('input[name="featPlan"]:checked')?.value || '15';
   const planLabels = {'7':'R$ 9,90/7 dias','15':'R$ 19,90/15 dias','30':'R$ 39,90/30 dias'};
   document.getElementById('featureModal')?.remove();
-  const wa = '5577999999999'; // número KAZA
+  // A KAZA ainda não tem WhatsApp: o pedido de destaque vai por e-mail
   const l  = L.find(x=>String(x.id)===String(id));
-  const msg = encodeURIComponent(`Olá KAZA! Quero destacar meu anúncio:\n*${l?.title||'Imóvel'}*\nPlano: ${planLabels[plan]}\nID: ${id}`);
-  window.open('https://wa.me/'+wa+'?text='+msg,'_blank');
-  showToast('Solicitação enviada! Ativação em até 2h após confirmação do pagamento.','success');
+  const subject = encodeURIComponent('Quero destacar meu anúncio');
+  const body = encodeURIComponent(`Olá, equipe KAZA!\n\nQuero destacar meu anúncio:\n${l?.title||'Imóvel'}\nPlano: ${planLabels[plan]}\nID: ${id}\n`);
+  location.href = 'mailto:kazaimoveis.admin@gmail.com?subject='+subject+'&body='+body;
+  showToast('Envie o e-mail que abriu. A equipe responde com as instruções.','info');
 }
 
 
