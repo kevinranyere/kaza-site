@@ -438,7 +438,7 @@ td.name{color:var(--ch);font-weight:500}
     <div class="login-badge">Painel Administrativo</div>
     <div class="login-fg">
       <label class="login-label" for="adm-email">E-mail</label>
-      <input class="login-input" type="email" id="adm-email" placeholder="admin@kazaimoveis.com.br" autocomplete="email">
+      <input class="login-input" type="email" id="adm-email" placeholder="seu e-mail de administrador" autocomplete="email">
     </div>
     <div class="login-fg">
       <label class="login-label" for="adm-pass">Senha</label>
@@ -1135,20 +1135,27 @@ async function renderRadar(){
         document.getElementById('radarSearchesArea').innerHTML = '<div class="empty" style="padding:20px 0"><i class="ti ti-radar-off"></i>Nenhuma busca ativa.</div>';
         return;
       }
-      document.getElementById('radarSearchesArea').innerHTML = items.map(s => `
+      // Dados vêm de formulário público: sempre escapar antes de exibir
+      const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const tipos = {residential:'Residencial', lot:'Lote', rural:'Rural', commercial:'Comercial'};
+      document.getElementById('radarSearchesArea').innerHTML = items.map(s => {
+        const digits = String(s.phone || '').replace(/\D/g,'');
+        const wa = digits.length >= 10 ? 'https://wa.me/' + (digits.length <= 11 ? '55' + digits : digits) : '';
+        return `
         <div class="radar-card">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-            <div style="font-weight:600;font-size:13px">${s.name || 'Visitante'}</div>
-            <div style="font-size:11px;color:var(--text3)">${s.phone || ''}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px">
+            <div style="font-weight:600;font-size:13px">${e(s.name || 'Visitante')}</div>
+            ${wa ? `<a href="${wa}" target="_blank" rel="noopener" style="font-size:12px;font-weight:600;color:#1B7F4B;text-decoration:none">WhatsApp ${e(s.phone)}</a>` : `<div style="font-size:11px;color:var(--text3)">${e(s.phone)}</div>`}
           </div>
           <div class="radar-card-row">
-            ${s.type?`<span class="radar-tag">${s.type}</span>`:''}
+            ${s.type?`<span class="radar-tag">${e(tipos[s.type] || s.type)}</span>`:''}
             ${s.purpose?`<span class="radar-tag">${s.purpose==='sale'?'Compra':'Aluguel'}</span>`:''}
-            ${s.city?`<span class="radar-tag">${s.city}</span>`:''}
-            ${s.max_price?`<span class="radar-tag">Até R$ ${(s.max_price/1000).toFixed(0)}mil</span>`:''}
+            ${s.city?`<span class="radar-tag">${e(s.city)}</span>`:''}
+            ${s.max_price?`<span class="radar-tag">Até R$ ${Math.round(+s.max_price).toLocaleString('pt-BR')}</span>`:''}
+            ${s.created_at?`<span class="radar-tag">${new Date(s.created_at).toLocaleDateString('pt-BR')}</span>`:''}
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     } catch(e){
       document.getElementById('radarSearchesArea').innerHTML = '<div class="empty" style="padding:20px 0"><i class="ti ti-info-circle"></i>Rota /radar/searches não disponível. Adicione no backend para visualizar buscas.</div>';
     }

@@ -627,6 +627,11 @@ nav.navbar{
   opacity:.6;
 }
 .rdr-act.match::after{background:#4ade80}
+.radar-steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin:var(--s5) 0;padding:0}
+.radar-steps li{display:flex;flex-direction:column;gap:4px;padding:var(--s3);border-radius:var(--r-md);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.72);font-size:var(--t1);line-height:1.4}
+.radar-steps li i{font-size:20px;color:var(--tl);margin-bottom:2px}
+.radar-steps li strong{color:#fff;font-size:var(--t2);font-weight:600}
+@media(max-width:560px){.radar-steps{grid-template-columns:1fr}.radar-steps li{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:8px}.radar-steps li span{flex-basis:100%;padding-left:28px}}
 .rdr-act.info::after{background:var(--tl);opacity:.4}
 .rdr-act-icon{
   width:34px;height:34px;border-radius:9px;flex-shrink:0;
@@ -777,8 +782,8 @@ nav.navbar{
 
 /* Label — branco suave sobre fundo verde */
 .story-label{
-  font-size:10px;font-weight:500;
-  color:rgba(255,255,255,.75);
+  font-size:11px;font-weight:500;
+  color:rgba(255,255,255,.88);
   line-height:1.25;
   white-space:normal;
   text-align:center;
@@ -1194,7 +1199,8 @@ footer.kz-footer{
 
 /* ─────────────── RESPONSIVE ─────────────── */
 @media(max-width:900px){
-  .foot-grid{grid-template-columns:1fr 1fr;gap:var(--s5)}
+  .foot-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s5)}
+  .foot-grid a,.foot-grid span{overflow-wrap:anywhere}
   .cta-adv{grid-template-columns:1fr;padding:var(--s6) var(--s5)}
   .cta-perks{grid-template-columns:1fr 1fr}
 }
@@ -1788,7 +1794,7 @@ footer.kz-footer{
 .detail-breadcrumb i{font-size:12px}
 .detail-badges{display:flex;gap:var(--s2);flex-wrap:wrap;margin-bottom:var(--s3)}
 .detail-title{font-family:var(--fd);font-size:clamp(var(--t5),3vw,var(--t6));line-height:1.15;letter-spacing:-.02em;margin-bottom:var(--s2);color:var(--ch)}
-.detail-price{font-family:var(--fd);font-size:clamp(var(--t5),3vw,2.25rem);color:var(--t);font-weight:700;letter-spacing:-.02em;line-height:1;margin-bottom:var(--s2)}
+.detail-price{font-family:var(--fb);font-size:clamp(var(--t5),3vw,2.25rem);color:var(--t);font-weight:700;letter-spacing:-.02em;line-height:1;margin-bottom:var(--s2)}
 .detail-price-sub{font-size:var(--t2);color:var(--cz);margin-bottom:var(--s3);display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
 .detail-loc{display:flex;align-items:center;gap:var(--s2);font-size:var(--t3);color:var(--cz);margin-bottom:var(--s4)}
 .detail-loc i{color:var(--t);font-size:18px}
@@ -1828,7 +1834,7 @@ footer.kz-footer{
 .detail-map-wrap .sp{width:28px;height:28px;border-radius:50%;border:3px solid #e5dccc;border-top-color:var(--t);animation:spin .8s linear infinite}
 .detail-sidebar{position:sticky;top:84px}
 .detail-contact-card{background:#fff;border:1px solid rgba(30,58,47,.07);border-radius:var(--r-lg);padding:var(--s5);box-shadow:var(--sh-sm);margin-bottom:var(--s4)}
-.contact-price{font-family:var(--fd);font-size:var(--t6);color:var(--t);font-weight:700;letter-spacing:-.02em;margin-bottom:var(--s1)}
+.contact-price{font-family:var(--fb);font-size:var(--t6);color:var(--t);font-weight:700;letter-spacing:-.02em;margin-bottom:var(--s1)}
 .contact-price-sub{font-size:var(--t1);color:var(--cz);margin-bottom:var(--s4)}
 .contact-advertiser{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) 0;margin-bottom:var(--s4);border-top:1px solid rgba(30,58,47,.07);border-bottom:1px solid rgba(30,58,47,.07)}
 .contact-av{width:44px;height:44px;border-radius:50%;background:var(--v);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.1rem;flex-shrink:0}
@@ -1852,9 +1858,21 @@ footer.kz-footer{
   body.detail-open{padding-bottom:80px}
 }
 .sticky-price{flex:1}
-.sticky-price-main{font-family:var(--fd);font-size:var(--t5);color:var(--t);font-weight:700;line-height:1}
+.sticky-price-main{font-family:var(--fb);font-size:var(--t5);color:var(--t);font-weight:700;line-height:1}
 .sticky-price-sub{font-size:var(--t1);color:var(--cz);margin-top:2px}
 .sticky-btns{display:flex;gap:var(--s2);flex-shrink:0}
+.detail-price,.contact-price,.sticky-price-main{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sticky-price{min-width:0}
+.sticky-price-main{white-space:nowrap;font-size:clamp(1rem,4.6vw,var(--t5))}
+@media(max-width:380px){.sticky-btns .btn{padding-left:12px;padding-right:12px;font-size:.85rem;gap:6px}.detail-sticky-bar{gap:var(--s2)!important;padding-left:12px;padding-right:12px}}
+.contact-note{font-size:var(--t1);color:var(--cz);line-height:1.5;margin:0 0 var(--s2)}
+.contact-av-verif{display:inline-flex;align-items:center;gap:4px;font-size:var(--t1);font-weight:600;color:#1B7F4B;margin-top:2px}
+.contact-done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:var(--s5) var(--s3);background:#EEF7F1;border-radius:var(--r-md);color:var(--ch);font-size:var(--t2);line-height:1.5}
+.contact-done i{font-size:36px;color:#1B7F4B}
+.painel-alert{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;margin:var(--s4) 0 0;padding:var(--s4);background:#FFF6EE;border:1px solid rgba(196,98,45,.3);border-radius:var(--r-lg)}
+.painel-alert>i{font-size:26px;color:#1B7F4B;flex-shrink:0}
+.painel-alert>div{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px;font-size:var(--t2);color:var(--ch);line-height:1.45}
+.painel-alert span{color:var(--cz)}
 
 /* Share sheet */
 .share-overlay{position:fixed;inset:0;z-index:500;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.52);animation:fadeIn .18s}
@@ -2102,7 +2120,9 @@ select.rdr-fi{appearance:auto}
 .indice-table th{background:var(--v);color:#fff;padding:var(--s3) var(--s4);text-align:left;font-weight:500;font-size:var(--t1);text-transform:uppercase;letter-spacing:.08em}
 .indice-table td{padding:var(--s4);border-bottom:1px solid rgba(30,58,47,.06)}
 .indice-table tr:hover td{background:rgba(30,58,47,.02)}
-.indice-ppm2{font-weight:700;color:var(--ch)}
+.indice-ppm2{font-weight:700;color:var(--ch);white-space:nowrap}
+.indice-note{font-size:var(--t1);color:var(--cz);margin-top:var(--s3);line-height:1.5}
+@media(max-width:560px){.indice-table th,.indice-table td{padding:var(--s3) var(--s2)}.indice-table th:first-child,.indice-table td:first-child{padding-left:var(--s3)}}
 .indice-trend{display:inline-flex;align-items:center;gap:3px;font-size:var(--t1);font-weight:600}
 .indice-trend.up{color:#059669}
 .indice-trend.down{color:#c62828}
@@ -2125,7 +2145,7 @@ select.rdr-fi{appearance:auto}
   .rdr-input-row{grid-template-columns:1fr}
   .radar-steps{grid-template-columns:1fr;gap:var(--s3)}
   .rdr-stats{gap:var(--s4)}
-  .indice-table th:nth-child(4),.indice-table td:nth-child(4){display:none}
+
 }
 @media(max-width:400px){
   .rdr-type-row{gap:4px}
@@ -2327,6 +2347,29 @@ select.rdr-fi{appearance:auto}
   pointer-events:none;
 }
 
+/* Degradê no topo: legibilidade do nome/tempo sobre fotos claras */
+.sv-wrap::before{content:"";position:absolute;top:0;left:0;right:0;height:140px;z-index:12;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(0,0,0,.55),rgba(0,0,0,.2) 60%,transparent)}
+.sv-user-name,.sv-user-time{text-shadow:0 1px 3px rgba(0,0,0,.6)}
+/* ── Ações do story: favoritar e compartilhar ── */
+.sv-actions{display:flex;justify-content:flex-end;gap:10px;margin-bottom:12px;pointer-events:all}
+.sv-act{
+  width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+  color:#fff;font-size:20px;cursor:pointer;text-decoration:none;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  transition:transform .15s var(--ease),background .15s;
+}
+.sv-act:active{transform:scale(.9)}
+.sv-act.on{color:#ff4d6d}
+.sv-act.on i{animation:heartPop .3s ease}
+.sv-act:focus-visible,.sv-listing-card:focus-visible,.story:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  .sv-listing-card,.sv-act.on i{animation:none!important}
+  .story,.story-ring,.sv-act{transition:none!important}
+}
+
 /* ── Listing card — premium glass ── */
 .sv-listing-card{
   background:rgba(255,255,255,.12);
@@ -2362,7 +2405,7 @@ select.rdr-fi{appearance:auto}
 }
 .sv-listing-loc{font-size:11px;color:rgba(255,255,255,.65);margin-bottom:2px}
 .sv-listing-price{
-  font-size:13px;font-weight:700;
+  font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;
   color:var(--tl);text-shadow:0 1px 3px rgba(0,0,0,.3);
 }
 .sv-listing-cta{
@@ -2902,33 +2945,23 @@ select.rdr-fi{appearance:auto}
             <span class="radar-eyebrow-dot" aria-hidden="true"></span>
             <i class="ti ti-radar" aria-hidden="true"></i>KAZA Radar
           </div>
-          <h2 class="radar-headline">Tem gente esperando<br>pelo seu imóvel.</h2>
-          <p class="radar-sub">O Radar monitora novos anúncios em tempo real e avisa compradores no WhatsApp antes de aparecer para todo mundo.</p>
-          <div class="radar-stats">
-            <div class="radar-stat">
-              <div class="radar-stat-n" id="rstat-buy">—</div>
-              <div class="radar-stat-l">Compradores<br>no Radar</div>
-            </div>
-            <div class="radar-stat">
-              <div class="radar-stat-n" id="rstat-rent">—</div>
-              <div class="radar-stat-l">Locatários<br>ativos</div>
-            </div>
-            <div class="radar-stat">
-              <div class="radar-stat-n" id="rstat-rural">—</div>
-              <div class="radar-stat-l">Buscas rurais<br>em espera</div>
-            </div>
-          </div>
+          <h2 class="radar-headline">Seu próximo imóvel pode aparecer a qualquer momento.</h2>
+          <p class="radar-sub">Diga o que procura e receba um aviso no WhatsApp quando encontrarmos um imóvel compatível.</p>
+          <ol class="radar-steps" aria-label="Como funciona o Radar">
+            <li><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i><strong>Defina o que procura</strong><span>Tipo, cidade e preço máximo.</span></li>
+            <li><i class="ti ti-radar" aria-hidden="true"></i><strong>O Radar busca</strong><span>Comparamos os imóveis publicados com o seu pedido.</span></li>
+            <li><i class="ti ti-bell-ringing" aria-hidden="true"></i><strong>Receba um alerta</strong><span>Avisamos você no WhatsApp informado.</span></li>
+          </ol>
           <div class="radar-ctas">
-            <a class="radar-btn-primary" onclick="go('radar')"><i class="ti ti-bell" aria-hidden="true"></i>Ativar meu alerta</a>
-            <a class="radar-btn-secondary" onclick="go('anunciar')"><i class="ti ti-speakerphone" aria-hidden="true"></i>Tenho um imóvel</a>
+            <a class="radar-btn-primary" role="button" tabindex="0" onclick="go('radar')" onkeydown="if(event.key==='Enter')go('radar')"><i class="ti ti-bell" aria-hidden="true"></i>Ativar meu Radar grátis</a>
+            <a class="radar-btn-secondary" role="button" tabindex="0" onclick="go('anunciar')" onkeydown="if(event.key==='Enter')go('anunciar')"><i class="ti ti-speakerphone" aria-hidden="true"></i>Tenho um imóvel para anunciar</a>
           </div>
         </div>
 
         <!-- DIREITA: atividade do radar em tempo real -->
-        <div class="radar-right" aria-hidden="true" id="radarActivityPanel">
+        <div class="radar-right" id="radarActivityPanel" aria-label="Atividade do Radar">
           <div class="rdr-act-header">
-            <span class="rdr-act-header-title">Atividade recente</span>
-            <span class="rdr-live-pill"><span class="rdr-live-dot"></span>Ao vivo</span>
+            <span class="rdr-act-header-title">Atividade do Radar</span>
           </div>
           <!-- Carregado dinamicamente via loadRadarActivity() -->
           <div id="radarActivityFeed" style="display:flex;flex-direction:column;gap:8px">
@@ -3081,7 +3114,7 @@ select.rdr-fi{appearance:auto}
         <div class="foot-col-title">Contato</div>
         <div class="foot-contact">
           <div class="foot-contact-item"><i class="ti ti-map-pin" aria-hidden="true"></i><span>Barreiras, Bahia<br><span style="font-size:var(--t1);color:rgba(255,255,255,.45)">Atendendo o Oeste Baiano</span></span></div>
-          <a class="foot-contact-item" href="mailto:contato@kazaimoveis.com.br" style="text-decoration:none"><i class="ti ti-mail" aria-hidden="true"></i><span>contato@kazaimoveis.com.br</span></a>
+          <a class="foot-contact-item" href="mailto:kazaimoveis.admin@gmail.com" style="text-decoration:none"><i class="ti ti-mail" aria-hidden="true"></i><span>kazaimoveis.admin@gmail.com</span></a>
         </div>
       </div>
     </div>
@@ -3171,6 +3204,7 @@ function mapListing(r){
       type:        advertiser.type || 'person',
       creci:       advertiser.creci || '',
       verified:    advertiser.is_verified || false,
+      avatar_url:  advertiser.avatar_url || '',
       phone:       advertiser.phone || advertiser.whatsapp || '',
     },
   };
@@ -3544,85 +3578,61 @@ function renderRadarActivity(stats){
   const feed = document.getElementById('radarActivityFeed');
   if(!feed) return;
 
+  // stats === null → a API falhou (diferente de "não há atividade")
+  if(stats === null){
+    feed.innerHTML = `<div class="rdr-act info">
+      <div class="rdr-act-icon"><i class="ti ti-wifi-off" aria-hidden="true"></i></div>
+      <div class="rdr-act-body">
+        <div class="rdr-act-title">Não foi possível carregar a atividade agora</div>
+        <div class="rdr-act-sub">O Radar continua funcionando. Tente recarregar a página.</div>
+      </div></div>`;
+    return;
+  }
+
   const s = stats || {};
-  const topViewed  = s.topViewed       || [];
-  const radarAlerts = s.recentActivity || [];
-  const totalViews  = s.totalViews     || 0;
-  const radarCount  = s.radarSearches  || 0;
-
-  const typeLabel = {residential:'Casas', rural:'Fazendas', lot:'Lotes', commercial:'Comercial'};
+  const recent     = s.recentActivity || [];
+  const radarCount = s.radarSearches  || 0;
+  const listings   = s.totalListings  || 0;
+  const typeLabel  = {residential:'Casas', rural:'Fazendas', lot:'Lotes', commercial:'Comerciais'};
   const purposeLabel = {sale:'compra', rent:'aluguel'};
-
   const items = [];
 
-  // 1. Imóvel mais visualizado → "match" card
-  if(topViewed[0] && topViewed[0].views > 0){
-    const l = topViewed[0];
-    const photos = l.listing_photos || [];
-    const cover = photos.find(p=>p.is_cover)?.url || photos[0]?.url || '';
-    items.push(`<div class="rdr-act match">
-      <div class="rdr-act-icon">${cover?`<img src="${cover}" style="width:100%;height:100%;object-fit:cover;border-radius:8px" loading="lazy">`:'<i class="ti ti-sparkles"></i>'}</div>
-      <div class="rdr-act-body">
-        <div class="rdr-act-title">${l.views} pessoas viram — ${(l.neighborhood||l.city||'').split(' ').slice(0,2).join(' ')}</div>
-        <div class="rdr-act-sub">${typeLabel[l.type]||''} · ${fmt(l.price,l.purpose==='rent')||'Consultar'} · ${l.city||''}</div>
-      </div>
-      <div class="rdr-act-time">hoje</div>
-    </div>`);
-  }
-
-  // 2. Alertas ativos no Radar
   if(radarCount > 0){
-    const byType = s.radarByType || {};
-    const cities = radarAlerts.map(r=>r.city).filter(Boolean).slice(0,2).join(' e ') || 'Barreiras';
     items.push(`<div class="rdr-act">
-      <div class="rdr-act-icon"><i class="ti ti-user-search"></i></div>
+      <div class="rdr-act-icon"><i class="ti ti-user-search" aria-hidden="true"></i></div>
       <div class="rdr-act-body">
-        <div class="rdr-act-title">${radarCount} ${radarCount===1?'pessoa procura':'pessoas procuram'} imóvel no Radar</div>
-        <div class="rdr-act-sub">Alertas ativos · ${cities}</div>
-      </div>
-      <div class="rdr-act-time">agora</div>
-    </div>`);
+        <div class="rdr-act-title">${radarCount} ${radarCount===1?'pessoa com Radar ativo':'pessoas com Radar ativo'}</div>
+        <div class="rdr-act-sub">Esperando um imóvel compatível</div>
+      </div></div>`);
   }
-
-  // 3. Busca rural se houver
-  const ruralCount = (s.radarByType||{}).rural;
-  if(radarAlerts.length > 0){
-    const last = radarAlerts.find(r=>r.type==='rural') || radarAlerts[0];
-    const label = typeLabel[last.type] || last.type;
-    const city = last.city || 'Oeste Baiano';
+  // Alertas recentes reais, com a data real em que foram criados
+  recent.slice(0, 2).forEach(r => {
     items.push(`<div class="rdr-act">
-      <div class="rdr-act-icon"><i class="ti ti-bell-ringing"></i></div>
+      <div class="rdr-act-icon"><i class="ti ti-bell-ringing" aria-hidden="true"></i></div>
       <div class="rdr-act-body">
-        <div class="rdr-act-title">Novo alerta ativado — ${label}</div>
-        <div class="rdr-act-sub">${purposeLabel[last.purpose]||'busca'} em ${city}${last.max_price?' · até '+fmt(last.max_price,false):''}</div>
+        <div class="rdr-act-title">Alerta para ${esc(typeLabel[r.type] || 'imóveis')}${r.city ? ' em ' + esc(r.city) : ''}</div>
+        <div class="rdr-act-sub">${purposeLabel[r.purpose] || 'busca'}${r.max_price ? ' · até ' + fmt(r.max_price, false) : ''}</div>
       </div>
-      <div class="rdr-act-time">recente</div>
+      ${r.created_at ? `<div class="rdr-act-time">${daysSince(r.created_at)}</div>` : ''}
     </div>`);
-  }
-
-  // 4. Total views
-  if(totalViews > 0){
+  });
+  if(listings > 0){
     items.push(`<div class="rdr-act info">
-      <div class="rdr-act-icon"><i class="ti ti-eye"></i></div>
+      <div class="rdr-act-icon"><i class="ti ti-home" aria-hidden="true"></i></div>
       <div class="rdr-act-body">
-        <div class="rdr-act-title">+${totalViews} visualizações na plataforma</div>
-        <div class="rdr-act-sub">${s.totalListings||L.length||0} imóveis ativos · Oeste Baiano</div>
-      </div>
-      <div class="rdr-act-time">hoje</div>
-    </div>`);
+        <div class="rdr-act-title">${listings} ${listings===1?'imóvel ativo':'imóveis ativos'} no Oeste Baiano</div>
+        <div class="rdr-act-sub">Todos aprovados pela equipe antes de publicar</div>
+      </div></div>`);
   }
-
-  // Se não há dados reais ainda
-  if(items.length === 0){
-    items.push(`<div class="rdr-act info" style="opacity:.6">
-      <div class="rdr-act-icon"><i class="ti ti-radar"></i></div>
+  // Sem atividade de Radar ainda: estado vazio honesto
+  if(radarCount === 0 && !recent.length){
+    items.unshift(`<div class="rdr-act info">
+      <div class="rdr-act-icon"><i class="ti ti-radar" aria-hidden="true"></i></div>
       <div class="rdr-act-body">
-        <div class="rdr-act-title">Radar monitorando novos anúncios</div>
-        <div class="rdr-act-sub">Ative seu alerta e seja o primeiro a saber</div>
-      </div>
-    </div>`);
+        <div class="rdr-act-title">Ainda não há alertas ativos</div>
+        <div class="rdr-act-sub">Ative o seu e seja o primeiro a ser avisado.</div>
+      </div></div>`);
   }
-
   feed.innerHTML = items.join('');
 }
 function renderStories(){
@@ -3648,16 +3658,17 @@ function renderStories(){
   // Stories reais de vídeo da API
   const videoStories = STORIES_DATA.map(s => {
     const adv   = s.users || {};
-    const name  = (adv.agency_name || adv.name || 'KAZA').split(' ')[0];
+    const name  = esc((adv.agency_name || adv.name || 'KAZA').split(' ')[0]);
     const seen  = !!S.storiesSeen[s.id];
-    const thumb = s.thumb_url;
-    return `<button class="story ${seen?'seen':''}" onclick="openStory('${s.id}')" aria-label="Story de ${name}">
+    const thumb = s.thumb_url ? esc(s.thumb_url) : '';
+    const fresh = s.created_at && (Date.now() - new Date(s.created_at)) < 864e5; // < 24h
+    return `<button class="story ${seen?'seen':''}" onclick="openStory('${esc(s.id)}')" aria-label="Story de ${name}${seen?'':' (não visto)'}">
       <div class="story-ring">
         <div class="story-inner">
           ${thumb ? `<img src="${thumb}" alt="${name}" loading="lazy">` : `<span style="font-family:var(--fd);font-size:.8rem;color:#fff">${name.substring(0,2).toUpperCase()}</span>`}
           <div class="story-play"><i class="ti ti-player-play-filled" aria-hidden="true"></i></div>
         </div>
-        ${!seen ? '<span class="story-badge">Novo</span>' : ''}
+        ${!seen && fresh ? '<span class="story-badge">Novo</span>' : ''}
       </div>
       <span class="story-label">${name}</span>
     </button>`;
@@ -3666,19 +3677,20 @@ function renderStories(){
   // Fallback: rings dos imóveis reais quando não há vídeos
   // Criam descoberta visual — clique vai para página do imóvel
   const listingRings = STORIES_DATA.length === 0 && L.length > 0
-    ? [...L].sort(()=>Math.random()-.5).slice(0, 10).map(l => {
+    ? [...L].filter(l => l.img).sort((a,b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 10).map(l => {
         const sid  = 'listing-' + l.id;
         const seen = !!S.storiesSeen[sid];
-        const label = l.neigh && l.neigh !== l.city
+        const fresh = l.created_at && (Date.now() - new Date(l.created_at)) < 7 * 864e5; // < 7 dias
+        const label = esc(l.neigh && l.neigh !== l.city
           ? l.neigh.split(' ').slice(0,2).join(' ')
-          : (l.title.split(' ').slice(0,3).join(' '));
-        return `<button class="story ${seen?'seen':''}" onclick="openListingStory('${l.id}')" aria-label="${l.title}">
+          : (l.title.split(' ').slice(0,3).join(' ')));
+        return `<button class="story ${seen?'seen':''}" onclick="openListingStory('${esc(l.id)}')" aria-label="Imóvel: ${esc(l.title)}">
           <div class="story-ring">
             <div class="story-inner">
-              <img src="${l.img}" alt="${l.title}" loading="lazy"
+              <img src="${esc(l.img)}" alt="" loading="lazy"
                 onerror="this.style.visibility='hidden'">
             </div>
-            ${!seen ? '<span class="story-badge">Novo</span>' : ''}
+            ${!seen && fresh ? '<span class="story-badge">Novo</span>' : ''}
           </div>
           <span class="story-label">${label}</span>
         </button>`;
@@ -4107,7 +4119,7 @@ function route(){
 ═══════════════════════════════════════ */
 function buildWaLink(l){
   const price = fmt(l.price, l.purpose==='rent');
-  const url   = `https://kaza-imoveis.kaza-site.workers.dev/#detail-${l.id}`;
+  const url   = `${location.origin}/#detail-${l.id}`;
   const msg = encodeURIComponent(
     `Olá! Vi o imóvel *${l.title}* no portal KAZA Imóveis.\n` +
     `💰 ${price}\n` +
@@ -4115,8 +4127,39 @@ function buildWaLink(l){
     `🔗 ${url}\n\n` +
     `Gostaria de mais informações e agendar uma visita.`
   );
-  const phone = (l.advertiser?.phone || '').replace(/\D/g,'') || '5577999999999';
+  let phone = (l.advertiser?.phone || '').replace(/\D/g,'');
+  if(phone.length === 10 || phone.length === 11) phone = '55' + phone; // DDD + número
+  if(phone.length < 12) return null; // sem telefone válido: contato vai pelo formulário
   return `https://wa.me/${phone}?text=${msg}`;
+}
+
+/* Mapa indisponível: mensagem honesta em vez de um pino no lugar errado */
+function detailMapUnavailable(wrap){
+  wrap.innerHTML = `<div class="map-loading" style="flex-direction:column;gap:6px;text-align:center;padding:var(--s5)">
+    <i class="ti ti-map-off" style="font-size:28px;opacity:.6" aria-hidden="true"></i>
+    Localização exata não informada pelo anunciante.</div>`;
+}
+
+/* Identificação do anunciante (guia UX 06): tipo correto, CRECI quando houver,
+   selo "verificado" somente se a KAZA verificou de fato (is_verified). */
+function advH(a){
+  a = a || {};
+  const name  = a.agency_name || a.name || 'Anunciante';
+  const tipo  = {person:'Proprietário', broker:'Corretor', agency:'Imobiliária'}[a.type] || 'Anunciante';
+  const creciVal = String(a.creci || '').trim();
+  const creciTxt = /^creci/i.test(creciVal) ? creciVal : 'CRECI ' + creciVal; // evita "CRECI CRECI-BA"
+  const creci = creciVal && a.type !== 'person' ? ` · ${esc(creciTxt)}` : '';
+  const av = a.avatar_url
+    ? `<img src="${esc(a.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`
+    : esc(name.trim().charAt(0).toUpperCase() || 'K');
+  return `<div class="contact-advertiser">
+      <div class="contact-av">${av}</div>
+      <div>
+        <div class="contact-av-name">${esc(name)}</div>
+        <div class="contact-av-creci">${tipo}${creci}</div>
+        ${a.verified ? '<div class="contact-av-verif"><i class="ti ti-rosette-discount-check-filled" aria-hidden="true"></i>Verificado pela KAZA</div>' : ''}
+      </div>
+    </div>`;
 }
 
 /* Registra lead quando usuário clica em contato */
@@ -4193,7 +4236,7 @@ function renderStaticPage(key){
           <p>Estes Termos são regidos pela legislação brasileira. Fica eleito o foro da comarca de Barreiras — BA para dirimir quaisquer controvérsias.</p>
 
           <h2>11. Contato</h2>
-          <p>Dúvidas sobre estes termos: <strong>juridico@kazaimoveis.com.br</strong></p>
+          <p>Dúvidas sobre estes termos: <strong>kazaimoveis.admin@gmail.com</strong></p>
         </section>
       </div>`;
     },
@@ -4251,13 +4294,13 @@ function renderStaticPage(key){
             <li>Cancelar alertas do Radar</li>
             <li>Solicitar a exclusão completa da sua conta e dados</li>
           </ul>
-          <p>Para exercer estes direitos, acesse o painel ou envie e-mail para <strong>privacidade@kazaimoveis.com.br</strong>.</p>
+          <p>Para exercer estes direitos, acesse o painel ou envie e-mail para <strong>kazaimoveis.admin@gmail.com</strong>.</p>
 
           <h2>8. Menores de idade</h2>
           <p>A plataforma não é destinada a menores de 18 anos. Não coletamos intencionalmente dados de menores.</p>
 
           <h2>9. Contato</h2>
-          <p>Encarregado de Proteção de Dados (DPO): <strong>privacidade@kazaimoveis.com.br</strong></p>
+          <p>Encarregado de Proteção de Dados (DPO): <strong>kazaimoveis.admin@gmail.com</strong></p>
         </section>
       </div>`;
     },
@@ -4309,10 +4352,10 @@ function renderStaticPage(key){
           </ul>
 
           <h2>Como exercer seus direitos</h2>
-          <p>Envie e-mail para <strong>privacidade@kazaimoveis.com.br</strong> com o assunto "LGPD — [Tipo de solicitação]" e responderemos em até <strong>15 dias úteis</strong>.</p>
+          <p>Envie e-mail para <strong>kazaimoveis.admin@gmail.com</strong> com o assunto "LGPD — [Tipo de solicitação]" e responderemos em até <strong>15 dias úteis</strong>.</p>
 
           <h2>Encarregado (DPO)</h2>
-          <p>Nome: Equipe KAZA Imóveis<br>E-mail: <strong>privacidade@kazaimoveis.com.br</strong></p>
+          <p>Nome: Equipe KAZA Imóveis<br>E-mail: <strong>kazaimoveis.admin@gmail.com</strong></p>
 
           <h2>Autoridade nacional</h2>
           <p>Caso não sejamos capazes de resolver sua solicitação, você pode contatar a <strong>ANPD</strong> (Autoridade Nacional de Proteção de Dados) em <a href="https://www.gov.br/anpd" target="_blank" rel="noopener" style="color:var(--t)">gov.br/anpd</a>.</p>
@@ -4461,6 +4504,7 @@ function renderDetailPg(id){
   });
 
   const root = document.getElementById('page-detail');
+  const hasWa = !!buildWaLink(l);
   const price = fmt(l.price, l.purpose==='rent');
   const ppm2 = pricePerM2(l);
   const score = calcScore(l);
@@ -4555,26 +4599,25 @@ function renderDetailPg(id){
               <i class="ti ti-chevron-right" aria-hidden="true"></i>
               <a onclick="S.f.type='${l.type}';location.hash='#listings'">${TL_MAP[l.type]}</a>
               <i class="ti ti-chevron-right" aria-hidden="true"></i>
-              <span>${l.neigh}</span>
+              <span>${esc(l.neigh || l.city)}</span>
             </nav>
             <div class="detail-badges">
               ${btagH(l.type)} ${ptagH(l.purpose)}
               ${l.featured?'<span class="badge badge-feat"><i class="ti ti-star" aria-hidden="true"></i>Destaque</span>':''}
             </div>
-            <h1 class="detail-title">${l.title}</h1>
+            <h1 class="detail-title">${esc(l.title)}</h1>
             <div class="detail-price">${price}</div>
             <div class="detail-price-sub">
               ${ppm2?`<span><strong style="color:var(--ch)">R$ ${ppm2.toLocaleString('pt-BR')}/m²</strong></span>`:''}
               <span style="display:flex;align-items:center;gap:4px"><i class="ti ti-clock" style="font-size:14px" aria-hidden="true"></i>Publicado ${time}</span>
-              <span style="display:flex;align-items:center;gap:4px"><i class="ti ti-eye" style="font-size:14px" aria-hidden="true"></i>${(l.views||0).toLocaleString('pt-BR')} visualizações</span>
+              ${l.views > 0 ? `<span style="display:flex;align-items:center;gap:4px"><i class="ti ti-eye" style="font-size:14px" aria-hidden="true"></i>${l.views.toLocaleString('pt-BR')} ${l.views === 1 ? 'visualização' : 'visualizações'}</span>` : ''}
             </div>
-            <div class="detail-loc"><i class="ti ti-map-pin" aria-hidden="true"></i><span>${l.neigh}, ${l.city} — BA</span></div>
+            <div class="detail-loc"><i class="ti ti-map-pin" aria-hidden="true"></i><span>${[l.neigh, l.city].filter(Boolean).map(esc).join(', ')} — BA</span></div>
             <div class="detail-actions">
               <button class="action-pill" onclick="openShare('${l.id}')" aria-label="Compartilhar imóvel"><i class="ti ti-share-2" aria-hidden="true"></i>Compartilhar</button>
               <button class="action-pill ${isFav?'active':''}" id="detailFavBtn" onclick="toggleFavDetail('${l.id}')" aria-pressed="${isFav}" aria-label="Salvar imóvel">
                 <i class="ti ${isFav?'ti-heart-filled':'ti-heart'}" aria-hidden="true"></i>${isFav?'Salvo':'Salvar'}
               </button>
-              <button class="action-pill" onclick="showToast('Comparador em breve!','info')" aria-label="Comparar"><i class="ti ti-arrows-diff" aria-hidden="true"></i>Comparar</button>
             </div>
             ${scoreHtml}
             ${specs.length?`<div class="detail-specs">${specs.map(s=>`
@@ -4600,19 +4643,14 @@ function renderDetailPg(id){
             <div class="detail-contact-card">
               <div class="contact-price">${price}</div>
               <div class="contact-price-sub">${ppm2?'R$ '+ppm2.toLocaleString('pt-BR')+'/m² · ':''} ${l.area_ha?l.area_ha+' ha':l.area?l.area+' m²':''}</div>
-              <div class="contact-advertiser">
-                <div class="contact-av">${l.advertiser?.avatar_url ? `<img src="${l.advertiser.avatar_url}" alt="${l.advertiser.name}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` : (l.advertiser?.name || l.advertiser?.agency_name || 'K').substring(0,1).toUpperCase()}</div>
-                <div>
-                  <div class="contact-av-name">${l.advertiser?.agency_name || l.advertiser?.name || 'Anunciante KAZA'}</div>
-                  <div class="contact-av-creci">${l.advertiser?.verified ? `<i class="ti ti-rosette-discount-check" aria-hidden="true"></i>Verificado pela KAZA` : `<i class="ti ti-user" aria-hidden="true"></i>${l.advertiser?.type === 'agency' ? 'Imobiliária' : 'Proprietário'}`}</div>
-                </div>
-              </div>
-              <div class="contact-form">
+              ${advH(l.advertiser)}
+              <div class="contact-form" id="cf_form_${l.id}">
+                ${hasWa ? '' : '<p class="contact-note">Deixe seu nome e WhatsApp. O anunciante recebe seu interesse no painel e entra em contato.</p>'}
                 <input type="text" id="cf_name_${l.id}" placeholder="Seu nome" aria-label="Seu nome" autocomplete="name">
                 <input type="tel" id="cf_phone_${l.id}" placeholder="WhatsApp (77) 9..." aria-label="Seu WhatsApp" inputmode="tel" autocomplete="tel">
                 <textarea id="cf_msg_${l.id}" placeholder="Tenho interesse neste imóvel. Podemos agendar uma visita?" aria-label="Mensagem"></textarea>
-                <button class="btn btn-whatsapp btn-block btn-lg" onclick="sendContactForm('${l.id}')" aria-label="Enviar mensagem e abrir WhatsApp">
-                  <i class="ti ti-brand-whatsapp" aria-hidden="true"></i>Falar no WhatsApp
+                <button class="btn ${hasWa?'btn-whatsapp':'btn-primary'} btn-block btn-lg" id="cf_btn_${l.id}" onclick="sendContactForm('${l.id}')">
+                  <i class="ti ${hasWa?'ti-brand-whatsapp':'ti-send'}" aria-hidden="true"></i>${hasWa?'Falar no WhatsApp':'Enviar interesse'}
                 </button>
                 
               </div>
@@ -4648,9 +4686,9 @@ function renderDetailPg(id){
       <button class="btn btn-outline btn-md ${isFav?'active':''}" id="stickyFavBtn" onclick="toggleFavDetail('${l.id}')" aria-label="${isFav?'Remover dos salvos':'Salvar imóvel'}">
         <i class="ti ${isFav?'ti-heart-filled':'ti-heart'}" aria-hidden="true"></i>
       </button>
-      <a class="btn btn-whatsapp btn-md" href="${buildWaLink(l)}" target="_blank" rel="noopener" aria-label="Contato via WhatsApp">
-        <i class="ti ti-brand-whatsapp" aria-hidden="true"></i>WhatsApp
-      </a>
+      ${hasWa
+        ? `<a class="btn btn-whatsapp btn-md" href="${esc(buildWaLink(l))}" target="_blank" rel="noopener" aria-label="Contato via WhatsApp"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>WhatsApp</a>`
+        : `<button class="btn btn-primary btn-md" onclick="const f=document.getElementById('cf_name_${l.id}');f.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>f.focus({preventScroll:true}),400)"><i class="ti ti-send" aria-hidden="true"></i>Tenho interesse</button>`}
     </div>
   `;
 
@@ -4680,13 +4718,10 @@ function renderDetailPg(id){
           const lng = parseFloat(data[0].lon);
           ensureLeaflet(() => initDetailMap(mapWrap, lat, lng, l.title, /*approx*/true));
         } else {
-          // Fallback: centro de Barreiras-BA
-          ensureLeaflet(() => initDetailMap(mapWrap, -12.1469, -44.9990, l.title, true));
+          detailMapUnavailable(mapWrap); // sem pino no lugar errado
         }
       })
-      .catch(() => {
-        ensureLeaflet(() => initDetailMap(mapWrap, -12.1469, -44.9990, l.title, true));
-      });
+      .catch(() => detailMapUnavailable(mapWrap));
     }
   }
 
@@ -4910,20 +4945,20 @@ function renderRadarPg(){
             <!-- ESQUERDA: headline + benefícios -->
             <div class="rdr-left">
               <div class="rdr-pill"><i class="ti ti-radar" aria-hidden="true"></i>KAZA RADAR</div>
-              <h1 class="rdr-h1">Seu próximo imóvel<br>ainda não foi anunciado.<br><em>Você será o primeiro.</em></h1>
-              <p class="rdr-sub">Ative o Radar e receba imóveis compatíveis direto no WhatsApp — antes de aparecer para todo mundo.</p>
+              <h1 class="rdr-h1">Seu próximo imóvel pode aparecer <em>a qualquer momento.</em></h1>
+              <p class="rdr-sub">Diga o que procura e receba um aviso no WhatsApp quando encontrarmos um imóvel compatível.</p>
               <div class="rdr-benefits">
                 <div class="rdr-benefit">
                   <div class="rdr-benefit-icon"><i class="ti ti-bolt" aria-hidden="true"></i></div>
-                  <span>Alerta em tempo real, antes do anúncio público</span>
+                  <span>Você escolhe tipo, cidade e preço máximo</span>
                 </div>
                 <div class="rdr-benefit">
                   <div class="rdr-benefit-icon"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i></div>
-                  <span>Notificação direta no seu WhatsApp</span>
+                  <span>Aviso no WhatsApp quando surgir um imóvel compatível</span>
                 </div>
                 <div class="rdr-benefit">
                   <div class="rdr-benefit-icon"><i class="ti ti-circle-check" aria-hidden="true"></i></div>
-                  <span>Gratuito — sem mensalidade, sem compromisso</span>
+                  <span>Grátis, sem mensalidade e sem compromisso</span>
                 </div>
               </div>
               <div class="rdr-stats" id="rdrStats" style="display:none">
@@ -4964,20 +4999,20 @@ function renderRadarPg(){
             <div class="radar-step">
               <div class="radar-step-num">1</div>
               <div class="radar-step-icon"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i></div>
-              <div class="radar-step-title">Defina seu perfil</div>
-              <div class="radar-step-sub">Tipo, cidade, preço e quartos. Leva menos de 2 minutos.</div>
+              <div class="radar-step-title">Defina o que procura</div>
+              <div class="radar-step-sub">Tipo, cidade e preço máximo. Leva menos de 1 minuto.</div>
             </div>
             <div class="radar-step">
               <div class="radar-step-num">2</div>
               <div class="radar-step-icon"><i class="ti ti-radar" aria-hidden="true"></i></div>
-              <div class="radar-step-title">Radar monitora</div>
-              <div class="radar-step-sub">O sistema varre novos anúncios em tempo real, 24h por dia.</div>
+              <div class="radar-step-title">O Radar busca</div>
+              <div class="radar-step-sub">Comparamos os imóveis publicados com o seu pedido.</div>
             </div>
             <div class="radar-step">
               <div class="radar-step-num">3</div>
               <div class="radar-step-icon"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i></div>
-              <div class="radar-step-title">Alerta no WhatsApp</div>
-              <div class="radar-step-sub">Você é avisado primeiro — antes de qualquer outra pessoa.</div>
+              <div class="radar-step-title">Receba um alerta</div>
+              <div class="radar-step-sub">Avisamos você no WhatsApp quando surgir um imóvel compatível.</div>
             </div>
           </div>
         </div>
@@ -4990,27 +5025,40 @@ function renderRadarPg(){
             <div>
               <div class="sec-eyebrow">Dados do mercado</div>
               <h2 class="sec-title">KAZA Índice</h2>
-              <div class="sec-subtitle">Preço médio por m² em Barreiras e região. Atualizado mensalmente.</div>
+              <div class="sec-subtitle">Preço médio pedido nos anúncios de venda ativos na KAZA.</div>
             </div>
           </div>
-          <div style="border-radius:var(--r-lg);overflow:hidden;border:1px solid rgba(30,58,47,.07);overflow-x:auto">
-            <table class="indice-table">
-              <thead><tr><th>Bairro / Cidade</th><th>Tipo</th><th>Preço médio/m²</th><th>Variação</th><th>Anúncios</th></tr></thead>
-              <tbody>
-                <tr><td>Jardins · Barreiras</td><td>Residencial</td><td class="indice-ppm2">R$ 3.800</td><td><span class="indice-trend up"><i class="ti ti-trending-up" aria-hidden="true"></i>+3%</span></td><td>18</td></tr>
-                <tr><td>Morada dos Pássaros · Barreiras</td><td>Residencial</td><td class="indice-ppm2">R$ 3.166</td><td><span class="indice-trend up"><i class="ti ti-trending-up" aria-hidden="true"></i>+1%</span></td><td>12</td></tr>
-                <tr><td>Bela Vista · Barreiras</td><td>Lote</td><td class="indice-ppm2">R$ 263/m²</td><td><span class="indice-trend down"><i class="ti ti-trending-down" aria-hidden="true"></i>-2%</span></td><td>8</td></tr>
-                <tr><td>Centro · Barreiras</td><td>Comercial</td><td class="indice-ppm2">R$ 4.200</td><td><span class="indice-trend up"><i class="ti ti-trending-up" aria-hidden="true"></i>+5%</span></td><td>14</td></tr>
-                <tr><td>São Desidério</td><td>Rural</td><td class="indice-ppm2">R$ 17.000/ha</td><td><span class="indice-trend up"><i class="ti ti-trending-up" aria-hidden="true"></i>+8%</span></td><td>6</td></tr>
-                <tr><td>Zona Industrial · LEM</td><td>Lote Ind.</td><td class="indice-ppm2">R$ 90/m²</td><td><span class="indice-trend up"><i class="ti ti-trending-up" aria-hidden="true"></i>+2%</span></td><td>4</td></tr>
-              </tbody>
-            </table>
-          </div>
+          ${indiceH()}
         </div>
       </section>
     </div>
   `;
   setTimeout(() => { setupCounters(); loadRadarDemand(); }, 80);
+}
+
+// KAZA Índice calculado na hora com os anúncios reais de venda (sem números fixos)
+function indiceH(){
+  const TL = {residential:'Residencial', lot:'Lote', rural:'Rural', commercial:'Comercial'};
+  const groups = {};
+  L.filter(l => l.purpose === 'sale' && l.price).forEach(l => {
+    const rural = l.type === 'rural';
+    const area = rural ? l.area_ha : l.area;
+    if(!area) return;
+    const k = l.type + '|' + (l.city || '');
+    (groups[k] = groups[k] || { type:l.type, city:l.city, rural, sum:0, n:0 });
+    groups[k].sum += l.price / area; groups[k].n++;
+  });
+  const rows = Object.values(groups).sort((a,b) => b.n - a.n);
+  const total = rows.reduce((t,r) => t + r.n, 0);
+  if(L_STATE === 'error') return `<p class="indice-note">Não foi possível carregar os dados agora.</p>`;
+  if(!rows.length) return `<p class="indice-note">Ainda não há anúncios de venda suficientes para calcular o índice.</p>`;
+  return `<div style="border-radius:var(--r-lg);overflow:hidden;border:1px solid rgba(30,58,47,.07);overflow-x:auto">
+    <table class="indice-table">
+      <thead><tr><th scope="col">Cidade</th><th scope="col">Tipo</th><th scope="col">Preço médio</th><th scope="col">Qtd.</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td>${esc(r.city)}</td><td>${TL[r.type] || ''}</td>
+        <td class="indice-ppm2">R$ ${Math.round(r.sum / r.n).toLocaleString('pt-BR')}/${r.rural ? 'ha' : 'm²'}</td><td>${r.n}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <p class="indice-note">Calculado com ${total} ${total === 1 ? 'anúncio' : 'anúncios'} de venda. Amostra pequena: use como referência, não como avaliação do imóvel.</p>`;
 }
 
 // Mostra o número REAL de buscas ativas no Radar; esconde a frase se for zero.
@@ -5114,7 +5162,7 @@ function buildRadarCard(){
     </button>
     <div class="rdr-cta-sub">
       <i class="ti ti-lock" aria-hidden="true"></i>
-      LGPD · Sem spam · Cancele quando quiser
+      Seus dados ficam protegidos (LGPD) · Sem spam
     </div>
   `;
 }
@@ -6061,10 +6109,16 @@ function wizStep5(){
     +(d.beds?'<span>'+d.beds+' quartos</span>':'')
     +'</div></div>'
     +loginNotice
+    // WhatsApp obrigatório: é por ele que os interessados falam com o anunciante
+    +'<div class="wiz-fg">'
+    +'<label class="wiz-fl" for="wizPhone">Seu WhatsApp para contato <span style="color:var(--t)">*</span></label>'
+    +'<input class="wiz-fi" type="tel" id="wizPhone" inputmode="tel" autocomplete="tel" placeholder="(77) 99999-0000" value="'+esc(d.phone || (S.user && S.user.phone) || '')+'" oninput="WIZ.data.phone=this.value" aria-describedby="wizPhoneHint">'
+    +'<div id="wizPhoneHint" style="font-size:var(--t1);color:var(--cz);margin-top:4px">Os interessados no seu imóvel vão falar com você por este número.</div>'
+    +'</div>'
     +'<div class="painel-tip">'
-    +'<i class="ti ti-bolt" style="color:var(--t);font-size:18px;flex-shrink:0" aria-hidden="true"></i>'
-    +'<div><div style="font-weight:600;font-size:var(--t2);margin-bottom:3px">Compradores no Radar serão notificados</div>'
-    +'<div style="font-size:var(--t1);color:var(--cz)">'+L.length+' imóveis similares com interesse ativo.</div></div></div>'
+    +'<i class="ti ti-radar" style="color:var(--t);font-size:18px;flex-shrink:0" aria-hidden="true"></i>'
+    +'<div><div style="font-weight:600;font-size:var(--t2);margin-bottom:3px">Depois da aprovação, seu imóvel aparece no site</div>'
+    +'<div style="font-size:var(--t1);color:var(--cz)">Quem tiver um Radar ativo compatível com ele também poderá ser avisado.</div></div></div>'
     +'<div class="wiz-nav">'
     +'<button class="btn btn-outline btn-md" onclick="wizBack()"><i class="ti ti-arrow-left" aria-hidden="true"></i>Voltar</button>'
     +'<button class="btn btn-primary btn-lg" onclick="wizPublish()"><i class="ti ti-check" aria-hidden="true"></i>'+(loggedIn?'Publicar anúncio':'Publicar — criar conta grátis')+'</button>'
@@ -6293,8 +6347,29 @@ async function wizPublish(){
     return;
   }
 
+  // WhatsApp obrigatório (validado também na API)
+  const phoneDigits = String(d.phone || document.getElementById('wizPhone')?.value || '').replace(/\D/g,'');
+  if(phoneDigits.length < 10 || phoneDigits.length > 13){
+    showToast('Informe seu WhatsApp com DDD para publicar','error');
+    const f = document.getElementById('wizPhone'); if(f){ f.focus(); f.scrollIntoView({block:'center'}); }
+    return;
+  }
+
   const btn = root.querySelector('.btn-primary.btn-lg');
   if(btn){ btn.disabled=true; btn.innerHTML='<i class="ti ti-loader-2" style="animation:spin .8s linear infinite"></i>Enviando...'; }
+
+  // Salva o WhatsApp no perfil se ainda não estiver salvo
+  const saved = String((S.user && S.user.phone) || '').replace(/\D/g,'');
+  if(!saved || !phoneDigits.endsWith(saved)){
+    try{
+      const r = await apiFetch('/auth/me', { method:'PUT', body: JSON.stringify({ phone: phoneDigits }) });
+      if(r.user){ S.user = { ...(S.user||{}), ...r.user }; }
+    } catch(e){
+      showToast(e.message || 'Não foi possível salvar seu WhatsApp','error');
+      if(btn){ btn.disabled=false; btn.innerHTML='<i class="ti ti-check" aria-hidden="true"></i>Publicar anúncio'; }
+      return;
+    }
+  }
 
   // Zeros são inválidos no schema (positive()) — enviar null/undefined
   const payload = {
@@ -6413,6 +6488,12 @@ async function renderPainelPg(tab){
         </div>
       </div>
     </section>
+    ${S.user && String(S.user.phone||'').replace(/\D/g,'').length < 10 ? `
+    <div class="cnt"><div class="painel-alert" role="alert">
+      <i class="ti ti-brand-whatsapp" aria-hidden="true"></i>
+      <div><strong>Cadastre seu WhatsApp</strong><span>Sem ele, os interessados não conseguem falar com você, e novos anúncios não podem ser publicados.</span></div>
+      <button class="btn btn-primary btn-md" onclick="renderPainelPg('perfil')">Cadastrar agora</button>
+    </div></div>` : ''}
 
     <!-- Tab nav -->
     <nav class="painel-nav">
@@ -7789,19 +7870,40 @@ function doLogout(){
   go('home');
 }
 
-function sendContactForm(listingId){
+async function sendContactForm(listingId){
   const nameEl  = document.getElementById('cf_name_'+listingId);
   const phoneEl = document.getElementById('cf_phone_'+listingId);
   const msgEl   = document.getElementById('cf_msg_'+listingId);
+  const btn     = document.getElementById('cf_btn_'+listingId);
   const name    = nameEl?.value.trim();
   const phone   = phoneEl?.value.trim();
   const message = msgEl?.value.trim();
-  if(!name){ showToast('Informe seu nome','error'); return; }
-  if(!phone||phone.replace(/\D/g,'').length<10){ showToast('Informe um WhatsApp válido','error'); return; }
-  trackLead(listingId, name, phone, message||'Tenho interesse neste imóvel.');
-  showToast('Mensagem enviada! O anunciante entrará em contato em breve.','success');
+  if(!name){ showToast('Informe seu nome','error'); nameEl?.focus(); return; }
+  if(!phone||phone.replace(/\D/g,'').length<10){ showToast('Informe um WhatsApp válido, com DDD','error'); phoneEl?.focus(); return; }
   const l = L.find(x=>String(x.id)===String(listingId));
-  if(l) window.open(buildWaLink(l), '_blank', 'noopener');
+  const wa = l ? buildWaLink(l) : null;
+  // Abre a janela já no clique (navegadores bloqueiam pop-up depois de await)
+  const win = wa ? window.open('', '_blank') : null;
+  const label = btn?.innerHTML;
+  if(btn){ btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader-2" style="animation:spin .8s linear infinite" aria-hidden="true"></i>Enviando…'; }
+  try{
+    await apiFetch(`/listings/${listingId}/contact`, {
+      method:'POST',
+      body: JSON.stringify({ name, phone, message: message || 'Tenho interesse neste imóvel.' })
+    });
+  } catch(e){
+    if(win) win.close();
+    if(btn){ btn.disabled = false; btn.innerHTML = label; }
+    showToast('Não foi possível enviar agora. Tente de novo em instantes.','error');
+    return;
+  }
+  if(win){ win.opener = null; win.location = wa; }
+  const form = document.getElementById('cf_form_'+listingId);
+  if(form) form.innerHTML = `<div class="contact-done" role="status">
+      <i class="ti ti-circle-check" aria-hidden="true"></i>
+      <strong>Interesse enviado!</strong>
+      <span>${wa ? 'Continue a conversa no WhatsApp que abrimos.' : 'O anunciante recebeu seus dados e vai entrar em contato pelo WhatsApp informado.'}</span>
+    </div>`;
 }
 
 function updateNavLoginBtn(name){
@@ -7948,15 +8050,22 @@ function _svLoad(idx){
   if(footer){
     const listingPhotos = listing?.listing_photos || [];
     const cover = listingPhotos.find(p=>p.is_cover)?.url || listingPhotos[0]?.url || (isImage ? mediaUrl : s.thumb_url) || '';
+    const lid  = listing?.id ? esc(listing.id) : '';
+    const isFav = lid && !!S.saved[listing.id];
+    const shareUrl = lid ? `${location.origin}/#detail-${lid}` : location.origin;
+    const shareTxt = encodeURIComponent((listing?.title ? listing.title + ' — ' : '') + 'veja na KAZA Imóveis: ' + shareUrl);
     footer.innerHTML = `
-      ${s.caption ? `<div class="sv-caption">${s.caption}</div>` : ''}
+      ${s.caption ? `<div class="sv-caption">${esc(s.caption)}</div>` : ''}
+      <div class="sv-actions">
+        ${lid ? `<button class="sv-act ${isFav?'on':''}" onclick="event.stopPropagation();svToggleFav('${lid}',this)" aria-pressed="${isFav}" aria-label="${isFav?'Remover dos salvos':'Salvar imóvel'}"><i class="ti ${isFav?'ti-heart-filled':'ti-heart'}" aria-hidden="true"></i></button>` : ''}
+        <a class="sv-act" href="https://wa.me/?text=${shareTxt}" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="Compartilhar no WhatsApp"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i></a>
+      </div>
       ${listing ? `
-        <div class="sv-listing-card" onclick="closeStoryViewer();openDetail('${listing.id}')">
-          ${cover ? `<img class="sv-listing-img" src="${cover}" alt="${listing.title||''}" loading="lazy" onerror="this.style.display='none'">` : `<div class="sv-listing-img" style="background:rgba(30,58,47,.5);display:flex;align-items:center;justify-content:center"><i class="ti ti-home" style="color:#fff;font-size:20px"></i></div>`}
+        <div class="sv-listing-card" role="button" tabindex="0" onclick="closeStoryViewer();openDetail('${lid}')" onkeydown="if(event.key==='Enter'){closeStoryViewer();openDetail('${lid}')}">
+          ${cover ? `<img class="sv-listing-img" src="${esc(cover)}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<div class="sv-listing-img" style="background:rgba(30,58,47,.5);display:flex;align-items:center;justify-content:center"><i class="ti ti-home" style="color:#fff;font-size:20px" aria-hidden="true"></i></div>`}
           <div class="sv-listing-info">
-            <div class="sv-listing-title">${listing.title||''}</div>
-            <div class="sv-listing-loc"><i class="ti ti-map-pin" style="font-size:10px;margin-right:2px"></i>${listing.neighborhood||listing.city||''}</div>
-            <div class="sv-listing-price">${listing.price ? fmt(listing.price, listing.purpose==='rent') : 'Consultar'}</div>
+            <div class="sv-listing-price">${listing.price ? fmt(listing.price, listing.purpose==='rent') : 'Sob consulta'}</div>
+            <div class="sv-listing-loc"><i class="ti ti-map-pin" style="font-size:10px;margin-right:2px" aria-hidden="true"></i>${esc(listing.neighborhood||listing.city||'')}</div>
           </div>
           <div class="sv-listing-cta">Ver imóvel</div>
         </div>` : ''}`;
@@ -8002,7 +8111,8 @@ function _svPreload(idx){
   const s = svState.stories[idx];
   if(!s?.video_url) return;
   const vid = document.createElement('video');
-  vid.preload = 'metadata'; vid.src = s.video_url; vid.load();
+  vid.preload = 'auto'; vid.muted = true; vid.src = s.video_url; vid.load();
+  svState._next = vid; // mantém a referência para o navegador não descartar
 }
 
 /* ── Progress (requestAnimationFrame) ── */
@@ -8079,6 +8189,16 @@ function svNavigate(dir){
   _svLoad(newIdx);
 }
 
+/* ── Favoritar no story (reaproveita os favoritos do site) ── */
+function svToggleFav(id, btn){
+  toggleFav(id, null);
+  const on = !!S.saved[id];
+  btn.classList.toggle('on', on);
+  btn.setAttribute('aria-pressed', on);
+  btn.setAttribute('aria-label', on ? 'Remover dos salvos' : 'Salvar imóvel');
+  btn.innerHTML = `<i class="ti ${on?'ti-heart-filled':'ti-heart'}" aria-hidden="true"></i>`;
+}
+
 /* ── Mute ── */
 function svToggleMute(){ svState.muted=!svState.muted; const v=document.getElementById('svVideo'); if(v) v.muted=svState.muted; _svUpdateMuteBtn(); }
 function _svUpdateMuteBtn(){ const b=document.getElementById('svMuteBtn'); if(b) b.innerHTML=`<i class="ti ${svState.muted?'ti-volume-3':'ti-volume'}"></i>`; }
@@ -8128,7 +8248,7 @@ async function openStoryUploadModal(){
   modal.onclick = e => { if(e.target===modal) modal.remove(); };
 
   const listingOpts = myListings.map(l=>
-    `<option value="${l.id}">${l.title}</option>`
+    `<option value="${esc(l.id)}">${esc(l.title)}</option>`
   ).join('');
 
   modal.innerHTML = `
@@ -8154,7 +8274,7 @@ async function openStoryUploadModal(){
 
       ${listingOpts ? `
       <div class="wiz-fg" style="margin-top:var(--s4)">
-        <label class="wiz-fl" for="storyListing">Vincular a um imóvel (opcional)</label>
+        <label class="wiz-fl" for="storyListing">Vincular a um dos seus imóveis (recomendado)</label>
         <select class="wiz-fi" id="storyListing">
           <option value="">Sem vínculo</option>
           ${listingOpts}
@@ -8167,7 +8287,7 @@ async function openStoryUploadModal(){
       </div>
 
       <button class="btn btn-primary btn-block btn-lg" id="storyPublishBtn" onclick="publishStory()" disabled>
-        <i class="ti ti-brand-instagram" aria-hidden="true"></i>Publicar Story
+        <i class="ti ti-upload" aria-hidden="true"></i>Publicar story
       </button>
       <div style="text-align:center;margin-top:var(--s3);font-size:var(--t1);color:var(--cz)">
         O story fica visível por 7 dias
@@ -8195,7 +8315,18 @@ function previewStoryMedia(input){
 
   if(isVideo){
     if(imgPrev) imgPrev.style.display = 'none';
-    if(vidPrev){ vidPrev.src = objectUrl; vidPrev.style.display = 'block'; }
+    if(vidPrev){
+      vidPrev.src = objectUrl; vidPrev.style.display = 'block';
+      vidPrev.onloadedmetadata = () => {
+        if(vidPrev.duration > 60.5){
+          showToast('O vídeo tem ' + Math.round(vidPrev.duration) + 's. O limite é 60 segundos.','error');
+          if(btn) btn.disabled = true;
+          input.value = '';
+          if(zone) zone.style.display = '';
+          vidPrev.style.display = 'none';
+        }
+      };
+    }
   } else {
     if(vidPrev){ vidPrev.src=''; vidPrev.style.display='none'; }
     if(imgPrev){ imgPrev.src = objectUrl; imgPrev.style.display = 'block'; }
@@ -8240,7 +8371,7 @@ async function publishStory(){
     await loadStoriesFromAPI();
   } catch(e){
     showToast(e.message || 'Erro ao publicar story','error');
-    if(btn){ btn.disabled=false; btn.innerHTML='<i class="ti ti-speakerphone" aria-hidden="true"></i>Publicar Story'; }
+    if(btn){ btn.disabled=false; btn.innerHTML='<i class="ti ti-upload" aria-hidden="true"></i>Publicar story'; }
   }
 }
 </script>
