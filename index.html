@@ -30,7 +30,7 @@
 /* ─────────────── TOKENS ─────────────── */
 :root{
   --v:#1E3A2F; --t:#C4622D; --a:#F5EFE6; --tl:#E8845A;
-  --ch:#1A1A1A; --cz:#8A7F77;
+  --ch:#1A1A1A; --cz:#6B635C; /* cinza escurecido: 5,9:1 sobre branco (WCAG AA) */
   --fd:'Playfair Display',Georgia,serif;
   --fb:'DM Sans',system-ui,sans-serif;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px;
@@ -906,17 +906,36 @@ nav.navbar{
   100%{transform:scale(1)}
 }
 
-.card-body{padding:var(--s4) var(--s4) var(--s4)}
+.card{display:flex;flex-direction:column}
+.card:focus-visible{outline:3px solid var(--t);outline-offset:3px}
+.card-body{padding:var(--s4);display:flex;flex-direction:column;flex:1}
 .card-price-row{
   display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2);
-  margin-bottom:var(--s2);flex-wrap:wrap;
+  margin-bottom:var(--s1);flex-wrap:wrap;
 }
+/* Preço domina a hierarquia: sans-serif, completo em BRL (guia UX 03) */
 .card-price{
-  font-family:var(--fd);
+  font-family:var(--fb);
   font-size:var(--t5);font-weight:700;
-  color:var(--t);
-  letter-spacing:-.02em;line-height:1.1;
+  color:var(--v);
+  letter-spacing:-.02em;line-height:1.15;
+  font-variant-numeric:tabular-nums;
 }
+.card-purpose{font-size:var(--t1);font-weight:600;color:var(--cz);text-transform:uppercase;letter-spacing:.06em}
+.card-attrs{font-size:var(--t2);color:var(--ch);line-height:1.5}
+.card-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--s2);
+  margin-top:auto;padding-top:var(--s3);
+  font-size:var(--t1);color:var(--cz);
+}
+.card-cta{color:var(--t);font-weight:700;font-size:var(--t2);white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.card-cta i{transition:transform .2s var(--ease)}
+.card:hover .card-cta i{transform:translateX(3px)}
+/* Sem foto: fundo neutro com ícone, nunca foto de banco de imagens */
+.img-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#e9e3d8;color:#9a8f84}
+.img-ph i{font-size:40px}
+@media (hover:none){.card:hover{transform:none}.card:hover .card-img{transform:none}}
+@media (prefers-reduced-motion:reduce){.card,.card-img,.hrt,.card-cta i{transition:none!important}.hrt.on i{animation:none}}
 .card-title{
   font-size:var(--t3);font-weight:600;
   color:var(--ch);line-height:1.4;
@@ -2856,7 +2875,7 @@ select.rdr-fi{appearance:auto}
           <div class="qa-icon"><i class="ti ti-home-search" aria-hidden="true"></i></div>
           <div class="qa-text">
             <div class="qa-title">Buscar imóvel</div>
-            <div class="qa-meta">127 disponíveis agora</div>
+            <div class="qa-meta">Imóveis em Barreiras e região</div>
           </div>
           <i class="ti ti-arrow-right qa-arrow" aria-hidden="true"></i>
         </button>
@@ -2948,15 +2967,15 @@ select.rdr-fi{appearance:auto}
       <div class="proof-row">
         <div class="proof-item">
           <div class="proof-icon"><i class="ti ti-home-2" aria-hidden="true"></i></div>
-          <div class="proof-text"><strong>127 imóveis ativos</strong><span>atualizado agora</span></div>
+          <div class="proof-text"><strong>Anúncio grátis</strong><span>sem mensalidade</span></div>
         </div>
         <div class="proof-item">
           <div class="proof-icon"><i class="ti ti-bolt" aria-hidden="true"></i></div>
-          <div class="proof-text"><strong>Leads em até 2h</strong><span>média da plataforma</span></div>
+          <div class="proof-text"><strong>Contato direto</strong><span>com o anunciante, pelo WhatsApp</span></div>
         </div>
         <div class="proof-item">
           <div class="proof-icon"><i class="ti ti-rosette-discount-check" aria-hidden="true"></i></div>
-          <div class="proof-text"><strong>Corretores verificados</strong><span>CRECI confirmado</span></div>
+          <div class="proof-text"><strong>Foco no Oeste da Bahia</strong><span>casas, lotes e fazendas</span></div>
         </div>
         <div class="proof-item">
           <div class="proof-icon"><i class="ti ti-shield-lock" aria-hidden="true"></i></div>
@@ -3038,11 +3057,6 @@ select.rdr-fi{appearance:auto}
       <div>
         <div class="foot-brand-name">KAZA<span class="dot">.</span><span class="foot-brand-sub">Imóveis</span></div>
         <div class="foot-tagline">O portal que conecta quem busca a quem oferece imóveis no Oeste Baiano — e em todo o Brasil.</div>
-        <div class="foot-socials">
-          <a class="foot-soc ig" href="https://instagram.com/kazaimoveis" target="_blank" rel="noopener" aria-label="Instagram"><i class="ti ti-brand-instagram" aria-hidden="true"></i></a>
-          <a class="foot-soc wa" href="https://wa.me/5577999999999" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i></a>
-          <a class="foot-soc fb" href="https://facebook.com/kazaimoveis" target="_blank" rel="noopener" aria-label="Facebook"><i class="ti ti-brand-facebook" aria-hidden="true"></i></a>
-        </div>
       </div>
       <div>
         <div class="foot-col-title">Explorar</div>
@@ -3067,7 +3081,6 @@ select.rdr-fi{appearance:auto}
         <div class="foot-col-title">Contato</div>
         <div class="foot-contact">
           <div class="foot-contact-item"><i class="ti ti-map-pin" aria-hidden="true"></i><span>Barreiras, Bahia<br><span style="font-size:var(--t1);color:rgba(255,255,255,.45)">Atendendo o Oeste Baiano</span></span></div>
-          <a class="foot-contact-item" href="https://wa.me/5577999999999" target="_blank" style="text-decoration:none"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span>(77) 9 9999-9999</span></a>
           <a class="foot-contact-item" href="mailto:contato@kazaimoveis.com.br" style="text-decoration:none"><i class="ti ti-mail" aria-hidden="true"></i><span>contato@kazaimoveis.com.br</span></a>
         </div>
       </div>
@@ -3138,7 +3151,7 @@ function mapListing(r){
     views:       r.views || 0,
     leads:       r.contact_count || 0,
     created_at:  r.created_at ? r.created_at.split('T')[0] : null,
-    img:         coverPhoto || 'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=900&q=75',
+    img:         coverPhoto || null,
     photos:      photos.map(p => p.url),
     listing_photos: photos, // preservar array completo para galeria na página de detalhe
     description: r.description || '',
@@ -3190,20 +3203,16 @@ async function apiFetch(path, opts){
   }
 }
 
-/* ─────────────── DADOS ESTÁTICOS (fallback offline) ─────────────── */
-const L_STATIC = [
-  {id:1,type:'residential',purpose:'sale',featured:true,title:'Casa 3/4 no Morada dos Pássaros',city:'Barreiras',neigh:'Morada dos Pássaros',price:380000,area:120,beds:3,baths:2,park:2,views:847,created_at:'2026-05-09',img:'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=900&q=75',benchmark_m2:3800,lat:-12.1383,lng:-44.9722},
-  {id:2,type:'rural',purpose:'sale',featured:true,title:'Fazenda 500ha com pivô central',city:'São Desidério',neigh:'Zona Rural',price:8500000,area_ha:500,views:1203,created_at:'2026-04-29',img:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=900&q=75',lat:-12.3631,lng:-44.9745},
-  {id:3,type:'lot',purpose:'sale',featured:true,title:'Lote 360m² no Residencial Bela Vista',city:'Barreiras',neigh:'Bela Vista',price:95000,area:360,views:412,created_at:'2026-05-11',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900&q=75',benchmark_m2:320,lat:-12.1605,lng:-45.0080},
-  {id:4,type:'residential',purpose:'sale',featured:true,title:'Casa 4/4 com piscina no Jardins',city:'Barreiras',neigh:'Jardins',price:680000,area:200,beds:4,baths:3,park:3,views:998,created_at:'2026-05-06',img:'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=900&q=75',benchmark_m2:3800,lat:-12.1471,lng:-44.9988},
-  {id:5,type:'residential',purpose:'rent',featured:false,title:'Apartamento 2/4 no Centro',city:'Barreiras',neigh:'Centro',price:1800,area:65,beds:2,baths:1,park:1,views:234,created_at:'2026-05-08',img:'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=900&q=75',lat:-12.1530,lng:-44.9892},
-  {id:6,type:'commercial',purpose:'rent',featured:false,title:'Sala comercial 80m² no Centro Empresarial',city:'Barreiras',neigh:'Centro',price:3200,area:80,views:156,created_at:'2026-05-03',img:'https://images.unsplash.com/photo-1497366216548-37526070297c?w=900&q=75',lat:-12.1502,lng:-44.9854},
-  {id:7,type:'rural',purpose:'sale',featured:false,title:'Sítio 50ha às margens do Rio Grande',city:'Barreiras',neigh:'Zona Rural',price:1200000,area_ha:50,views:321,created_at:'2026-04-22',img:'https://images.unsplash.com/photo-1500076656116-558758c991c1?w=900&q=75',lat:-12.0900,lng:-45.0500},
-  {id:8,type:'lot',purpose:'sale',featured:false,title:'Terreno 5.000m² para galpão industrial',city:'Luís Eduardo Magalhães',neigh:'Zona Industrial',price:450000,area:5000,views:187,created_at:'2026-05-01',img:'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=900&q=75',benchmark_m2:120,lat:-12.0900,lng:-45.7900},
-];
+/* ─────────────── DADOS ───────────────
+   Só dados reais da API. Sem anúncios de exemplo em produção (guia UX).
+   L_STATE: 'loading' | 'ok' | 'empty' | 'error' — distingue vazio de falha. */
+let L = [];
+let L_STATE = 'loading';
 
-/* Array principal — começa com dados estáticos, substituído pelos dados reais */
-let L = [...L_STATIC];
+/* Escapa texto vindo do usuário antes de inserir em HTML */
+function esc(v){
+  return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
 /* Carregar listings da API */
 async function loadListingsFromAPI(){
@@ -3211,15 +3220,13 @@ async function loadListingsFromAPI(){
     const res = await apiFetch('/listings?limit=50&status=active&state=BA');
     // API retorna { listings: [...], total: N } ou array direto
     const items = res.listings || res.data || (Array.isArray(res) ? res : []);
-    if(Array.isArray(items) && items.length > 0){
-      L = items.map(mapListing);
-      console.log('[KAZA] ' + L.length + ' imóveis carregados da API');
-      return true;
-    }
+    L = Array.isArray(items) ? items.map(mapListing) : [];
+    L_STATE = L.length ? 'ok' : 'empty';
   } catch(e){
-    console.warn('[KAZA] API offline, usando dados locais:', e.message);
+    console.warn('[KAZA] API indisponível:', e.message);
+    L_STATE = 'error';
   }
-  return false;
+  return true;
 }
 
 const TL_MAP = {residential:'Residencial',rural:'Rural',lot:'Lote',commercial:'Comercial'};
@@ -3246,12 +3253,33 @@ const S = {
 };
 
 /* ─────────────── UTILS ─────────────── */
+// Preço completo em BRL ("R$ 380.000"), sem abreviações (guia UX 03)
 function fmt(n, rent){
-  if(!n) return '—';
-  if(rent) return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}) + '/mês';
-  if(n >= 1e6) return 'R$ ' + (n/1e6).toFixed(1).replace('.',',') + ' mi';
-  if(n >= 1e3) return 'R$ ' + (n/1e3).toFixed(0) + 'mil';
-  return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+  if(!n) return 'Sob consulta';
+  const v = 'R$ ' + Math.round(+n).toLocaleString('pt-BR');
+  return rent ? v + '/mês' : v;
+}
+
+// Atributos do card adaptados ao tipo: rural em hectares, lote só área
+function attrsTxt(l){
+  const a = [];
+  if(l.type === 'rural'){
+    if(l.area_ha) a.push(l.area_ha.toLocaleString('pt-BR') + ' ha');
+    if(l.main_crop) a.push(esc(l.main_crop));
+  } else {
+    if(l.beds)  a.push(l.beds  + (l.beds  === 1 ? ' quarto' : ' quartos'));
+    if(l.baths) a.push(l.baths + ' banh.');
+    if(l.park)  a.push(l.park  + (l.park  === 1 ? ' vaga' : ' vagas'));
+    if(l.area)  a.push(l.area.toLocaleString('pt-BR') + ' m²');
+    else if(l.area_ha) a.push(l.area_ha.toLocaleString('pt-BR') + ' ha');
+  }
+  return a.join(' · ');
+}
+
+function imgH(l, cls){
+  return l.img
+    ? `<img class="${cls}" src="${esc(l.img)}" loading="lazy" decoding="async" alt="${esc(l.title)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'img-ph',innerHTML:'<i class=&quot;ti ti-photo-off&quot; aria-hidden=&quot;true&quot;></i>'}))">`
+    : `<div class="img-ph" role="img" aria-label="Imóvel sem foto"><i class="ti ti-home" aria-hidden="true"></i></div>`;
 }
 
 function daysSince(dateStr){
@@ -3282,7 +3310,7 @@ function buildSearchLabel(f){
   const parts = [];
   if(f.type && f.type !== 'all') parts.push(TL_MAP[f.type]);
   if(f.city && f.city !== 'all') parts.push(f.city);
-  if(f.maxP) parts.push('até R$ ' + fmt(+f.maxP));
+  if(f.maxP) parts.push('até ' + fmt(+f.maxP));
   return parts.join(' · ') || 'Todos os imóveis';
 }
 
@@ -3316,53 +3344,57 @@ function ptagH(purpose){
 }
 
 function cardH(l){
-  const price = fmt(l.price, l.purpose === 'rent');
-  const ppm2 = pricePerM2(l);
-  const ppm2Str = ppm2 ? 'R$ ' + ppm2.toLocaleString('pt-BR') + '/m²' : (l.area_ha ? l.area_ha + ' hectares' : '');
-  const time = daysSince(l.created_at);
-  const score = calcScore(l);
-  const isFav = !!S.saved[l.id];
-  const isNew = (Date.now() - new Date(l.created_at).getTime()) / 86400000 < 4;
-  const specs = l.beds
-    ? `<span class="card-spec"><i class="ti ti-bed" aria-hidden="true"></i>${l.beds}</span>
-       <span class="card-spec"><i class="ti ti-bath" aria-hidden="true"></i>${l.baths}</span>
-       <span class="card-spec"><i class="ti ti-car" aria-hidden="true"></i>${l.park}</span>
-       <span class="card-spec"><i class="ti ti-ruler-measure" aria-hidden="true"></i>${l.area}m²</span>`
-    : l.area_ha
-    ? `<span class="card-spec"><i class="ti ti-map" aria-hidden="true"></i>${l.area_ha}ha</span>`
-    : `<span class="card-spec"><i class="ti ti-ruler-measure" aria-hidden="true"></i>${l.area}m²</span>`;
+  const isRent = l.purpose === 'rent';
+  const isFav  = !!S.saved[l.id];
+  const attrs  = attrsTxt(l);
+  const loc    = [l.neigh, l.city].filter(Boolean).map(esc).join(', ');
+  const pub    = l.created_at ? 'Publicado ' + daysSince(l.created_at) : '';
+  const title  = esc(l.title);
 
-  return `<article class="card" onclick="openDetail('${l.id}')">
+  return `<article class="card" role="link" tabindex="0" aria-label="${title}, ${esc(fmt(l.price, isRent))}"
+      onclick="openDetail('${esc(l.id)}')" onkeydown="if(event.key==='Enter'){openDetail('${esc(l.id)}')}">
     <div class="card-img-wrap">
-      <img class="card-img" src="${l.img}" loading="lazy" alt="${l.title}">
+      ${imgH(l, 'card-img')}
       <div class="card-img-overlay" aria-hidden="true"></div>
       <div class="card-badges-tl">
         ${btagH(l.type)}
-        ${score ? `<span class="badge ${score.badgeClass}"><i class="ti ${score.icon}" aria-hidden="true"></i>${score.label}</span>` : ''}
-      </div>
-      <div class="card-badges-bl">
         ${l.featured ? '<span class="badge badge-feat"><i class="ti ti-star" aria-hidden="true"></i>Destaque</span>' : ''}
-        ${isNew ? '<span class="badge badge-new"><i class="ti ti-sparkles" aria-hidden="true"></i>Novo</span>' : ''}
       </div>
-      <button class="hrt ${isFav?'on':''}" onclick="event.stopPropagation();toggleFav('${l.id}',this)" aria-label="Salvar imóvel" aria-pressed="${isFav}">
+      <button class="hrt ${isFav?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(l.id)}',this)" onkeydown="event.stopPropagation()" aria-label="${isFav?'Remover dos salvos':'Salvar imóvel'}" aria-pressed="${isFav}">
         <i class="ti ${isFav?'ti-heart-filled':'ti-heart'}" aria-hidden="true"></i>
       </button>
     </div>
     <div class="card-body">
       <div class="card-price-row">
-        <div class="card-price">${price}</div>
-        ${ptagH(l.purpose)}
+        <div class="card-price">${fmt(l.price, isRent)}</div>
+        <span class="card-purpose">${isRent ? 'Aluguel' : 'Venda'}</span>
       </div>
-      <div class="card-title">${l.title}</div>
-      <div class="card-loc"><i class="ti ti-map-pin" aria-hidden="true"></i>${l.neigh} · ${l.city}</div>
-      <div class="card-divider"></div>
-      <div class="card-specs">${specs}</div>
-      <div class="card-meta">
-        <span class="card-ppm2">${ppm2Str}</span>
-        <span class="card-time"><i class="ti ti-clock" aria-hidden="true"></i>${time}</span>
+      <h3 class="card-title">${title}</h3>
+      ${loc ? `<div class="card-loc"><i class="ti ti-map-pin" aria-hidden="true"></i>${loc}</div>` : ''}
+      ${attrs ? `<div class="card-attrs">${attrs}</div>` : ''}
+      <div class="card-foot">
+        <span>${pub}</span>
+        <span class="card-cta">Ver imóvel <i class="ti ti-arrow-right" aria-hidden="true"></i></span>
       </div>
     </div>
   </article>`;
+}
+
+/* Estados da lista: carregando, falha da API ou sem imóveis (guia UX 09) */
+function skeletonCardsH(n){
+  return Array.from({length:n}, () => `
+    <div class="sk-card" aria-hidden="true">
+      <div class="sk-img skeleton"></div>
+      <div class="sk-body"><div class="sk-line skeleton w50"></div><div class="sk-line skeleton w90"></div><div class="sk-line skeleton w70"></div></div>
+    </div>`).join('');
+}
+function loadErrorH(){
+  return `<div class="empty-state" role="alert" style="grid-column:1/-1">
+    <div class="empty-state-icon"><i class="ti ti-wifi-off" aria-hidden="true"></i></div>
+    <h3>Não foi possível carregar os imóveis</h3>
+    <p>Verifique sua conexão e tente de novo. Se o problema continuar, volte em alguns minutos.</p>
+    <div class="empty-state-actions"><button class="btn btn-primary btn-md" onclick="location.reload()"><i class="ti ti-refresh" aria-hidden="true"></i>Tentar de novo</button></div>
+  </div>`;
 }
 
 /* ─────────────── HERO MINI FEED ─────────────── */
@@ -3373,8 +3405,8 @@ function renderHeroMiniCards(){
   const badgeClass = {residential:'res',rural:'rur',lot:'lot',commercial:'com'};
   const badgeLabel = {residential:'Residencial',rural:'Rural',lot:'Lote',commercial:'Comercial'};
 
-  // Usar todos os imóveis, embaralhados para parecer feed dinâmico
-  const items = [...L].sort(() => Math.random() - .5).slice(0, 12);
+  // Mais recentes primeiro (sem embaralhar: ordem previsível)
+  const items = [...L].sort((a,b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 12);
 
   if(!items.length){
     feed.style.display = 'none';
@@ -3382,29 +3414,15 @@ function renderHeroMiniCards(){
   }
 
   feed.innerHTML = items.map(l => {
-    const price = l.price
-      ? (l.purpose === 'rent'
-          ? 'R$ ' + l.price.toLocaleString('pt-BR') + '/mês'
-          : l.price >= 1e6
-            ? 'R$ ' + (l.price/1e6).toFixed(1).replace('.',',') + ' mi'
-            : 'R$ ' + Math.round(l.price/1000) + 'mil')
-      : '—';
-
-    const loc = l.neigh && l.neigh !== l.city ? l.neigh : l.city || '';
+    const price = fmt(l.price, l.purpose === 'rent');
+    const loc = esc(l.neigh && l.neigh !== l.city ? l.neigh : l.city || '');
     const bc  = badgeClass[l.type] || 'res';
     const bl  = badgeLabel[l.type] || '';
+    const shortTitle = esc(l.title);
 
-    // Título curto: tipo + quartos
-    const shortTitle = l.beds
-      ? (['Casa','Apto','Studio'][Math.min(l.beds-1,2)] || 'Casa') + ' ' + l.beds + '/4'
-      : l.type === 'rural' ? 'Fazenda ' + (l.area_ha||'') + 'ha'
-      : l.type === 'lot'   ? 'Lote ' + (l.area||'') + 'm²'
-      : l.title.split(' ').slice(0,3).join(' ');
-
-    return `<button class="hmc" onclick="openDetail('${l.id}')" aria-label="${l.title}">
+    return `<button class="hmc" onclick="openDetail('${esc(l.id)}')" aria-label="${shortTitle}">
       <div class="hmc-img-wrap">
-        <img class="hmc-img" src="${l.img}" alt="${l.title}" loading="lazy"
-          onerror="this.style.background='#e5dccc';this.style.display='block'">
+        ${imgH(l, 'hmc-img')}
         <span class="hmc-badge ${bc}">${bl}</span>
       </div>
       <div class="hmc-body">
@@ -3418,29 +3436,23 @@ function renderHeroMiniCards(){
 
 function renderFeatured(){
   const grid = document.getElementById('featuredGrid');
-  // Skeletons
-  grid.innerHTML = Array.from({length:4}, () => `
-    <div class="sk-card">
-      <div class="sk-img skeleton"></div>
-      <div class="sk-body">
-        <div class="sk-line skeleton w50"></div>
-        <div class="sk-line skeleton w90"></div>
-        <div class="sk-line skeleton w70"></div>
-      </div>
-    </div>
-  `).join('');
-  // Simular API (300ms)
-  setTimeout(() => {
-    const featured = L.filter(l => l.featured).slice(0, 4);
-    grid.innerHTML = featured.length
-      ? featured.map(cardH).join('')
-      : `<div class="empty-state" style="grid-column:1/-1;text-align:center;padding:var(--s7)">
-           <i class="ti ti-home-off" style="font-size:48px;color:var(--cz);opacity:.5"></i>
-           <h3 style="font-family:var(--fd);font-size:var(--t5);margin:var(--s3) 0 var(--s2)">Nenhum imóvel em destaque ainda</h3>
-           <p style="color:var(--cz);margin-bottom:var(--s4)">Volte em breve — novos imóveis chegam toda semana.</p>
-           <button class="btn btn-primary btn-md" onclick="location.hash='#radar'">Ativar Radar</button>
-         </div>`;
-  }, 320);
+  if(!grid) return;
+  if(L_STATE === 'loading'){ grid.innerHTML = skeletonCardsH(4); return; }
+  if(L_STATE === 'error'){ grid.innerHTML = loadErrorH(); return; }
+  // Destaques primeiro; se não houver, os mais recentes (todos reais)
+  const featured = L.filter(l => l.featured);
+  const items = (featured.length ? featured : [...L].sort((a,b) => String(b.created_at).localeCompare(String(a.created_at)))).slice(0, 4);
+  grid.innerHTML = items.length
+    ? items.map(cardH).join('')
+    : `<div class="empty-state" style="grid-column:1/-1">
+         <div class="empty-state-icon"><i class="ti ti-home-plus" aria-hidden="true"></i></div>
+         <h3>Ainda não há imóveis publicados</h3>
+         <p>Seja o primeiro a anunciar na região, ou ative o Radar para ser avisado quando surgir um imóvel.</p>
+         <div class="empty-state-actions">
+           <button class="btn btn-primary btn-md" onclick="go('anunciar')">Anunciar grátis</button>
+           <button class="btn btn-outline btn-md" onclick="go('radar')">Ativar Radar</button>
+         </div>
+       </div>`;
 }
 
 /* ─────────── STATS PÚBLICOS DA API ─────────── */
@@ -3495,9 +3507,8 @@ async function loadPublicStats(){
       else { rBuy.textContent = '—'; if(rBuyL) rBuyL.innerHTML = 'Seja o primeiro<br>a ativar'; }
     }
     if(rRent){
-      const rentVal = Math.floor(total * .3);
-      if(rentVal > 0){ animateCountTo(rRent, rentVal); }
-      else { rRent.textContent = '—'; if(rRentL) rRentL.innerHTML = 'Locatários<br>em espera'; }
+      // Sem dado real de locatários por finalidade: não estimar
+      rRent.textContent = '—'; if(rRentL) rRentL.innerHTML = 'Locatários<br>em espera';
     }
     if(rRural){
       if(rural > 0){ animateCountTo(rRural, rural); }
@@ -3665,7 +3676,7 @@ function renderStories(){
           <div class="story-ring">
             <div class="story-inner">
               <img src="${l.img}" alt="${l.title}" loading="lazy"
-                onerror="this.src='https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=200&q=60'">
+                onerror="this.style.visibility='hidden'">
             </div>
             ${!seen ? '<span class="story-badge">Novo</span>' : ''}
           </div>
@@ -3989,8 +4000,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Load real data in background — never blocks the UI
-  loadListingsFromAPI().then(loaded => {
-    if(!loaded) return;
+  loadListingsFromAPI().then(() => {
     if(S.page === 'home' || !S.page){
       renderFeatured();
       renderHeroMiniCards();
@@ -4466,7 +4476,7 @@ function renderDetailPg(id){
         .filter(Boolean)
     : [l.img].filter(Boolean);
   // Garantir pelo menos uma imagem
-  if(!imgs.length) imgs.push('https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=900&q=75');
+  // Sem foto: galeria mostra placeholder neutro (sem foto de banco de imagens)
 
   // KAZA Score block
   let scoreHtml = '';
@@ -4527,12 +4537,12 @@ function renderDetailPg(id){
         </button>
       </div>
       <div class="detail-gallery" id="detailGallery" data-imgs='${JSON.stringify(imgs)}' data-cur="0">
-        <img class="gallery-main-img" id="galleryMain" src="${imgs[0]}" alt="${l.title}" loading="eager">
+        ${imgs.length ? `<img class="gallery-main-img" id="galleryMain" src="${esc(imgs[0])}" alt="${esc(l.title)}" loading="eager" fetchpriority="high">
         <div class="gallery-overlay" aria-hidden="true"></div>
         <span class="gallery-counter" id="galleryCounter" aria-live="polite">1 / ${imgs.length}</span>
         <button class="gallery-fullscreen-btn" onclick="openLightbox()" aria-label="Ver fotos em tela cheia">
           <i class="ti ti-arrows-maximize" aria-hidden="true"></i>Ver todas as fotos
-        </button>
+        </button>` : `<div class="img-ph" style="aspect-ratio:16/10;height:auto" role="img" aria-label="Imóvel sem fotos"><i class="ti ti-photo-off" aria-hidden="true"></i></div>`}
       </div>
       <div class="gallery-thumbs" aria-label="Miniaturas da galeria">
         ${imgs.map((img,i)=>`<img class="gallery-thumb ${i===0?'active':''}" src="${img}" alt="${l.title} — foto ${i+1}" loading="lazy" onclick="switchGalleryImg(${i})" onerror="this.style.display='none'">`).join('')}
@@ -4574,8 +4584,8 @@ function renderDetailPg(id){
                 <div class="detail-spec-lbl">${s.lbl}</div>
               </div>`).join('')}</div>`:''}
             <h2 class="detail-sec-title">Sobre o imóvel</h2>
-            <p class="detail-desc clamped" id="detailDesc">Excelente imóvel localizado em ${l.neigh}, uma das regiões mais valorizadas de ${l.city}. Conta com acabamento de qualidade, ótima localização e toda a infraestrutura da região. Imóvel em excelente estado de conservação, pronto para morar. Venha conhecer e agende uma visita sem compromisso — respondo em até 2 horas!</p>
-            <button class="action-pill" style="margin-bottom:var(--s5)" onclick="toggleDesc()" id="descToggle"><i class="ti ti-chevron-down" aria-hidden="true"></i>Ver descrição completa</button>
+            <p class="detail-desc ${(l.description||'').length > 280 ? 'clamped' : ''}" id="detailDesc" style="white-space:pre-line">${l.description ? esc(l.description) : 'O anunciante ainda não incluiu uma descrição. Fale com ele pelo WhatsApp para saber mais.'}</p>
+            ${(l.description||'').length > 280 ? `<button class="action-pill" style="margin-bottom:var(--s5)" onclick="toggleDesc()" id="descToggle"><i class="ti ti-chevron-down" aria-hidden="true"></i>Ver descrição completa</button>` : '<div style="margin-bottom:var(--s5)"></div>'}
             <h2 class="detail-sec-title">Ficha técnica</h2>
             <table class="detail-info-table" aria-label="Informações do imóvel">
               <tbody>${info.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</tbody>
@@ -4604,7 +4614,7 @@ function renderDetailPg(id){
                 <button class="btn btn-whatsapp btn-block btn-lg" onclick="sendContactForm('${l.id}')" aria-label="Enviar mensagem e abrir WhatsApp">
                   <i class="ti ti-brand-whatsapp" aria-hidden="true"></i>Falar no WhatsApp
                 </button>
-                <div class="contact-hint"><i class="ti ti-clock" aria-hidden="true"></i>Responde em menos de 2 horas</div>
+                
               </div>
             </div>
             <div class="detail-radar-hint">
@@ -4916,19 +4926,19 @@ function renderRadarPg(){
                   <span>Gratuito — sem mensalidade, sem compromisso</span>
                 </div>
               </div>
-              <div class="rdr-stats">
-                <div class="rdr-stat">
-                  <div class="rdr-stat-n" data-count="54">0</div>
+              <div class="rdr-stats" id="rdrStats" style="display:none">
+                <div class="rdr-stat" id="rdrStatAlertsWrap">
+                  <div class="rdr-stat-n" id="rdrStatAlerts">0</div>
                   <div class="rdr-stat-l">alertas ativos</div>
                 </div>
                 <div class="rdr-stat">
-                  <div class="rdr-stat-n" data-count="127">0</div>
+                  <div class="rdr-stat-n" id="rdrStatListings">0</div>
                   <div class="rdr-stat-l">imóveis monitorados</div>
                 </div>
               </div>
-              <div class="rdr-live" style="margin-top:var(--s3)">
+              <div class="rdr-live rdr-demand" style="margin-top:var(--s3);display:none">
                 <span class="rdr-live-dot"></span>
-                <span>12 pessoas buscam imóveis como o seu agora</span>
+                <span class="rdr-demand-txt"></span>
               </div>
             </div>
 
@@ -5000,7 +5010,29 @@ function renderRadarPg(){
       </section>
     </div>
   `;
-  setTimeout(() => setupCounters(), 80);
+  setTimeout(() => { setupCounters(); loadRadarDemand(); }, 80);
+}
+
+// Mostra o número REAL de buscas ativas no Radar; esconde a frase se for zero.
+async function loadRadarDemand(){
+  try{
+    const { total } = await apiFetch('/radar/demand');
+    // Contadores do Radar: somente números reais; zero esconde o item
+    const st = document.getElementById('rdrStats');
+    if(st && (total || L.length)){
+      const a = document.getElementById('rdrStatAlerts'), n = document.getElementById('rdrStatListings');
+      if(a) a.textContent = total; if(n) n.textContent = L.length;
+      document.getElementById('rdrStatAlertsWrap').style.display = total ? '' : 'none';
+      st.style.display = '';
+    }
+    if(!total) return;
+    const txt = total === 1 ? '1 pessoa busca imóvel pelo Radar agora'
+                            : `${total} pessoas buscam imóveis pelo Radar agora`;
+    document.querySelectorAll('.rdr-demand').forEach(el => {
+      el.querySelector('.rdr-demand-txt').textContent = txt;
+      el.style.display = '';
+    });
+  } catch(e){ /* sem dado real, a frase fica escondida */ }
 }
 
 function buildRadarCard(){
@@ -5038,10 +5070,13 @@ function buildRadarCard(){
             <option>Barreiras</option>
             <option>São Desidério</option>
             <option>Luís Eduardo Magalhães</option>
+            <option>Formosa do Rio Preto</option>
+            <option>Riachão das Neves</option>
+            <option>Santa Rita de Cássia</option>
             <option>Correntina</option>
           </select>
         </div>
-        <div class="rdr-fg">
+        <div class="rdr-fg" id="rdrMaxPWrap">
           <label class="rdr-fl" for="rdrMaxP">Preço máx.</label>
           <select class="rdr-fi" id="rdrMaxP">
             <option value="">Sem limite</option>
@@ -5056,9 +5091,9 @@ function buildRadarCard(){
     </div>
 
     <!-- Social proof -->
-    <div class="rdr-proof">
+    <div class="rdr-proof rdr-demand" style="display:none">
       <i class="ti ti-users" aria-hidden="true"></i>
-      <span><strong>12 pessoas</strong> buscam imóveis com este perfil agora</span>
+      <span class="rdr-demand-txt"></span>
     </div>
 
     <!-- Contact -->
@@ -5087,8 +5122,10 @@ function buildRadarCard(){
 function setRdrIntent(v){
   document.querySelectorAll('.rdr-toggle-opt').forEach(b => b.classList.remove('on'));
   document.getElementById('rdi-'+v).classList.add('on');
-  const fields = document.getElementById('rdrBuyerFields');
-  if(fields) fields.style.display = v==='buy'?'block':'none';
+  // Tipo e cidade aparecem para quem compra E para quem vende;
+  // o preço máximo só faz sentido para quem compra.
+  const maxP = document.getElementById('rdrMaxPWrap');
+  if(maxP) maxP.style.display = v==='buy'?'':'none';
 }
 function setRType(el){ document.querySelectorAll('[data-rtype]').forEach(b=>b.classList.remove('on')); el.classList.add('on'); }
 function setRBeds(el){ document.querySelectorAll('[data-rbeds]').forEach(b=>b.classList.remove('on')); el.classList.add('on'); }
@@ -5103,28 +5140,34 @@ async function submitRadar(){
   const type = document.querySelector('[data-rtype].on')?.dataset.rtype || 'all';
   const city = document.getElementById('rdrCity')?.value || '';
   const maxP = document.getElementById('rdrMaxP')?.value || '';
+  const isSeller = document.getElementById('rdi-sell')?.classList.contains('on');
+  if(isSeller && type==='all'){ showToast('Escolha o tipo do seu imóvel','error'); return; }
+  if(isSeller && !city){ showToast('Escolha a cidade do seu imóvel','error'); return; }
 
   const btn = document.querySelector('.rdr-cta-btn');
   if(btn){ btn.disabled=true; btn.innerHTML='<i class="ti ti-loader-2" style="animation:spin .8s linear infinite"></i>Ativando…'; }
 
-  // Try to POST to API
+  // Envia para a API. Campos vazios vão como undefined (a API recusa null).
   try{
     const intentEl = document.getElementById('rdi-buy');
     const isBuyer = intentEl?.classList.contains('on');
     const purpose = document.querySelector('[data-rpurpose].on')?.dataset.rpurpose || 'sale';
-    await apiFetch('/radar' + (isBuyer ? '' : '/property'), {
+    await apiFetch(isBuyer ? '/radar/search' : '/radar/property', {
       method:'POST',
       body: JSON.stringify({
         name, phone: wa,
         type:      type === 'all' ? 'residential' : type,
         purpose:   purpose,
-        city:      city || null,
+        city:      city || undefined,
         state:     'BA',
-        max_price: maxP ? +maxP : null,
+        max_price: maxP ? +maxP : undefined,
       })
     });
   } catch(e){
-    console.warn('[KAZA] Radar API error, saving locally:', e.message);
+    console.warn('[KAZA] Radar API error:', e.message);
+    showToast('Não foi possível ativar o Radar. Tente novamente.','error');
+    if(btn){ btn.disabled=false; btn.innerHTML='<i class="ti ti-radar" aria-hidden="true"></i>Ativar meu Radar agora'; }
+    return;
   }
 
   localStorage.setItem('kaza_radar_active','1');
@@ -5139,7 +5182,7 @@ async function submitRadar(){
       <button class="btn btn-primary btn-lg btn-block" onclick="go('listings')">
         <i class="ti ti-search" aria-hidden="true"></i>Ver imóveis compatíveis
       </button>
-      <div style="margin-top:var(--s3);font-size:var(--t1);color:var(--cz);text-align:center">Normalmente avisamos em até 2h após a publicação</div>
+      
       ${matches.length?`<div style="margin-top:var(--s5);text-align:left;border-top:1px solid rgba(30,58,47,.08);padding-top:var(--s4)"><div style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--cz);margin-bottom:var(--s3)">Compatíveis agora</div><div style="display:flex;flex-direction:column;gap:var(--s2)">${matches.map(l=>`<a onclick="go('detail-${l.id}')" style="display:flex;align-items:center;gap:var(--s3);padding:var(--s3);border-radius:var(--r-md);background:var(--a);cursor:pointer"><img src="${l.img}" style="width:48px;height:36px;object-fit:cover;border-radius:6px;flex-shrink:0" alt="${l.title}"><div><div style="font-size:var(--t2);font-weight:600;color:var(--ch)">${l.title}</div><div style="font-size:var(--t1);color:var(--t)">${fmt(l.price,l.purpose==='rent')}</div></div></a>`).join('')}</div></div>`:''}
     </div>
   `;
@@ -5331,6 +5374,8 @@ function buildActiveLabel(){
 }
 
 function renderListingsBody(res){
+  if(L_STATE === 'loading') return `<div class="listings-grid">${skeletonCardsH(6)}</div>`;
+  if(L_STATE === 'error') return `<div class="listings-grid">${loadErrorH()}</div>`;
   if(res.length === 0){
     return `<div class="empty-state">
       <div class="empty-state-icon"><i class="ti ti-home-off" aria-hidden="true"></i></div>
@@ -6510,7 +6555,7 @@ async function renderPainelListings(){
         return `
         <div class="painel-listing-row" data-listing-id="${l.id}" onclick="go('detail-${l.id}')">
           <div class="plc-top">
-            <img class="painel-listing-img" src="${l.img}" alt="${l.title}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=300&q=60'">
+            <img class="painel-listing-img" src="${l.img}" alt="${l.title}" loading="lazy" onerror="this.style.visibility='hidden'">
             <div class="painel-listing-info">
               <div>
                 <div class="painel-listing-title">${l.title}</div>
@@ -6928,7 +6973,7 @@ function efRenderPhotoGrid(listingId, photos){
 
   grid.innerHTML = photos.map(p => `
     <div class="edit-photo-item ${p.is_cover?'is-cover':''}" data-photo-id="${p.id}">
-      <img src="${p.url}" alt="foto" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=200&q=50'">
+      <img src="${p.url}" alt="foto" loading="lazy" onerror="this.style.visibility='hidden'">
       ${p.is_cover ? '<span class="edit-photo-cover-badge">Capa</span>' : ''}
       <div class="edit-photo-actions">
         ${!p.is_cover ? `<button class="edit-photo-btn cover-btn" onclick="efSetCover('${listingId}','${p.id}')"><i class="ti ti-star"></i>Capa</button>` : ''}
