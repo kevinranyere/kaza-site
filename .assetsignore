@@ -17,3 +17,4 @@ vercel.json
 wrangler.jsonc
 .gitignore
 .assetsignore
+*.md
