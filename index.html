@@ -24,7 +24,7 @@
 <!-- Google Identity Services -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <title>KAZA Imóveis — Oeste da Bahia</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" rel="stylesheet">
 <style>
 /* ─────────────── TOKENS ─────────────── */
@@ -37,14 +37,14 @@
   --a:#F5EFE6;      /* creme: fundo do site */
   --ch:#1A1A1A;     /* texto principal */
   --cz:#6B635C;     /* texto secundário: 5,9:1 no branco, 5,2:1 no creme */
-  --line:var(--line);   /* bordas e divisórias */
+  --line:#E5DCCC;   /* bordas e divisórias */
   /* ── Cores de estado ── */
   --ok:#1B7F4B;  --ok-bg:#DCFCE7;   /* sucesso; 5,0:1 no branco */
   --err:#B91C1C; --err-bg:#FEE2E2;  /* erro; 6,5:1 no branco */
   --warn:var(--warn);--warn-bg:#FEF3C7; /* atenção; 5,0:1 no branco */
   --wa:#1B7F4B;                     /* botão WhatsApp (o verde oficial #25D366 dá 2:1 com texto branco) */
   --fd:'Playfair Display',Georgia,serif;
-  --fb:'DM Sans',system-ui,sans-serif;
+  --fb:'Manrope',system-ui,sans-serif;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px;
   /* Type scale — consistente em todo o site */
   --t0:.6875rem;  /* 11px — mínimo para rótulos curtos (selos, legendas). Abaixo disso, só contadores */
@@ -2844,6 +2844,109 @@ select.rdr-fi{appearance:auto}
 .edit-photo-upload:hover,.edit-photo-upload.drag{ border-color:var(--t);background:#fff8f5 }
 .edit-photo-upload input{ position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0 }
 @media(max-width:400px){ .edit-photo-grid{grid-template-columns:repeat(3,1fr)} }
+
+/* ═══════════════ RENOVAÇÃO VISUAL ═══════════════ */
+body{letter-spacing:0}
+h1,h2,h3{text-wrap:balance}
+
+/* Stories: fundo claro em todas as larguras */
+.stories-section{background:#fff;border-bottom:1px solid rgba(30,58,47,.06)}
+.story-ring{background:conic-gradient(from 120deg,var(--t-vivo) 0%,var(--tl) 35%,var(--v) 65%,var(--t-vivo) 100%)}
+.story-inner{border-color:#fff}
+.story-label{color:var(--ch)}
+.story.seen .story-label{color:var(--cz)}
+.story-add-icon{border-color:#fff}
+.stories-empty-text{color:var(--cz)}
+.stories-empty-text strong{color:var(--ch)}
+
+/* Hero editorial */
+.hero2{background:radial-gradient(ellipse 60% 70% at 85% 20%,rgba(196,98,45,.08),transparent 60%),var(--a);color:var(--ch);padding:var(--s7) 0 var(--s7)}
+.hero2::before{display:none}
+.hero2-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:var(--s7);align-items:center}
+.hero2 .hero-eyebrow{color:var(--t)}
+.hero2 .hero-eyebrow::before{background:var(--t)}
+.hero2 h1{color:var(--v);font-size:clamp(2.25rem,5.2vw,3.75rem);line-height:1.02;letter-spacing:-.03em;max-width:620px}
+.hero2 h1 em{color:var(--t);font-style:italic;font-weight:500}
+.hero2 .hero-sub{color:var(--cz);font-weight:400;font-size:var(--t4);max-width:520px;margin-bottom:var(--s5)}
+.hero2-media{position:relative;align-self:stretch;min-height:440px}
+.hero2-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:28px;box-shadow:0 30px 60px -20px rgba(30,58,47,.35)}
+.hero2-media::after{content:'';position:absolute;left:-18px;bottom:-18px;width:120px;height:120px;border-radius:24px;background:var(--t-vivo);opacity:.14;z-index:-1}
+.hero2 .status-bar{border-top-color:var(--line)}
+.hero2 .sb-n{color:var(--v)}
+.hero2 .sb-l,.hero2 .sb-icon{color:var(--cz)}
+.hero2 .sb-item+.sb-item{border-left-color:var(--line)}
+
+/* Busca estilo Airbnb */
+.sbox{min-width:0;background:#fff;border-radius:22px;box-shadow:0 18px 50px -18px rgba(30,58,47,.28),0 0 0 1px rgba(30,58,47,.06);padding:var(--s2);max-width:640px}
+.sbox-top{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+.sbox-field{flex:1 1 240px;display:flex;align-items:center;gap:var(--s3);padding:6px var(--s3) 6px var(--s4);border-radius:16px;min-width:0}
+.sbox-field:focus-within{background:var(--a)}
+.sbox-field>i{font-size:22px;color:var(--v)}
+.sbox-txt{display:flex;flex-direction:column;min-width:0;flex:1}
+.sbox-lbl{font-size:var(--t1);font-weight:700;color:var(--ch);letter-spacing:.01em}
+.sbox-txt input{border:0;outline:0;background:transparent;font:500 var(--t3)/1.4 var(--fb);color:var(--ch);padding:2px 0;min-width:0;width:100%}
+.sbox-txt input::placeholder{color:var(--cz)}
+.sbox-field .search-ac{left:0;right:0;top:calc(100% + 8px)}
+.sbox-seg{display:inline-flex;background:var(--a);border-radius:999px;padding:3px}
+.sbox-seg button{font:600 var(--t1)/1 var(--fb);color:var(--cz);padding:9px 12px;border-radius:999px;min-height:36px}
+.sbox-seg button.on{background:#fff;color:var(--v);box-shadow:var(--sh-sm)}
+.sbox-go{border-radius:14px;min-height:52px;padding:0 22px}
+.sbox-cats{display:flex;gap:var(--s1);border-top:1px solid var(--line);margin-top:var(--s2);padding-top:var(--s2);overflow-x:auto;scrollbar-width:none}
+.sbox-cats::-webkit-scrollbar{display:none}
+.sbox-cats button{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px;border-radius:12px;font:600 var(--t1)/1.2 var(--fb);color:var(--cz);transition:background .15s var(--ease),color .15s var(--ease)}
+.sbox-cats button i{font-size:22px;color:var(--v);transition:transform .15s var(--ease)}
+.sbox-cats button:hover{background:var(--a);color:var(--ch)}
+.sbox-cats button:hover i{transform:translateY(-2px)}
+.sbox-seg button:focus-visible,.sbox-cats button:focus-visible{outline:2px solid var(--t);outline-offset:2px}
+
+/* Atalhos Buscar/Anunciar */
+.qa{border-radius:18px}
+
+/* Card renovado */
+.card{border-radius:20px;box-shadow:none;border:1px solid rgba(30,58,47,.08)}
+.card:hover{transform:translateY(-4px);box-shadow:0 24px 48px -20px rgba(30,58,47,.3);border-color:transparent}
+.card-img-wrap{margin:8px 8px 0;border-radius:14px;aspect-ratio:4/3}
+.card-img-overlay{background:linear-gradient(180deg,rgba(0,0,0,.14) 0%,transparent 28%)}
+.card-body{padding:var(--s4) var(--s4) var(--s3)}
+.card-kind{font-size:var(--t0);font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ok);margin-bottom:6px}
+.card-price{font-size:1.5rem;font-weight:800;letter-spacing:-.025em;color:var(--ch);margin-bottom:2px}
+.card-title{font-size:var(--t3);font-weight:600;margin-bottom:4px;min-height:0}
+.card-loc{margin-bottom:var(--s4)}
+.card-loc{font-size:var(--t2);color:var(--cz)}
+.card-specs2{list-style:none;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--s2);margin:auto 0 0;padding:var(--s3) 0;border-top:1px solid rgba(30,58,47,.08);border-bottom:1px solid rgba(30,58,47,.08)}
+.card-specs2 li{display:flex;flex-direction:column;gap:4px;font-size:var(--t1);font-weight:600;color:var(--ch);min-width:0}
+.card-specs2 li span{overflow-wrap:anywhere;line-height:1.25}
+.card-specs2 i{font-size:18px;color:var(--cz)}
+.card-foot{padding-top:var(--s3);margin-top:0}
+.card-body>.card-attrs{margin-top:auto}
+.hrt{width:40px;height:40px;background:rgba(255,255,255,.96)}
+.hrt:active{transform:scale(.88)}
+
+/* Seções com títulos mais editoriais */
+.sec-title{letter-spacing:-.025em}
+
+/* Página do imóvel: atributos em cartões */
+.detail-specs{gap:var(--s2)}
+.detail-specs>*{background:#fff;border:1px solid rgba(30,58,47,.08);border-radius:14px;padding:var(--s3)}
+
+@media(max-width:900px){
+  .hero2-grid{grid-template-columns:minmax(0,1fr)}
+  .hero2-media{display:none}
+}
+@media(max-width:720px){
+  .hero2{padding:var(--s5) 0 var(--s6)}
+  .hero2 h1{font-size:2.25rem}
+  .hero2 .hero-sub{font-size:var(--t3)}
+  .sbox{border-radius:18px}
+  .sbox-field{flex-basis:100%;background:var(--a);padding:8px var(--s3)}
+  .sbox-seg{flex:1}
+  .sbox-seg button{flex:1}
+  .sbox-go{flex:0 0 auto;min-height:44px}
+  .sbox-go span{display:none}
+  .sbox-cats{justify-content:flex-start}
+  .sbox-cats button{flex:0 0 auto;min-width:72px}
+}
+@media (prefers-reduced-motion:reduce){.sbox-cats button i,.card{transition:none!important}}
 </style>
 </head>
 <body>
@@ -2892,49 +2995,48 @@ select.rdr-fi{appearance:auto}
     <div class="stories-row" id="storiesRow"></div>
   </section>
 
-  <!-- ──────────── HERO ──────────── -->
-  <section class="hero">
-    <div class="cnt">
+  <!-- ──────────── HERO (renovação visual: editorial claro) ──────────── -->
+  <section class="hero hero2">
+    <div class="cnt hero2-grid">
+      <div class="hero2-text">
       <div class="hero-eyebrow">Imóveis · Oeste da Bahia</div>
-      <h1 id="heroHeadline">Encontre o imóvel certo<br>no <em>Oeste Baiano</em>.</h1>
-      <p class="hero-sub" id="heroSub">Casas, apartamentos, lotes, fazendas e imóveis comerciais.</p>
+      <h1 id="heroHeadline">Encontre seu próximo <em>imóvel</em> no Oeste Baiano.</h1>
+      <p class="hero-sub" id="heroSub">Casas, apartamentos, lotes, fazendas e imóveis comerciais em Barreiras, LEM e região.</p>
 
-      <form class="sbar" onsubmit="event.preventDefault();doSearch()" role="search">
-        <div class="sbar-input-wrap" style="position:relative">
-          <i class="ti ti-search" aria-hidden="true"></i>
-          <input id="searchInput" type="text" placeholder="Barreiras, Jardins, Fazenda..."
-            aria-label="Buscar local ou tipo" autocomplete="off"
-            oninput="searchAutocomplete(this.value)"
-            onkeydown="searchKeyNav(event)"
-            onfocus="searchAutocomplete(this.value)"
-            onblur="setTimeout(()=>closeAutocomplete(),200)">
-          <div id="searchDropdown" class="search-ac" role="listbox" aria-label="Sugestões" style="display:none"></div>
+      <form class="sbox" onsubmit="event.preventDefault();doSearch()" role="search">
+        <div class="sbox-top">
+          <div class="sbox-field" style="position:relative">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <div class="sbox-txt">
+              <label class="sbox-lbl" for="searchInput">Onde você quer morar?</label>
+              <input id="searchInput" type="text" placeholder="Cidade, bairro ou tipo de imóvel"
+                autocomplete="off"
+                oninput="searchAutocomplete(this.value)"
+                onkeydown="searchKeyNav(event)"
+                onfocus="searchAutocomplete(this.value)"
+                onblur="setTimeout(()=>closeAutocomplete(),200)">
+            </div>
+            <div id="searchDropdown" class="search-ac" role="listbox" aria-label="Sugestões" style="display:none"></div>
+          </div>
+          <input type="hidden" id="searchPurpose" value="all">
+          <input type="hidden" id="searchType" value="all">
+          <div class="sbox-seg" role="group" aria-label="Finalidade">
+            <button type="button" class="on" aria-pressed="true" onclick="setSboxPurpose(this,'all')">Todos</button>
+            <button type="button" aria-pressed="false" onclick="setSboxPurpose(this,'sale')">Comprar</button>
+            <button type="button" aria-pressed="false" onclick="setSboxPurpose(this,'rent')">Alugar</button>
+          </div>
+          <button class="btn btn-primary btn-md sbox-go" type="submit"><i class="ti ti-search" aria-hidden="true"></i><span>Buscar</span></button>
         </div>
-        <select id="searchType" aria-label="Tipo de imóvel">
-          <option value="all">Todos os tipos</option>
-          <option value="residential">Residencial</option>
-          <option value="rural">Rural / Fazenda</option>
-          <option value="lot">Lote / Terreno</option>
-          <option value="commercial">Comercial</option>
-        </select>
-        <select id="searchPurpose" aria-label="Finalidade">
-          <option value="all">Comprar ou Alugar</option>
-          <option value="sale">Comprar</option>
-          <option value="rent">Alugar</option>
-        </select>
-        <select id="searchPrice" aria-label="Faixa de preço">
-          <option value="all">Qualquer preço</option>
-          <option value="0-100000">Até R$ 100mil</option>
-          <option value="0-300000">Até R$ 300mil</option>
-          <option value="0-500000">Até R$ 500mil</option>
-          <option value="300000-800000">R$ 300mil – 800mil</option>
-          <option value="500000-1500000">R$ 500mil – 1,5mi</option>
-          <option value="1000000-99999999">Acima de R$ 1mi</option>
-        </select>
-        <button class="btn btn-primary btn-md" type="submit"><i class="ti ti-arrow-right" aria-hidden="true"></i>Buscar</button>
+        <div class="sbox-cats" role="group" aria-label="Categorias">
+          <button type="button" onclick="navListings({type:'residential'})"><i class="ti ti-home" aria-hidden="true"></i>Casas e aptos</button>
+          <button type="button" onclick="navListings({type:'lot'})"><i class="ti ti-ruler-2" aria-hidden="true"></i>Lotes</button>
+          <button type="button" onclick="navListings({type:'rural'})"><i class="ti ti-tractor" aria-hidden="true"></i>Fazendas</button>
+          <button type="button" onclick="navListings({type:'commercial'})"><i class="ti ti-building-store" aria-hidden="true"></i>Comerciais</button>
+          <button type="button" onclick="navListings({purpose:'rent'})"><i class="ti ti-key" aria-hidden="true"></i>Para alugar</button>
+        </div>
       </form>
 
-      <div class="hero-mini-feed" id="heroMiniFeed" aria-label="Imóveis em destaque"></div>
+      <div class="hero-mini-feed" id="heroMiniFeed" aria-label="Imóveis em destaque" hidden></div>
 
       <div class="status-bar" id="counterStrip" role="status" aria-label="Métricas do mercado">
         <div class="sb-item">
@@ -2952,6 +3054,10 @@ select.rdr-fi{appearance:auto}
           <span class="sb-n" id="stat-sold">—</span>
           <span class="sb-l">negociados</span>
         </div>
+      </div>
+      </div>
+      <div class="hero2-media" aria-hidden="true">
+        <img src="hero-bg.jpg" alt="" loading="eager" decoding="async">
       </div>
     </div>
   </section>
@@ -3356,6 +3462,24 @@ function attrsTxt(l){
   return a.join(' · ');
 }
 
+// Atributos com ícone, em colunas (card renovado)
+function attrsIconsH(l){
+  const a = [];
+  const n = v => v.toLocaleString('pt-BR');
+  if(l.type === 'rural'){
+    if(l.area_ha) a.push(['ti-ruler-measure', n(l.area_ha) + ' ha']);
+    if(l.main_crop) a.push(['ti-plant-2', esc(l.main_crop)]);
+  } else {
+    if(l.beds)  a.push(['ti-bed', l.beds + (l.beds === 1 ? ' quarto' : ' quartos')]);
+    if(l.baths) a.push(['ti-bath', l.baths + ' banh.']);
+    if(l.park)  a.push(['ti-car', l.park + (l.park === 1 ? ' vaga' : ' vagas')]);
+    if(l.area)  a.push(['ti-ruler-measure', n(l.area) + ' m²']);
+    else if(l.area_ha) a.push(['ti-ruler-measure', n(l.area_ha) + ' ha']);
+  }
+  if(!a.length) return '';
+  return `<ul class="card-specs2" style="--cols:${a.length}">${a.map(([i, t]) => `<li><i class="ti ${i}" aria-hidden="true"></i><span>${t}</span></li>`).join('')}</ul>`;
+}
+
 function imgH(l, cls){
   return l.img
     ? `<img class="${cls}" src="${esc(l.img)}" loading="lazy" decoding="async" alt="${esc(l.title)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'img-ph',innerHTML:'<i class=&quot;ti ti-photo-off&quot; aria-hidden=&quot;true&quot;></i>'}))">`
@@ -3436,22 +3560,17 @@ function cardH(l){
     <div class="card-img-wrap">
       ${imgH(l, 'card-img')}
       <div class="card-img-overlay" aria-hidden="true"></div>
-      <div class="card-badges-tl">
-        ${btagH(l.type)}
-        ${l.featured ? '<span class="badge badge-feat"><i class="ti ti-star" aria-hidden="true"></i>Destaque</span>' : ''}
-      </div>
+      ${l.featured ? '<div class="card-badges-tl"><span class="badge badge-feat"><i class="ti ti-star" aria-hidden="true"></i>Destaque</span></div>' : ''}
       <button class="hrt ${isFav?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(l.id)}',this)" onkeydown="event.stopPropagation()" aria-label="${isFav?'Remover dos salvos':'Salvar imóvel'}" aria-pressed="${isFav}">
         <i class="ti ${isFav?'ti-heart-filled':'ti-heart'}" aria-hidden="true"></i>
       </button>
     </div>
     <div class="card-body">
-      <div class="card-price-row">
-        <div class="card-price">${fmt(l.price, isRent)}</div>
-        <span class="card-purpose">${isRent ? 'Aluguel' : 'Venda'}</span>
-      </div>
+      <div class="card-kind">${isRent ? 'Aluguel' : 'Venda'} · ${TL_MAP[l.type] || 'Imóvel'}</div>
+      <div class="card-price">${fmt(l.price, isRent)}</div>
       <h3 class="card-title">${title}</h3>
       ${loc ? `<div class="card-loc"><i class="ti ti-map-pin" aria-hidden="true"></i>${loc}</div>` : ''}
-      ${attrs ? `<div class="card-attrs">${attrs}</div>` : ''}
+      ${attrsIconsH(l) || (attrs ? `<div class="card-attrs">${attrs}</div>` : '')}
       <div class="card-foot">
         <span>${pub}</span>
         <span class="card-cta">Ver imóvel <i class="ti ti-arrow-right" aria-hidden="true"></i></span>
@@ -3853,6 +3972,11 @@ function dismissReturnBanner(){
 }
 
 /* ─────────────── HERO COPY DINÂMICO ─────────────── */
+function setSboxPurpose(btn, v){
+  document.getElementById('searchPurpose').value = v;
+  btn.parentElement.querySelectorAll('button').forEach(b => { const on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+}
+
 function setupHeroCopy(){
   const h = document.getElementById('heroHeadline');
   const sub = document.getElementById('heroSub');
@@ -3861,11 +3985,11 @@ function setupHeroCopy(){
   const userName = (S.user && S.user.name) || localStorage.getItem('kaza_user_name');
 
   if(radarActive && userName){
-    h.innerHTML = `Bem-vindo de volta, <em>${userName.split(' ')[0]}</em>.`;
-    sub.textContent = 'Seu Radar encontrou 2 novos imóveis compatíveis nesta semana.';
+    h.innerHTML = `Bem-vindo de volta, <em>${esc(userName.split(' ')[0])}</em>.`;
+    sub.textContent = 'Seu Radar está ativo. Avisamos você quando surgir um imóvel compatível.';
   } else if(savedCount > 0){
     h.innerHTML = `Continue de onde parou.<br>Você tem <em>${savedCount} ${savedCount===1?'imóvel salvo':'imóveis salvos'}</em>.`;
-    sub.textContent = 'Veja seus favoritos, compare preços e ative o Radar para novos matches.';
+    sub.textContent = 'Veja seus imóveis salvos ou ative o Radar para ser avisado de novos anúncios.';
   }
 
   // Update navbar login button
@@ -3979,6 +4103,7 @@ function doSearch(){
     S.f.minP = minP || 0;
     S.f.maxP = maxP && maxP < F_MAXP ? maxP : F_MAXP;
   }
+  const st = document.getElementById('searchType'); if(st) st.value = 'all';
   go('listings');
 }
 
