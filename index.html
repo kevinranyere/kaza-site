@@ -1194,10 +1194,31 @@ footer.kz-footer{
   font-size:var(--t2);font-weight:500;
   z-index:9999;opacity:0;pointer-events:none;
   transition:all .3s cubic-bezier(.34,1.56,.64,1);
-  max-width:90vw;
+  width:max-content;max-width:90vw;
   box-shadow:0 8px 24px rgba(0,0,0,.2);
 }
 #kz-toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+#kz-toast .toast-act{background:rgba(255,255,255,.2);border:0;color:#fff;font:inherit;font-weight:700;padding:6px 12px;border-radius:6px;margin-left:var(--s2);cursor:pointer;min-height:32px;white-space:nowrap}
+#kz-toast .toast-act:hover,#kz-toast .toast-act:focus-visible{background:rgba(255,255,255,.32);outline:none}
+
+/* ── Microinterações (desligadas com prefers-reduced-motion) ── */
+.hrt.burst::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:2px solid #e0245e;pointer-events:none;animation:hrtRing .5s ease-out forwards}
+@keyframes hrtRing{from{transform:scale(.7);opacity:.9}to{transform:scale(1.6);opacity:0}}
+#detailFavBtn.pop i,#stickyFavBtn.pop i{display:inline-block;animation:heartPop .35s ease}
+.fav-badge.bump,.bn-fav-badge.bump{animation:badgeBump .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes badgeBump{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+.listings-grid>.card,.favoritos-grid>.card,.featured-grid>.card{animation:cardIn .4s ease backwards}
+.listings-grid>.card:nth-child(2),.favoritos-grid>.card:nth-child(2),.featured-grid>.card:nth-child(2){animation-delay:.04s}
+.listings-grid>.card:nth-child(3),.favoritos-grid>.card:nth-child(3),.featured-grid>.card:nth-child(3){animation-delay:.08s}
+.listings-grid>.card:nth-child(4),.favoritos-grid>.card:nth-child(4),.featured-grid>.card:nth-child(4){animation-delay:.12s}
+.listings-grid>.card:nth-child(5),.favoritos-grid>.card:nth-child(5){animation-delay:.16s}
+.listings-grid>.card:nth-child(n+6),.favoritos-grid>.card:nth-child(n+6){animation-delay:.2s}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .hrt.burst::after,#detailFavBtn.pop i,#stickyFavBtn.pop i,.fav-badge.bump,.bn-fav-badge.bump,
+  .listings-grid>.card,.favoritos-grid>.card,.featured-grid>.card{animation:none!important}
+  #kz-toast{transition:opacity .2s!important}
+}
 #kz-toast.success{background:var(--ok)}
 #kz-toast.error{background:var(--err)}
 #kz-toast.info{background:#1565c0}
@@ -3622,14 +3643,29 @@ function isReturningUser(){
 }
 
 /* ─────────────── TOAST ─────────────── */
-function showToast(msg, type){
+// action opcional: { label:'Ver salvos', run: () => go('favoritos') }
+function showToast(msg, type, action){
   const t = document.getElementById('kz-toast');
   t.className = type || '';
   t.textContent = msg;
+  if(action && action.label){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'toast-act'; b.textContent = action.label;
+    b.onclick = () => { t.classList.remove('show'); action.run && action.run(); };
+    t.appendChild(b);
+  }
   requestAnimationFrame(() => t.classList.add('show', type || ''));
   clearTimeout(t._h);
-  t._h = setTimeout(() => t.classList.remove('show'), 2600);
+  t._h = setTimeout(() => t.classList.remove('show'), action ? 4200 : 2600);
 }
+
+// Reinicia uma animação de classe (permite repetir o efeito a cada clique)
+function replayAnim(el, cls, ms){
+  if(!el) return;
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  clearTimeout(el['_' + cls]); el['_' + cls] = setTimeout(() => el.classList.remove(cls), ms || 500);
+}
+const FAV_TOAST_ACTION = { label:'Ver salvos', run: () => go('favoritos') };
 
 /* ─────────────── RENDER: FEATURED CARDS ─────────────── */
 function btagH(type){
@@ -3985,18 +4021,21 @@ function toggleFav(id, el){
     el.setAttribute('aria-pressed', String(!!S.saved[id]));
     const icon = el.querySelector('i');
     icon.className = 'ti ' + (S.saved[id] ? 'ti-heart-filled' : 'ti-heart');
+    if(S.saved[id]) replayAnim(el, 'burst', 520);
   }
   updateFavBadges();
-  showToast(S.saved[id] ? 'Favorito adicionado!' : 'Favorito removido', S.saved[id] ? 'success' : 'default');
+  showToast(S.saved[id] ? 'Imóvel salvo' : 'Removido dos salvos', S.saved[id] ? 'success' : 'default', S.saved[id] && S.page !== 'favoritos' ? FAV_TOAST_ACTION : null);
 }
 
 function updateFavBadges(){
   const count = Object.keys(S.saved).length;
+  const grew = count > (S._favCount ?? count);
+  S._favCount = count;
   const nav = document.getElementById('favBadgeNav');
   const bot = document.getElementById('bnFavBadge');
   [nav, bot].forEach(el => {
     if(!el) return;
-    if(count){ el.textContent = count; el.hidden = false; }
+    if(count){ el.textContent = count; el.hidden = false; if(grew) replayAnim(el, 'bump', 480); }
     else el.hidden = true;
   });
 }
@@ -5092,10 +5131,12 @@ function toggleFavDetail(id){
     btn.classList.toggle('active', isFav);
     const icon = btn.querySelector('i');
     if(icon) icon.className = 'ti '+(isFav?'ti-heart-filled':'ti-heart');
+    if(isFav) replayAnim(btn, 'pop', 400);
+    btn.setAttribute('aria-label', isFav ? 'Remover dos salvos' : 'Salvar imóvel');
     // update text if present
     btn.childNodes.forEach(n => { if(n.nodeType===3 && n.textContent.trim()) n.textContent = isFav?'Salvo':'Salvar'; });
   });
-  showToast(isFav?'Imóvel salvo!':'Removido dos salvos', isFav?'success':'default');
+  showToast(isFav?'Imóvel salvo':'Removido dos salvos', isFav?'success':'default', isFav ? FAV_TOAST_ACTION : null);
 }
 
 function toggleDesc(){
