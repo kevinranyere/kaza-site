@@ -3058,7 +3058,7 @@ h1,h2,h3{text-wrap:balance}
 .anc-prof-btns span{font-size:var(--t1);font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid var(--t);color:var(--t);display:inline-flex;align-items:center;gap:4px}
 .anc-prof-btns .w{background:var(--wa);border-color:var(--wa);color:#fff}
 .anc-prof-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
-.anc-prof-cards i{display:block;aspect-ratio:4/3;border-radius:10px;background:linear-gradient(135deg,#d9cdb8,#efe7da)}
+.anc-prof-cards img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--a)}
 .anc-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin-bottom:var(--s4)}
 .anc-kpis b{display:block;font-size:var(--t5);color:var(--ch);font-variant-numeric:tabular-nums}
 .anc-kpis small{font-size:var(--t1);color:var(--cz)}
@@ -3076,6 +3076,38 @@ h1,h2,h3{text-wrap:balance}
 .anc-faq summary i{color:var(--t);transition:transform .2s}
 .anc-faq details[open] summary i{transform:rotate(180deg)}
 .anc-faq details p{margin:0 0 var(--s4);font-size:var(--t2);color:var(--cz);line-height:1.65}
+/* fundos alternados e fotos */
+.anc-hero{padding:var(--s7) 0 var(--s8)}
+.anc-hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:var(--s7);align-items:center}
+.anc-mosaic{margin:0;display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr;gap:var(--s3);height:clamp(360px,42vw,520px);position:relative}
+.anc-mosaic img{width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;box-shadow:0 24px 48px -28px rgba(30,58,47,.45)}
+.anc-mosaic .m1{grid-row:1/3}
+.anc-mosaic figcaption{position:absolute;right:10px;bottom:10px;font-size:var(--t0);color:#fff;background:rgba(26,26,26,.6);padding:3px 8px;border-radius:999px}
+.anc-white{background:#fff;padding:var(--s8) 0}
+.anc-cream{background:var(--a);padding:var(--s8) 0}
+.anc-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4);margin-bottom:var(--s5)}
+.anc-type{background:#fff;border-radius:20px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.anc-type img{width:100%;aspect-ratio:10/7;height:auto;object-fit:cover;display:block}
+.anc-type-body{padding:var(--s4) var(--s5) var(--s5)}
+.anc-type h3{font-family:var(--fd);font-size:var(--t5);color:var(--ch);margin:0 0 var(--s2)}
+.anc-type p{font-size:var(--t2);color:var(--cz);line-height:1.6;margin:0}
+.anc-feats .crt-card{background:#fff}
+.anc-dark{background:var(--v);padding:var(--s8) 0}
+.anc-dark .label-caps{color:var(--tl)}
+.anc-dark .anc-head h2,.anc-dark .crt-step h3{color:#fff}
+.anc-dark .crt-step p{color:rgba(255,255,255,.8)}
+.anc-dark .crt-step-n{background:#fff;color:var(--v)}
+.anc-dark .crt-steps::before{background:rgba(255,255,255,.2)}
+.anc-cta-photo{background:linear-gradient(rgba(18,38,30,.82),rgba(18,38,30,.9)),url(/img/anuncie-pivo-aereo.webp) center/cover;padding:var(--s9,96px) 0}
+@media(max-width:900px){
+  .anc-hero-grid{grid-template-columns:minmax(0,1fr);gap:var(--s5)}
+  .anc-mosaic{height:auto;grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+  .anc-mosaic .m1{grid-row:auto;grid-column:1/3;aspect-ratio:16/9;height:auto}
+  .anc-mosaic .m2,.anc-mosaic .m3{aspect-ratio:1/1;height:auto}
+  .anc-types{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){.anc-hero{padding-top:var(--s4)}.anc-mosaic{order:-1;grid-template-columns:1fr}.anc-mosaic .m1{grid-column:1;aspect-ratio:16/10}.anc-mosaic .m2,.anc-mosaic .m3{display:none}}
+@media(min-width:601px) and (max-width:900px){.anc-types{grid-template-columns:repeat(3,minmax(0,1fr))}.anc-type-body{padding:var(--s3) var(--s4) var(--s4)}}
 .anc-btn-light{background:#fff;color:var(--v);border:1.5px solid #fff}
 .anc-btn-light:hover{background:var(--a)}
 @media(max-width:860px){.anc-show{grid-template-columns:minmax(0,1fr);gap:var(--s5);margin-bottom:var(--s7)}.anc-show-rev .anc-show-txt{order:0}}
@@ -4830,8 +4862,9 @@ function renderStaticPage(key){
         ['Tenho muitos imóveis. Vocês ajudam?','Escreva para kazaimoveis.admin@gmail.com contando quantos imóveis tem. A equipe responde com a melhor forma de cadastrar.'],
       ];
       return `
-      <section class="crt-hero">
-        <div class="cnt">
+      <section class="crt-hero anc-hero">
+        <div class="cnt anc-hero-grid">
+          <div class="anc-hero-txt">
           <div class="crt-tag">Para corretores, imobiliárias e proprietários</div>
           <h1 class="crt-h1">Seus imóveis na vitrine do <em>Oeste Baiano</em>.</h1>
           <p class="crt-sub">Anuncie grátis casas, fazendas e lotes de Barreiras, LEM, São Desidério e região. O interessado fala direto no seu WhatsApp, você ganha uma página com todos os seus anúncios e acompanha os números de cada um.</p>
@@ -4845,10 +4878,17 @@ function renderStaticPage(key){
             <li><i class="ti ti-circle-check" aria-hidden="true"></i>Sem comissão sobre vendas</li>
             <li><i class="ti ti-circle-check" aria-hidden="true"></i>Contato direto, sem intermediário</li>
           </ul>
+          </div>
+          <figure class="anc-mosaic">
+            <img class="m1" src="/img/anuncie-pivo-por-do-sol.webp" width="1200" height="1500" alt="Pivô de irrigação em lavoura ao pôr do sol" decoding="async" fetchpriority="high">
+            <img class="m2" src="/img/anuncie-casa.webp" width="800" height="800" alt="Fachada de casa moderna com jardim" decoding="async">
+            <img class="m3" src="/img/anuncie-chaves.webp" width="800" height="800" alt="Corretora entregando as chaves a um casal" decoding="async">
+            <figcaption>Fotos ilustrativas</figcaption>
+          </figure>
         </div>
       </section>
 
-      <section class="sec" style="padding-top:var(--s7)">
+      <section class="sec anc-white">
         <div class="cnt">
           <div class="anc-head">
             <div class="label-caps">O que você ganha</div>
@@ -4868,7 +4908,7 @@ function renderStaticPage(key){
                 <div><div class="anc-prof-k">Imobiliária</div><div class="anc-prof-n">Sua Imobiliária</div><div class="anc-prof-m">CRECI-BA 0000-J · Barreiras</div></div>
               </div>
               <div class="anc-prof-btns"><span class="w"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>WhatsApp</span><span>Compartilhar</span></div>
-              <div class="anc-prof-cards" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="anc-prof-cards" aria-hidden="true">${['anuncie-rural','anuncie-casas','anuncie-lotes'].map(i=>`<img src="/img/${i}.webp" alt="" loading="lazy" decoding="async">`).join('')}</div>
               <figcaption>Ilustração</figcaption>
             </figure>
           </div>
@@ -4889,17 +4929,25 @@ function renderStaticPage(key){
         </div>
       </section>
 
-      <section class="sec" style="background:#fff;padding:var(--s7) 0">
+      <section class="sec anc-cream">
         <div class="cnt">
           <div class="anc-head">
             <div class="label-caps">Feito para a região</div>
             <h2>Do lote na cidade à fazenda de soja</h2>
           </div>
-          <div class="crt-grid">
+          <div class="anc-types">
             ${[
-              ['ti-plant-2','Imóveis rurais','Fazendas com área em hectares e cultura principal (soja, algodão, milho, pecuária), do jeito que o comprador do Oeste procura.'],
-              ['ti-map-2','Lotes e loteamentos','Lotes com metragem e bairro, para quem quer construir em Barreiras, LEM e nas cidades vizinhas.'],
-              ['ti-home','Casas e apartamentos','Venda e aluguel com quartos, área e localização no mapa.'],
+              ['anuncie-rural','Pivô de irrigação sobre lavoura verde','Imóveis rurais','Fazendas com área em hectares e cultura principal (soja, algodão, milho, pecuária), do jeito que o comprador do Oeste procura.'],
+              ['anuncie-lotes','Vista aérea de loteamento residencial','Lotes e loteamentos','Lotes com metragem e bairro, para quem quer construir em Barreiras, LEM e nas cidades vizinhas.'],
+              ['anuncie-casas','Fachada de prédio residencial com varandas','Casas e apartamentos','Venda e aluguel com quartos, área e localização no mapa.'],
+            ].map(([img,alt,t,d])=>`
+              <article class="anc-type">
+                <img src="/img/${img}.webp" width="800" height="560" alt="${alt}" loading="lazy" decoding="async">
+                <div class="anc-type-body"><h3>${t}</h3><p>${d}</p></div>
+              </article>`).join('')}
+          </div>
+          <div class="crt-grid anc-feats">
+            ${[
               ['ti-radar','KAZA Radar','Compradores cadastram o que procuram. Quando um imóvel combina com o pedido, a equipe avisa a pessoa.'],
               ['ti-circle-dashed','KAZA Stories','Grave um vídeo curto do imóvel e apareça no topo da página inicial.'],
               ['ti-star','Destaque opcional','Seu anúncio no topo das buscas e na página inicial, a partir de R$ 9,90 por 7 dias.'],
@@ -4914,7 +4962,7 @@ function renderStaticPage(key){
         </div>
       </section>
 
-      <section class="sec" style="padding:var(--s7) 0">
+      <section class="sec anc-dark">
         <div class="cnt">
           <div class="anc-head">
             <div class="label-caps">Simples assim</div>
@@ -4936,7 +4984,7 @@ function renderStaticPage(key){
         </div>
       </section>
 
-      <section class="sec" style="background:#fff;padding:var(--s7) 0">
+      <section class="sec anc-white">
         <div class="cnt anc-faq-wrap">
           <div class="anc-head">
             <div class="label-caps">Perguntas frequentes</div>
@@ -4948,9 +4996,9 @@ function renderStaticPage(key){
         </div>
       </section>
 
-      <section class="crt-cta">
+      <section class="crt-cta anc-cta-photo">
         <div class="cnt" style="text-align:center">
-          <h2 style="font-family:var(--fd);font-size:clamp(1.5rem,2.5vw,2rem);color:#fff;letter-spacing:-.02em;margin-bottom:var(--s4)">Pronto para anunciar no Oeste Baiano?</h2>
+          <h2 style="font-family:var(--fd);font-size:clamp(1.6rem,3vw,2.4rem);color:#fff;letter-spacing:-.02em;margin-bottom:var(--s4)">Pronto para anunciar no Oeste Baiano?</h2>
           <p style="color:rgba(255,255,255,.75);max-width:480px;margin:0 auto var(--s5)">Crie sua conta grátis e publique seu primeiro imóvel hoje.</p>
           <div class="anc-ctas" style="justify-content:center">
             <button class="btn btn-primary btn-lg" onclick="startProSignup('broker')"><i class="ti ti-id-badge-2" aria-hidden="true"></i>Sou corretor</button>
