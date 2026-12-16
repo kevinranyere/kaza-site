@@ -2604,6 +2604,35 @@ select.rdr-fi{appearance:auto}
 .painel-nav-item.active{color:#fff;border-bottom-color:var(--tl)}
 .painel-nav-item i{font-size:15px}
 
+/* ── Etapa 7: últimos 7 dias no painel ── */
+.wk{background:#fff;border:1px solid var(--line);border-radius:18px;padding:var(--s5);margin:0 0 var(--s6)}
+.wk-head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s4)}
+.wk-title{font-size:var(--t3);font-weight:700;color:var(--ch)}
+.wk-sub{font-size:var(--t1);color:var(--cz)}
+.wk-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3);margin-bottom:var(--s5)}
+.wk-kpi-n{font-size:var(--t5);font-weight:700;color:var(--ch);line-height:1.1;font-variant-numeric:tabular-nums}
+.wk-kpi-l{font-size:var(--t1);color:var(--cz);margin-top:2px}
+.wk-chart{position:relative}
+.wk-cap{font-size:var(--t1);font-weight:600;color:var(--cz);margin-bottom:var(--s2)}
+.wk-plot{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;height:140px;border-bottom:1px solid var(--line)}
+.wk-col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:none;border:0;padding:0 2px;cursor:default;font:inherit;border-radius:6px 6px 0 0}
+.wk-col:hover,.wk-col:focus-visible{background:rgba(30,58,47,.05);outline:none}
+.wk-col:focus-visible{box-shadow:inset 0 0 0 2px var(--v)}
+.wk-val{font-size:var(--t0);font-weight:600;color:var(--ch);margin-bottom:3px;font-variant-numeric:tabular-nums}
+.wk-bar{width:100%;max-width:28px;background:var(--v);border-radius:4px 4px 0 0;min-height:0}
+.wk-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:var(--s2)}
+.wk-day{text-align:center;font-size:var(--t0);color:var(--cz);line-height:1.3}
+.wk-day b{display:block;font-weight:600;color:var(--ch)}
+.wk-tip{position:absolute;top:0;z-index:2;background:var(--ch);color:#fff;font-size:var(--t1);line-height:1.45;padding:8px 10px;border-radius:8px;pointer-events:none;white-space:nowrap;transform:translateX(-50%);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.wk-tip[hidden]{display:none}
+.wk-note{font-size:var(--t1);color:var(--cz);margin-top:var(--s3);line-height:1.5}
+.wk-more{margin-top:var(--s4);font-size:var(--t1)}
+.wk-more summary{cursor:pointer;color:var(--t);font-weight:600;min-height:36px;display:flex;align-items:center}
+.wk-table{width:100%;border-collapse:collapse;margin-top:var(--s2);font-variant-numeric:tabular-nums}
+.wk-table th,.wk-table td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;color:var(--ch)}
+.wk-table th:first-child,.wk-table td:first-child{text-align:left}
+.wk-table th{font-weight:600;color:var(--cz)}
+@media(max-width:480px){.wk{padding:var(--s4)}.wk-kpi-n{font-size:var(--t4)}}
 .painel-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s4);margin:var(--s6) 0}
 .painel-stat{background:#fff;border-radius:var(--r-lg);padding:var(--s4) var(--s4);border:1px solid rgba(30,58,47,.07);transition:all .15s}
 .painel-stat:hover{box-shadow:var(--sh-sm)}
@@ -3437,6 +3466,10 @@ let L_STATE = 'loading';
 function esc(v){
   return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+// Endereço de imagem seguro: só https, sem aspas/espaços (senão, vazio)
+function safeUrl(u){ return /^https:\/\/[^\s"'<>`]+$/i.test(String(u||'')) ? String(u) : ''; }
+// Texto usado como argumento JS dentro de onclick="fn('...')"
+function jsq(v){ return esc(String(v ?? '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' ')); }
 
 /* Carregar listings da API */
 async function loadListingsFromAPI(){
@@ -4401,6 +4434,12 @@ function route(){
 /* ═══════════════════════════════════════
    DETAIL PAGE
 ═══════════════════════════════════════ */
+// Registra só que houve um clique no WhatsApp (para o painel do anunciante). Sem dados pessoais.
+function trackWa(id){
+  try{ fetch(`${API_BASE}/listings/${encodeURIComponent(id)}/whatsapp`, { method:'POST', keepalive:true, mode:'cors',
+    headers: S.token ? { Authorization:'Bearer '+S.token } : {} }).catch(()=>{}); }catch(_){}
+}
+
 function buildWaLink(l){
   const price = fmt(l.price, l.purpose==='rent');
   const url   = `${location.origin}/#detail-${l.id}`;
@@ -4865,7 +4904,7 @@ function renderDetailPg(id){
         </button>
       </div>
       <div class="cnt detail-media">
-      <div class="detail-gallery" id="detailGallery" data-imgs='${JSON.stringify(imgs)}' data-cur="0">
+      <div class="detail-gallery" id="detailGallery" data-imgs="${esc(JSON.stringify(imgs))}" data-cur="0">
         ${imgs.length ? `<img class="gallery-main-img" id="galleryMain" src="${esc(imgs[0])}" alt="${esc(l.title)}" loading="eager" fetchpriority="high">
         <div class="gallery-overlay" aria-hidden="true"></div>
         <span class="gallery-counter" id="galleryCounter" aria-live="polite">1 / ${imgs.length}</span>
@@ -4917,7 +4956,7 @@ function renderDetailPg(id){
             ${(l.description||'').length > 280 ? `<button class="action-pill" style="margin-bottom:var(--s5)" onclick="toggleDesc()" id="descToggle"><i class="ti ti-chevron-down" aria-hidden="true"></i>Ver descrição completa</button>` : '<div style="margin-bottom:var(--s5)"></div>'}
             <h2 class="detail-sec-title">Ficha técnica</h2>
             <table class="detail-info-table" aria-label="Informações do imóvel">
-              <tbody>${info.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</tbody>
+              <tbody>${info.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody>
             </table>
             <h2 class="detail-sec-title">Localização</h2>
             <div class="detail-map-wrap" id="detailMapWrap">
@@ -4966,14 +5005,14 @@ function renderDetailPg(id){
   stickyBar.innerHTML = `
     <div class="sticky-price">
       <div class="sticky-price-main">${price}</div>
-      <div class="sticky-price-sub">${ppm2?'R$ '+ppm2.toLocaleString('pt-BR')+'/m²':l.city}</div>
+      <div class="sticky-price-sub">${ppm2?'R$ '+ppm2.toLocaleString('pt-BR')+'/m²':esc(l.city)}</div>
     </div>
     <div class="sticky-btns">
       <button class="btn btn-outline btn-md ${isFav?'active':''}" id="stickyFavBtn" onclick="toggleFavDetail('${l.id}')" aria-label="${isFav?'Remover dos salvos':'Salvar imóvel'}">
         <i class="ti ${isFav?'ti-heart-filled':'ti-heart'}" aria-hidden="true"></i>
       </button>
       ${hasWa
-        ? `<a class="btn btn-whatsapp btn-md" href="${esc(buildWaLink(l))}" target="_blank" rel="noopener" aria-label="Contato via WhatsApp"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>WhatsApp</a>`
+        ? `<a class="btn btn-whatsapp btn-md" href="${esc(buildWaLink(l))}" target="_blank" rel="noopener" onclick="trackWa('${jsq(l.id)}')" aria-label="Contato via WhatsApp"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>WhatsApp</a>`
         : `<button class="btn btn-primary btn-md" onclick="const f=document.getElementById('cf_name_${l.id}');f.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>f.focus({preventScroll:true}),400)"><i class="ti ti-send" aria-hidden="true"></i>Tenho interesse</button>`}
     </div>
   `;
@@ -5142,6 +5181,8 @@ function openShare(lid){
   if(!l) return;
   const url = window.location.origin + window.location.pathname + '#detail-' + l.id;
   const price = fmt(l.price, l.purpose==='rent');
+  // encodeURIComponent não codifica ' — sem isso um título com apóstrofo quebraria o onclick
+  const encodeURIComponent = v => window.encodeURIComponent(v).replace(/'/g,'%27');
   const waMsg   = encodeURIComponent(`🏡 *${l.title}*\n💰 ${price}\n📍 ${l.neigh}, ${l.city} — BA\n\nVer no KAZA Imóveis: ${url}`);
   const tgText  = encodeURIComponent(`🏡 ${l.title} — ${price} · ${l.neigh}, ${l.city} BA`);
   const encUrl  = encodeURIComponent(url);
@@ -5155,7 +5196,7 @@ function openShare(lid){
     <div class="share-sheet" onclick="event.stopPropagation()">
       <div class="share-handle"></div>
       <div class="share-sheet-title">Compartilhar imóvel</div>
-      <div class="share-sheet-sub">${l.title} · ${l.neigh}</div>
+      <div class="share-sheet-sub">${esc(l.title)} · ${esc(l.neigh)}</div>
       <div class="share-grid">
         <button class="share-item" onclick="window.open('https://wa.me/?text=${waMsg}','_blank');document.querySelector('.share-overlay').remove()">
           <div class="share-ico" style="background:#dcfce7"><i class="ti ti-brand-whatsapp" style="color:#16a34a" aria-hidden="true"></i></div>
@@ -5517,7 +5558,7 @@ async function submitRadar(){
         <i class="ti ti-search" aria-hidden="true"></i>Ver imóveis compatíveis
       </button>
       
-      ${matches.length?`<div style="margin-top:var(--s5);text-align:left;border-top:1px solid rgba(30,58,47,.08);padding-top:var(--s4)"><div style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--cz);margin-bottom:var(--s3)">Compatíveis agora</div><div style="display:flex;flex-direction:column;gap:var(--s2)">${matches.map(l=>`<a onclick="go('detail-${l.id}')" style="display:flex;align-items:center;gap:var(--s3);padding:var(--s3);border-radius:var(--r-md);background:var(--a);cursor:pointer"><img src="${l.img}" style="width:48px;height:36px;object-fit:cover;border-radius:6px;flex-shrink:0" alt="${l.title}"><div><div style="font-size:var(--t2);font-weight:600;color:var(--ch)">${l.title}</div><div style="font-size:var(--t1);color:var(--t)">${fmt(l.price,l.purpose==='rent')}</div></div></a>`).join('')}</div></div>`:''}
+      ${matches.length?`<div style="margin-top:var(--s5);text-align:left;border-top:1px solid rgba(30,58,47,.08);padding-top:var(--s4)"><div style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--cz);margin-bottom:var(--s3)">Compatíveis agora</div><div style="display:flex;flex-direction:column;gap:var(--s2)">${matches.map(l=>`<a onclick="go('detail-${jsq(l.id)}')" style="display:flex;align-items:center;gap:var(--s3);padding:var(--s3);border-radius:var(--r-md);background:var(--a);cursor:pointer"><img src="${esc(safeUrl(l.img))}" style="width:48px;height:36px;object-fit:cover;border-radius:6px;flex-shrink:0" alt="${esc(l.title)}"><div><div style="font-size:var(--t2);font-weight:600;color:var(--ch)">${esc(l.title)}</div><div style="font-size:var(--t1);color:var(--t)">${fmt(l.price,l.purpose==='rent')}</div></div></a>`).join('')}</div></div>`:''}
     </div>
   `;
   const dot = document.getElementById('bnRadarDot');
@@ -6033,10 +6074,10 @@ async function initListingMap(res){
 
       const popContent = `
         <div class="map-pop" onclick="openDetail('${l.id}')" style="cursor:pointer;min-width:200px">
-          ${l.img ? `<img src="${l.img}" alt="${l.title}" style="width:100%;height:110px;object-fit:cover;border-radius:6px;margin-bottom:8px" onerror="this.style.display='none'">` : ''}
-          <div style="font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:3px;line-height:1.3">${l.title}</div>
+          ${safeUrl(l.img) ? `<img src="${esc(safeUrl(l.img))}" alt="${esc(l.title)}" style="width:100%;height:110px;object-fit:cover;border-radius:6px;margin-bottom:8px" onerror="this.style.display='none'">` : ''}
+          <div style="font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:3px;line-height:1.3">${esc(l.title)}</div>
           <div style="font-size:14px;font-weight:700;color:var(--t);margin-bottom:4px">${fmt(l.price, l.purpose==='rent') || 'Consultar'}</div>
-          <div style="font-size:11px;color:var(--cz);margin-bottom:8px"><i class="ti ti-map-pin" style="font-size:10px"></i> ${[l.neigh, l.city].filter(Boolean).join(' · ')}</div>
+          <div style="font-size:11px;color:var(--cz);margin-bottom:8px"><i class="ti ti-map-pin" style="font-size:10px"></i> ${[l.neigh, l.city].filter(Boolean).map(esc).join(' · ')}</div>
           ${l._approx ? '<div style="font-size:var(--t0);color:var(--warn);margin-bottom:6px">📍 Localização aproximada</div>' : ''}
           <div style="font-size:12px;font-weight:600;color:var(--t)">Ver imóvel →</div>
         </div>`;
@@ -6423,10 +6464,10 @@ function wizStep5(){
   return '<div class="wiz-title">Revisar e publicar</div>'
     +'<div class="wiz-sub">Confira os dados antes de publicar seu anúncio.</div>'
     +'<div style="background:var(--a);border-radius:var(--r-lg);padding:var(--s5);margin-bottom:var(--s4)">'
-    +'<div style="font-size:var(--t2);font-weight:700;color:var(--ch);margin-bottom:var(--s3)">'+(d.title||'Sem título')+'</div>'
+    +'<div style="font-size:var(--t2);font-weight:700;color:var(--ch);margin-bottom:var(--s3)">'+esc(d.title||'Sem título')+'</div>'
     +'<div style="display:flex;flex-wrap:wrap;gap:var(--s4);font-size:var(--t2);color:var(--cz)">'
     +'<span><strong style="color:var(--t)">'+price+'</strong></span>'
-    +'<span>'+(d.neigh||'—')+', '+(d.city||'—')+'</span>'
+    +'<span>'+esc(d.neigh||'—')+', '+esc(d.city||'—')+'</span>'
     +(d.area?'<span>'+(d.area)+' '+(d.type==='rural'?'ha':'m²')+'</span>':'')
     +(d.beds?'<span>'+d.beds+' quartos</span>':'')
     +'</div></div>'
@@ -6494,7 +6535,7 @@ function triggerAvatarUpload(){
         showToast('Foto atualizada ✓','success');
         // Update painel avatar too
         const pa = document.getElementById('painelAvatarMain');
-        if(pa) pa.innerHTML = `<img src="${data.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+        if(pa) pa.innerHTML = `<img src="${esc(safeUrl(data.avatar_url))}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
       }
     } catch(e){ showToast('Erro ao salvar foto','error'); }
   };
@@ -6787,8 +6828,8 @@ async function renderPainelPg(tab){
     : '';
 
   const avatarHtml = avatarUrl
-    ? `<img src="${avatarUrl}" alt="${userName}">`
-    : initials;
+    ? `<img src="${esc(safeUrl(avatarUrl))}" alt="${esc(userName)}">`
+    : esc(initials);
 
   // Header + tabs — always rendered
   root.innerHTML = `<div class="page-enter">
@@ -6798,11 +6839,11 @@ async function renderPainelPg(tab){
           <div style="display:flex;align-items:center;gap:var(--s4)">
             <div class="painel-avatar">${avatarHtml}</div>
             <div>
-              <div class="painel-greeting">Olá, ${userName.split(' ')[0]}!${typeBadge}</div>
+              <div class="painel-greeting">Olá, ${esc(userName.split(' ')[0])}!${typeBadge}</div>
               <div class="painel-greeting-sub" id="painelSubGreeting">Seu painel de anunciante</div>
             </div>
           </div>
-          <div style="display:flex;gap:var(--s2)">
+          <div style="display:flex;flex-wrap:wrap;gap:var(--s2)">
             <button class="btn btn-outline btn-md" onclick="openStoryUploadModal()" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff"><i class="ti ti-video-plus"></i><span class="btn-label">Story</span></button>
             <button class="btn btn-primary btn-md" onclick="go('anunciar')"><i class="ti ti-plus"></i><span class="btn-label">Novo anúncio</span></button>
             <button class="btn btn-md" onclick="doLogout()" title="Sair" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:rgba(255,255,255,.7);padding:10px 14px"><i class="ti ti-logout"></i><span style="margin-left:4px">Sair</span></button>
@@ -6881,6 +6922,7 @@ async function renderPainelListings(){
   body.innerHTML = '<div class="painel-stats" id="painelStats">'
     +Array(4).fill('<div class="painel-stat"><div class="skeleton" style="height:32px;width:60px;margin-bottom:8px;border-radius:6px"></div><div class="skeleton" style="height:12px;width:80px;border-radius:4px"></div></div>').join('')
     +'</div>'
+    +'<div id="painelWeek"></div>'
     +'<div id="painelListingsSection">'
     +Array(2).fill(`<div class="painel-listing-row" style="cursor:default">
       <div class="plc-top">
@@ -6904,6 +6946,7 @@ async function renderPainelListings(){
       apiFetch('/me/listings'),
       apiFetch('/me/stats'),
     ]);
+    apiFetch('/me/stats/daily').then(renderWeek).catch(()=>{ const w=document.getElementById('painelWeek'); if(w) w.innerHTML=''; });
     if(listRes.status === 'fulfilled'){
       const items = listRes.value.listings || listRes.value.data || listRes.value || [];
       myListings = Array.isArray(items) ? items.map(mapListing) : [];
@@ -6958,12 +7001,12 @@ async function renderPainelListings(){
         return `
         <div class="painel-listing-row" data-listing-id="${l.id}" onclick="go('detail-${l.id}')">
           <div class="plc-top">
-            <img class="painel-listing-img" src="${l.img}" alt="${l.title}" loading="lazy" onerror="this.style.visibility='hidden'">
+            <img class="painel-listing-img" src="${esc(safeUrl(l.img))}" alt="${esc(l.title)}" loading="lazy" onerror="this.style.visibility='hidden'">
             <div class="painel-listing-info">
               <div>
-                <div class="painel-listing-title">${l.title}</div>
+                <div class="painel-listing-title">${esc(l.title)}</div>
                 <div class="painel-listing-meta">
-                  ${l.neigh||l.city ? `<span class="meta-pill"><i class="ti ti-map-pin"></i>${l.neigh||l.city}</span>` : ''}
+                  ${l.neigh||l.city ? `<span class="meta-pill"><i class="ti ti-map-pin"></i>${esc(l.neigh||l.city)}</span>` : ''}
                   <span class="meta-pill"><i class="ti ti-eye"></i>${(l.views||0).toLocaleString('pt-BR')} visitas</span>
                   ${(l.contact_count||0)>0 ? `<span class="meta-pill"><i class="ti ti-message"></i>${l.contact_count} leads</span>` : ''}
                 </div>
@@ -7023,32 +7066,32 @@ function renderPainelPerfil(){
           <div style="display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s5)">
             <div style="position:relative;flex-shrink:0">
               <div id="profAvatar" style="width:72px;height:72px;border-radius:50%;background:var(--t);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.6rem;color:#fff;overflow:hidden;cursor:pointer" onclick="triggerAvatarUpload()" title="Trocar foto">
-                ${u.avatar_url ? `<img src="${u.avatar_url}" style="width:100%;height:100%;object-fit:cover">` : (u.name||'K').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase()}
+                ${safeUrl(u.avatar_url) ? `<img src="${esc(safeUrl(u.avatar_url))}" style="width:100%;height:100%;object-fit:cover">` : esc((u.name||'K').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase())}
               </div>
               <button onclick="triggerAvatarUpload()" style="position:absolute;bottom:0;right:0;width:22px;height:22px;border-radius:50%;background:var(--v);color:#fff;border:2px solid #fff;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center" title="Trocar foto">
                 <i class="ti ti-camera"></i>
               </button>
             </div>
             <div>
-              <div style="font-weight:700;color:var(--ch);font-size:var(--t3)">${u.name||''}</div>
-              <div style="font-size:var(--t2);color:var(--cz);margin-top:2px">${u.email||''}</div>
-              ${u.creci ? `<div style="margin-top:4px"><span class="creci-badge"><i class="ti ti-rosette-discount-check"></i>${u.creci}</span></div>` : ''}
+              <div style="font-weight:700;color:var(--ch);font-size:var(--t3)">${esc(u.name||'')}</div>
+              <div style="font-size:var(--t2);color:var(--cz);margin-top:2px">${esc(u.email||'')}</div>
+              ${u.creci ? `<div style="margin-top:4px"><span class="creci-badge"><i class="ti ti-rosette-discount-check"></i>${esc(u.creci)}</span></div>` : ''}
             </div>
           </div>
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)">
             <div class="profile-field">
               <label class="profile-label">Nome completo</label>
-              <input class="login-fi" id="pf_name" type="text" value="${(u.name||'').replace(/"/g,'&quot;')}" placeholder="Seu nome">
+              <input class="login-fi" id="pf_name" type="text" value="${esc(u.name||'')}" placeholder="Seu nome">
             </div>
             <div class="profile-field">
               <label class="profile-label">WhatsApp</label>
-              <input class="login-fi" id="pf_phone" type="tel" value="${u.phone||''}" placeholder="(77) 9..." inputmode="tel">
+              <input class="login-fi" id="pf_phone" type="tel" value="${esc(u.phone||'')}" placeholder="(77) 9..." inputmode="tel">
             </div>
           </div>
           <div class="profile-field">
             <label class="profile-label">Cidade</label>
-            <input class="login-fi" id="pf_city" type="text" value="${u.city||''}" placeholder="Ex: Barreiras">
+            <input class="login-fi" id="pf_city" type="text" value="${esc(u.city||'')}" placeholder="Ex: Barreiras">
           </div>
 
           <!-- Tipo de conta -->
@@ -7074,7 +7117,7 @@ function renderPainelPerfil(){
           <div class="profile-field" id="profCreciWrap" style="${userType!=='broker'?'display:none':''}">
             <label class="profile-label">CRECI <span style="color:var(--err)">*</span></label>
             <div style="position:relative">
-              <input class="login-fi" id="pf_creci" type="text" value="${u.creci||''}" placeholder="CRECI-BA 12345" maxlength="18" oninput="formatCRECI(this)">
+              <input class="login-fi" id="pf_creci" type="text" value="${esc(u.creci||'')}" placeholder="CRECI-BA 12345" maxlength="18" oninput="formatCRECI(this)">
               <div id="profCreciStatus" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px"></div>
             </div>
           </div>
@@ -7082,7 +7125,7 @@ function renderPainelPerfil(){
           <!-- Nome imobiliária (agency) -->
           <div class="profile-field" id="profAgencyWrap" style="${userType!=='agency'?'display:none':''}">
             <label class="profile-label">Nome da imobiliária</label>
-            <input class="login-fi" id="pf_agency" type="text" value="${u.agency_name||''}" placeholder="Ex: KAZA Imóveis Ltda.">
+            <input class="login-fi" id="pf_agency" type="text" value="${esc(u.agency_name||'')}" placeholder="Ex: KAZA Imóveis Ltda.">
           </div>
 
           <div id="profDataErr" style="display:none;background:#fee2e2;color:#b91c1c;font-size:12px;padding:8px 12px;border-radius:8px;margin-top:8px"></div>
@@ -7222,7 +7265,7 @@ async function editListing(id){
       display:flex;align-items:center;justify-content:space-between">
       <div>
         <div style="font-family:var(--fd);font-size:var(--t5);font-weight:700;letter-spacing:-.015em">Editar anúncio</div>
-        <div style="font-size:var(--t1);color:var(--cz);margin-top:2px">${l.title}</div>
+        <div style="font-size:var(--t1);color:var(--cz);margin-top:2px">${esc(l.title)}</div>
       </div>
       <button onclick="document.getElementById('editListingModal').remove()"
         style="background:none;border:none;cursor:pointer;color:var(--cz);font-size:22px;line-height:1;padding:4px">×</button>
@@ -7233,7 +7276,7 @@ async function editListing(id){
 
       <div style="margin-bottom:14px">
         <label style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cz);display:block;margin-bottom:5px">Título</label>
-        <input class="login-fi" id="ef_title" type="text" value="${(l.title||'').replace(/"/g,'&quot;')}" placeholder="Ex: Casa 3 quartos no Jardins">
+        <input class="login-fi" id="ef_title" type="text" value="${esc(l.title||'')}" placeholder="Ex: Casa 3 quartos no Jardins">
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
@@ -7258,11 +7301,11 @@ async function editListing(id){
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
         <div>
           <label style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cz);display:block;margin-bottom:5px">Cidade</label>
-          <input class="login-fi" id="ef_city" type="text" value="${l.city||''}" placeholder="Ex: Barreiras">
+          <input class="login-fi" id="ef_city" type="text" value="${esc(l.city||'')}" placeholder="Ex: Barreiras">
         </div>
         <div>
           <label style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cz);display:block;margin-bottom:5px">Bairro</label>
-          <input class="login-fi" id="ef_neigh" type="text" value="${l.neigh||''}" placeholder="Ex: Jardins">
+          <input class="login-fi" id="ef_neigh" type="text" value="${esc(l.neigh||'')}" placeholder="Ex: Jardins">
         </div>
       </div>
 
@@ -7290,7 +7333,7 @@ async function editListing(id){
         <label style="font-size:var(--t1);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cz);display:block;margin-bottom:5px">Descrição</label>
         <textarea class="login-fi" id="ef_desc" rows="4"
           style="resize:vertical;min-height:90px"
-          placeholder="Descreva o imóvel...">${(l.description||'').replace(/</g,'&lt;')}</textarea>
+          placeholder="Descreva o imóvel...">${esc(l.description||'')}</textarea>
       </div>
 
       <!-- ── Fotos ── -->
@@ -7376,10 +7419,10 @@ function efRenderPhotoGrid(listingId, photos){
 
   grid.innerHTML = photos.map(p => `
     <div class="edit-photo-item ${p.is_cover?'is-cover':''}" data-photo-id="${p.id}">
-      <img src="${p.url}" alt="foto" loading="lazy" onerror="this.style.visibility='hidden'">
+      <img src="${esc(safeUrl(p.url))}" alt="foto" loading="lazy" onerror="this.style.visibility='hidden'">
       ${p.is_cover ? '<span class="edit-photo-cover-badge">Capa</span>' : ''}
       <div class="edit-photo-actions">
-        ${!p.is_cover ? `<button class="edit-photo-btn cover-btn" onclick="efSetCover('${listingId}','${p.id}')"><i class="ti ti-star"></i>Capa</button>` : ''}
+        ${!p.is_cover ? `<button class="edit-photo-btn cover-btn" onclick="efSetCover('${jsq(listingId)}','${jsq(p.id)}')"><i class="ti ti-star"></i>Capa</button>` : ''}
         <button class="edit-photo-btn del-btn" onclick="efDeletePhoto('${listingId}','${p.id}')"><i class="ti ti-trash"></i>Remover</button>
       </div>
     </div>`).join('');
@@ -7647,16 +7690,98 @@ async function loadPainelLeads(listingIds){
         +'<div style="width:36px;height:36px;border-radius:50%;background:'+(ld.is_read?'var(--a)':'rgba(30,58,47,.08)')+';display:flex;align-items:center;justify-content:center;flex-shrink:0">'
         +'<i class="ti ti-user" style="font-size:16px;color:'+(ld.is_read?'var(--cz)':'var(--v)')+'"></i></div>'
         +'<div style="flex:1;min-width:0">'
-        +'<div style="font-size:var(--t2);font-weight:600;color:var(--ch);margin-bottom:2px">'+( ld.name||'Visitante')+' '
-        +(ld.phone?'<a href="https://wa.me/'+ld.phone.replace(/\D/g,'')+'" target="_blank" style="color:var(--t);font-size:var(--t1)"><i class="ti ti-brand-whatsapp"></i> '+(ld.phone)+'</a>':'')
+        +'<div style="font-size:var(--t2);font-weight:600;color:var(--ch);margin-bottom:2px">'+esc(ld.name||'Visitante')+' '
+        +(ld.phone?'<a href="https://wa.me/'+ld.phone.replace(/\D/g,'')+'" target="_blank" style="color:var(--t);font-size:var(--t1)"><i class="ti ti-brand-whatsapp"></i> '+esc(ld.phone)+'</a>':'')
         +'</div>'
-        +'<div style="font-size:var(--t1);color:var(--cz);margin-bottom:var(--s2)">'+(ld.message||'')+'</div>'
+        +'<div style="font-size:var(--t1);color:var(--cz);margin-bottom:var(--s2)">'+esc(ld.message||'')+'</div>'
         +'<div style="font-size:var(--t1);color:var(--cz);display:flex;align-items:center;gap:var(--s3)">'
-        +'<span>'+(ld.listings?.title||'')+'</span>'
+        +'<span>'+esc(ld.listings?.title||'')+'</span>'
         +'<span>'+daysSince(ld.created_at)+'</span>'
-        +(ld.is_read?'':'<button onclick="markLeadRead(\''+ld.id+'\')" style="font-size:var(--t1);color:var(--t);background:none;border:none;cursor:pointer;padding:0">Marcar como lido</button>')
+        +(ld.is_read?'':'<button onclick="markLeadRead(\''+jsq(ld.id)+'\')" style="font-size:var(--t1);color:var(--t);background:none;border:none;cursor:pointer;padding:0">Marcar como lido</button>')
         +'</div></div></div>').join('');
   } catch(e){ return ''; }
+}
+
+/* ── Etapa 7: painel "Últimos 7 dias" ──
+   Uma série no gráfico (visualizações/dia); WhatsApp e contatos ficam nos
+   números do topo, na dica ao passar o mouse e na tabela. */
+function renderWeek(d){
+  const el = document.getElementById('painelWeek');
+  if(!el || !d || !Array.isArray(d.days)) return;
+  const days = d.days;
+  const sum = k => days.reduce((a,x)=>a+(x[k]||0),0);
+  const tv = sum('views'), tw = sum('whatsapp'), tc = sum('contacts');
+  const max = Math.max(1, ...days.map(x=>x.views||0));
+  const WD = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const lbl = iso => { const dt = new Date(iso+'T12:00:00Z'); return { wd: WD[dt.getUTCDay()], dm: iso.slice(8,10)+'/'+iso.slice(5,7) }; };
+  const pl = (n, one, many) => n.toLocaleString('pt-BR')+' '+(n===1?one:many);
+  const desc = x => `${pl(x.views||0,'visualização','visualizações')} · ${pl(x.whatsapp||0,'clique no WhatsApp','cliques no WhatsApp')} · ${pl(x.contacts||0,'contato','contatos')}`;
+  const maxIdx = days.reduce((b,x,i)=> (x.views||0) > (days[b].views||0) ? i : b, 0);
+  const todayIdx = days.length-1;
+
+  const cols = days.map((x,i)=>{
+    const v = x.views||0, h = Math.round(v/max*100), L2 = lbl(x.date);
+    const showVal = v>0 && (i===maxIdx || i===todayIdx);
+    return `<button type="button" class="wk-col" data-i="${i}" aria-label="${esc(L2.wd+' '+L2.dm+': '+desc(x))}">
+      ${showVal?`<span class="wk-val">${v.toLocaleString('pt-BR')}</span>`:''}
+      <span class="wk-bar" style="height:${v?Math.max(h,3):0}%"></span></button>`;
+  }).join('');
+  const dayLbls = days.map((x,i)=>{ const L2=lbl(x.date); return `<div class="wk-day"><b>${i===todayIdx?'Hoje':L2.wd}</b>${L2.dm}</div>`; }).join('');
+
+  const since = d.tracking_since ? new Date(d.tracking_since) : null;
+  const startedInWindow = !since || since > new Date(days[0].date+'T03:00:00Z');
+  let note = '';
+  if(tv===0 && tw===0 && tc===0)
+    note = 'Ainda não há visitas registradas nesta semana. Anúncios com fotos boas e descrição completa costumam receber mais visitas. Compartilhe o link do anúncio para começar.';
+  if(startedInWindow)
+    note += (note?' ':'') + (since
+      ? `O registro diário começou em ${since.toLocaleDateString('pt-BR')}; dias anteriores aparecem zerados. O total geral de visualizações continua no topo do painel.`
+      : 'Os números por dia passam a ser registrados a partir de agora. O total geral de visualizações continua no topo do painel.');
+
+  const rows = (d.listings||[]).filter(l=>l.views||l.whatsapp||l.contacts).sort((a,b)=>(b.views||0)-(a.views||0));
+  const byListing = rows.length ? `<details class="wk-more"><summary>Por anúncio</summary>
+    <table class="wk-table"><thead><tr><th scope="col">Anúncio</th><th scope="col">Visualizações</th><th scope="col">WhatsApp</th><th scope="col">Contatos</th></tr></thead><tbody>
+    ${rows.map(l=>`<tr><td>${esc(l.title||'Anúncio')}</td><td>${l.views||0}</td><td>${l.whatsapp||0}</td><td>${l.contacts||0}</td></tr>`).join('')}
+    </tbody></table></details>` : '';
+
+  el.innerHTML = `<section class="wk" aria-labelledby="wkTitle">
+    <div class="wk-head"><div class="wk-title" id="wkTitle">Últimos 7 dias</div><div class="wk-sub">${lbl(days[0].date).dm} a ${lbl(days[todayIdx].date).dm}</div></div>
+    <div class="wk-kpis">
+      <div><div class="wk-kpi-n">${tv.toLocaleString('pt-BR')}</div><div class="wk-kpi-l">Visualizações</div></div>
+      <div><div class="wk-kpi-n">${tw.toLocaleString('pt-BR')}</div><div class="wk-kpi-l">Cliques no WhatsApp</div></div>
+      <div><div class="wk-kpi-n">${tc.toLocaleString('pt-BR')}</div><div class="wk-kpi-l">Contatos pelo site</div></div>
+    </div>
+    <div class="wk-chart">
+      <div class="wk-cap" aria-hidden="true">Visualizações por dia</div>
+      <div class="wk-plot" style="${tv?'':'height:48px'}" role="group" aria-label="Visualizações por dia nos últimos 7 dias">${cols}</div>
+      <div class="wk-days" aria-hidden="true">${dayLbls}</div>
+      <div class="wk-tip" id="wkTip" role="status" hidden></div>
+    </div>
+    ${note?`<p class="wk-note">${esc(note)}</p>`:''}
+    <details class="wk-more"><summary>Ver em tabela</summary>
+      <table class="wk-table"><thead><tr><th scope="col">Dia</th><th scope="col">Visualizações</th><th scope="col">WhatsApp</th><th scope="col">Contatos</th></tr></thead><tbody>
+      ${days.map(x=>{const L2=lbl(x.date);return `<tr><td>${L2.wd} ${L2.dm}</td><td>${x.views||0}</td><td>${x.whatsapp||0}</td><td>${x.contacts||0}</td></tr>`;}).join('')}
+      </tbody></table></details>
+    ${byListing}
+  </section>`;
+
+  // Dica ao passar o mouse / focar com teclado
+  const tip = el.querySelector('#wkTip'), chart = el.querySelector('.wk-chart');
+  const show = btn => {
+    const x = days[+btn.dataset.i], L2 = lbl(x.date);
+    tip.innerHTML = `<b>${esc(L2.wd+' '+L2.dm)}</b><br>${esc(desc(x)).replace(/ · /g,'<br>')}`;
+    tip.hidden = false;
+    const cr = chart.getBoundingClientRect(), br = btn.getBoundingClientRect();
+    const half = tip.offsetWidth/2;
+    const cx = Math.min(Math.max(br.left - cr.left + br.width/2, half), cr.width - half);
+    tip.style.left = cx+'px';
+    tip.style.top = Math.max(0, br.top - cr.top + 4)+'px';
+  };
+  const hide = () => { tip.hidden = true; };
+  el.querySelectorAll('.wk-col').forEach(b=>{
+    b.addEventListener('mouseenter',()=>show(b)); b.addEventListener('focus',()=>show(b));
+    b.addEventListener('mouseleave',hide); b.addEventListener('blur',hide);
+  });
 }
 
 async function markLeadRead(id){
@@ -7884,22 +8009,14 @@ function togglePass(inputId, btn){
   btn.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
 }
 
-async function doForgotPassword(){
-  const email = document.getElementById('loginEmail')?.value.trim();
-  if(!email || !email.includes('@')){
-    showToast('Digite seu e-mail acima para receber o link','info');
-    document.getElementById('loginEmail')?.focus();
-    return;
-  }
-  try{
-    await apiFetch('/auth/forgot-password', {
-      method:'POST',
-      body: JSON.stringify({ email })
-    });
-    showToast('Link de recuperação enviado para ' + email,'success');
-  } catch(e){
-    showToast('Erro ao enviar. Verifique o e-mail informado.','error');
-  }
+// Recuperação automática ainda não existe (não há envio de e-mail configurado).
+// Caminho honesto: o pedido vai por e-mail para a equipe, que confere a conta.
+function doForgotPassword(){
+  const email = document.getElementById('loginEmail')?.value.trim() || '';
+  const subj = encodeURIComponent('Recuperar senha — KAZA Imóveis');
+  const body = encodeURIComponent(`Olá, equipe KAZA!\n\nEsqueci a senha da minha conta.\nE-mail da conta: ${email || '(informe aqui)'}\n\nEnvio esta mensagem a partir do e-mail cadastrado.`);
+  showToast('Abrindo seu e-mail: envie o pedido a partir do e-mail da conta e a equipe responde.','info');
+  window.location.href = `mailto:kazaimoveis.admin@gmail.com?subject=${subj}&body=${body}`;
 }
 
 /* ─────── GOOGLE OAUTH ─────── */
@@ -8231,8 +8348,8 @@ async function sendContactForm(listingId){
 
 function updateNavLoginBtn(name){
   if(!name) return;
-  const first    = name.split(' ')[0];
-  const initials = name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  const first    = esc(name.split(' ')[0]);
+  const initials = esc(name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase());
 
   // ── Desktop top nav ──
   const btn = document.getElementById('navLoginBtn');
@@ -8358,7 +8475,7 @@ function _svLoad(idx){
 
   // Header
   const avatarEl = document.getElementById('svAvatar');
-  if(avatarEl) avatarEl.innerHTML = advertiser.avatar_url ? `<img src="${advertiser.avatar_url}" alt="${name}">` : initials;
+  if(avatarEl) avatarEl.innerHTML = safeUrl(advertiser.avatar_url) ? `<img src="${esc(safeUrl(advertiser.avatar_url))}" alt="${esc(name)}">` : esc(initials);
   const nameEl = document.getElementById('svUserName');
   if(nameEl) nameEl.textContent = name;
   const timeEl = document.getElementById('svUserTime');
