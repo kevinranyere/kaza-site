@@ -22,6 +22,8 @@
 <meta name="twitter:image"       id="twImage"  content="https://kaza-imoveis.kaza-site.workers.dev/og-default.jpg">
 <link rel="canonical" id="canonical" href="https://kaza-imoveis.kaza-site.workers.dev">
 <!-- Google Identity Services -->
+<link rel="preload" as="image" href="/img/hero-pivo-m.webp" media="(max-width: 900px)" fetchpriority="high">
+<link rel="preload" as="image" href="/img/hero-pivo.webp" media="(min-width: 901px)">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <title>KAZA Imóveis — Oeste da Bahia</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1250,7 +1252,9 @@ footer.kz-footer{
 @media(max-width:900px){
   .foot-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s5)}
   .foot-grid a,.foot-grid span{overflow-wrap:anywhere}
-  .cta-adv{grid-template-columns:1fr;padding:var(--s6) var(--s5)}
+  .cta-adv{grid-template-columns:1fr;padding:var(--s6) var(--s5);gap:var(--s5)}
+  .cta-perks{grid-template-columns:1fr 1fr;gap:var(--s2)}
+  .cta-perk{padding:10px 12px;gap:8px}
   .cta-perks{grid-template-columns:1fr 1fr}
 }
 @media(max-width:720px){
@@ -2228,6 +2232,11 @@ select.rdr-fi{appearance:auto}
 .adv-meta .ok{color:var(--ok);font-weight:600;display:inline-flex;align-items:center;gap:4px}
 .adv-actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4)}
 .adv-note{font-size:var(--t1);color:var(--cz);margin-top:var(--s3);line-height:1.5;max-width:640px}
+.adv-demo{background:#FFF4E5;border-bottom:1px solid #F1D9B5;color:#5C3A12;font-size:var(--t2);line-height:1.5}
+.adv-demo .cnt{display:flex;gap:var(--s2);align-items:flex-start;padding-top:var(--s3);padding-bottom:var(--s3)}
+.adv-demo i{font-size:20px;flex-shrink:0;margin-top:1px}
+.adv-ex{border:1px dashed var(--cz);border-radius:999px;padding:0 10px;font-style:italic}
+.adv-bio{margin-top:var(--s3);max-width:640px;color:var(--ch);line-height:1.55;font-size:var(--t2)}
 .adv-sec{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s4)}
 .adv-sec h2{font-size:var(--t4);font-weight:700;color:var(--ch);margin:0}
 .adv-sec span{font-size:var(--t2);color:var(--cz)}
@@ -2921,6 +2930,11 @@ h1,h2,h3{text-wrap:balance}
 
 /* Stories: fundo claro em todas as larguras */
 .stories-section{background:#fff;border-bottom:1px solid rgba(30,58,47,.06)}
+.stories-section .stories-head,.stories-section .stories-row{max-width:1200px;margin-left:auto;margin-right:auto}
+.lst-stories{background:var(--a);padding:var(--s3) 0 var(--s2)}
+.lst-stories .stories-row{max-width:1200px;margin:0 auto}
+.lst-stories-title{display:flex;align-items:center;gap:6px;font-size:var(--t1);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cz);margin-bottom:2px}
+.lst-stories-title i{color:var(--t)}
 .story-ring{background:conic-gradient(from 120deg,var(--t-vivo) 0%,var(--tl) 35%,var(--v) 65%,var(--t-vivo) 100%)}
 .story-inner{border-color:#fff}
 .story-label{color:var(--ch)}
@@ -3126,6 +3140,18 @@ h1,h2,h3{text-wrap:balance}
 @media(max-width:900px){
   .hero2-grid{grid-template-columns:minmax(0,1fr)}
   .hero2-media{display:none}
+  /* Celular/tablet: a foto vira fundo da abertura, com verde KAZA por cima */
+  .hero2{background:linear-gradient(180deg,rgba(16,34,27,.62) 0%,rgba(16,34,27,.74) 45%,rgba(16,34,27,.9) 100%),url(/img/hero-pivo-m.webp) center 35%/cover no-repeat,var(--v);color:#fff}
+  .hero2 .hero-eyebrow{color:#F6B394}
+  .hero2 .hero-eyebrow::before{background:#F6B394}
+  .hero2 h1{color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+  .hero2 h1 em{color:#F6B394}
+  .hero2 .hero-sub{color:rgba(255,255,255,.88)}
+  .hero2 .status-bar{border-top-color:rgba(255,255,255,.22)}
+  .hero2 .sb-n{color:#fff}
+  .hero2 .sb-l,.hero2 .sb-icon{color:rgba(255,255,255,.8)}
+  .hero2 .sb-item+.sb-item{border-left-color:rgba(255,255,255,.22)}
+  .hero2 .sbox{box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}
 }
 @media(max-width:720px){
   .hero2{padding:var(--s5) 0 var(--s6)}
@@ -3251,7 +3277,7 @@ h1,h2,h3{text-wrap:balance}
       </div>
       </div>
       <div class="hero2-media" aria-hidden="true">
-        <img src="hero-bg.jpg" alt="" loading="eager" decoding="async">
+        <img src="/img/hero-pivo.webp" width="1200" height="1500" alt="" decoding="async" fetchpriority="high">
       </div>
     </div>
   </section>
@@ -3632,8 +3658,8 @@ async function loadStoriesFromAPI(){
     console.warn('[KAZA] Stories API offline:', e.message);
   }
   renderStories();
-  // "Anuncie na KAZA" aberta antes dos anúncios carregarem: refaz para mostrar o link de exemplo
-  if(S.page === 'corretores') renderStaticPage('corretores');
+  // Página de listagem aberta antes dos stories em vídeo chegarem: atualiza a faixa
+  if(S.page === 'listings' && STORIES_DATA.length) refreshListings();
 }
 
 /* ─────────────── STATE ─────────────── */
@@ -4041,56 +4067,65 @@ function renderStories(){
       <span class="story-label">Seu story</span>
     </button>` : '';
 
-  // Stories reais de vídeo da API
-  const videoStories = STORIES_DATA.map(s => {
-    const adv   = s.users || {};
-    const name  = esc((adv.agency_name || adv.name || 'KAZA').split(' ')[0]);
-    const seen  = !!S.storiesSeen[s.id];
-    const thumb = s.thumb_url ? esc(s.thumb_url) : '';
-    const fresh = s.created_at && (Date.now() - new Date(s.created_at)) < 864e5; // < 24h
-    return `<button class="story ${seen?'seen':''}" onclick="openStory('${esc(s.id)}')" aria-label="Story de ${name}${seen?'':' (não visto)'}">
+  row.innerHTML = addBtn + storyRingsH(STORIES_DATA, [...L].sort((a,b) => String(b.created_at).localeCompare(String(a.created_at))));
+}
+
+/* Anéis de Stories (componente único: home e páginas de listagem).
+   videos: stories em vídeo da API; listings: imóveis já filtrados/ordenados pela página.
+   Sem vídeos, usa os próprios imóveis (foto em anel → página do imóvel). Nunca inventa conteúdo. */
+function storyRingsH(videos, listings, max = 10){
+  if(videos.length){
+    return videos.map(s => {
+      const adv   = s.users || {};
+      const name  = esc((adv.agency_name || adv.name || 'KAZA').split(' ')[0]);
+      const seen  = !!S.storiesSeen[s.id];
+      const thumb = s.thumb_url ? esc(s.thumb_url) : '';
+      const fresh = s.created_at && (Date.now() - new Date(s.created_at)) < 864e5; // vídeo < 24h
+      return `<button class="story ${seen?'seen':''}" onclick="openStory('${esc(s.id)}')" aria-label="Story de ${name}${seen?'':' (não visto)'}">
+        <div class="story-ring">
+          <div class="story-inner">
+            ${thumb ? `<img src="${thumb}" alt="${name}" loading="lazy">` : `<span style="font-family:var(--fd);font-size:.8rem;color:#fff">${name.substring(0,2).toUpperCase()}</span>`}
+            <div class="story-play"><i class="ti ti-player-play-filled" aria-hidden="true"></i></div>
+          </div>
+          ${!seen && fresh ? '<span class="story-badge">Novo</span>' : ''}
+        </div>
+        <span class="story-label">${name}</span>
+      </button>`;
+    }).join('');
+  }
+  return listings.filter(l => l.img).slice(0, max).map(l => {
+    const sid  = 'listing-' + l.id;
+    const seen = !!S.storiesSeen[sid];
+    const fresh = l.created_at && (Date.now() - new Date(l.created_at)) < 7 * 864e5; // anúncio < 7 dias
+    const label = esc(l.neigh && l.neigh !== l.city
+      ? l.neigh.split(' ').slice(0,2).join(' ')
+      : (l.title.split(' ').slice(0,3).join(' ')));
+    return `<button class="story ${seen?'seen':''}" onclick="openListingStory('${esc(l.id)}')" aria-label="Imóvel: ${esc(l.title)}">
       <div class="story-ring">
         <div class="story-inner">
-          ${thumb ? `<img src="${thumb}" alt="${name}" loading="lazy">` : `<span style="font-family:var(--fd);font-size:.8rem;color:#fff">${name.substring(0,2).toUpperCase()}</span>`}
-          <div class="story-play"><i class="ti ti-player-play-filled" aria-hidden="true"></i></div>
+          <img src="${esc(safeUrl(l.img))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
         </div>
         ${!seen && fresh ? '<span class="story-badge">Novo</span>' : ''}
       </div>
-      <span class="story-label">${name}</span>
+      <span class="story-label">${label}</span>
     </button>`;
   }).join('');
-
-  // Fallback: rings dos imóveis reais quando não há vídeos
-  // Criam descoberta visual — clique vai para página do imóvel
-  const listingRings = STORIES_DATA.length === 0 && L.length > 0
-    ? [...L].filter(l => l.img).sort((a,b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 10).map(l => {
-        const sid  = 'listing-' + l.id;
-        const seen = !!S.storiesSeen[sid];
-        const fresh = l.created_at && (Date.now() - new Date(l.created_at)) < 7 * 864e5; // < 7 dias
-        const label = esc(l.neigh && l.neigh !== l.city
-          ? l.neigh.split(' ').slice(0,2).join(' ')
-          : (l.title.split(' ').slice(0,3).join(' ')));
-        return `<button class="story ${seen?'seen':''}" onclick="openListingStory('${esc(l.id)}')" aria-label="Imóvel: ${esc(l.title)}">
-          <div class="story-ring">
-            <div class="story-inner">
-              <img src="${esc(l.img)}" alt="" loading="lazy"
-                onerror="this.style.visibility='hidden'">
-            </div>
-            ${!seen && fresh ? '<span class="story-badge">Novo</span>' : ''}
-          </div>
-          <span class="story-label">${label}</span>
-        </button>`;
-      }).join('')
-    : '';
-
-  const content = STORIES_DATA.length > 0
-    ? addBtn + videoStories
-    : L.length > 0
-      ? addBtn + listingRings
-      : addBtn;  // apenas botão "+" se não há nada
-
-  row.innerHTML = content;
 }
+
+/* Faixa de Stories das páginas de listagem: só os imóveis desta lista
+   (mesma categoria/finalidade/filtros e mesma ordem). Vazia = faixa escondida. */
+function listingStoriesH(res){
+  if(L_STATE === 'loading' || !L.length) return '';
+  const ids = new Set(res.map(l => String(l.id)));
+  const videos = STORIES_DATA.filter(st => st.listing_id && ids.has(String(st.listing_id)));
+  const rings = storyRingsH(videos, res, 12);
+  if(!rings) return '';
+  return `<section class="lst-stories" aria-label="Stories destes imóveis">
+      <div class="cnt"><div class="lst-stories-title"><i class="ti ti-circle-dashed" aria-hidden="true"></i>Stories</div></div>
+      <div class="stories-row">${rings}</div>
+    </section>`;
+}
+
 
 function openListingStory(id){
   const sid = 'listing-' + id;
@@ -4415,6 +4450,8 @@ document.addEventListener('DOMContentLoaded', () => {
       renderStories();
     }
     if(S.page === 'listings') renderListingsPg();
+    // "Anuncie na KAZA" aberta antes dos anúncios carregarem: refaz para mostrar o link de exemplo
+    if(S.page === 'corretores') renderStaticPage('corretores');
   });
 
   loadPublicStats();
@@ -4850,7 +4887,7 @@ function renderStaticPage(key){
         url: '/#anuncie',
       });
       // Perfil real para mostrar como fica (o primeiro anunciante com anúncio ativo)
-      const demoId = L.find(l => l.advertiser?.id)?.advertiser.id;
+      const demoId = L.some(l => String(l.advertiser?.id) === DEMO_ADV_ID) ? DEMO_ADV_ID : '';
       const cities = ['Barreiras','Luís Eduardo Magalhães','São Desidério','Formosa do Rio Preto','Riachão das Neves','Santa Rita de Cássia'];
       const faq = [
         ['Quanto custa anunciar?','Nada. Criar conta e publicar anúncios é grátis, sem mensalidade e sem taxa de cadastro. Se quiser mais visibilidade, existe o destaque opcional, a partir de R$ 9,90 por 7 dias.'],
@@ -5817,6 +5854,14 @@ async function submitRadar(){
 /* ═══════════════════════════════════════
    FAVORITOS PAGE
 ═══════════════════════════════════════ */
+/* Conta de demonstração mantida pela própria KAZA (anúncios de exemplo).
+   A página dela se identifica como demonstração e mostra onde ficam CRECI e WhatsApp. */
+const DEMO_ADV_ID = '310edf91-d65c-48f8-9407-b54ee16c7fdc';
+function demoWaInfo(){
+  showToast('Num perfil real, este botão abre o WhatsApp do anunciante com a mensagem pronta.','info',
+    { label:'Criar minha página', run:() => startProSignup('broker') });
+}
+
 /* ── Perfil público do anunciante (#anunciante-<id>) ──
    Só mostra dados profissionais. Selo apenas se a KAZA verificou (is_verified). */
 async function renderAnunciantePg(id){
@@ -5867,8 +5912,10 @@ async function renderAnunciantePg(id){
   });
 
   const n = listings.length;
+  const isDemo = String(a.id) === DEMO_ADV_ID;
   root.innerHTML = `
     <div class="page-enter">
+      ${isDemo ? `<div class="adv-demo" role="note"><div class="cnt"><i class="ti ti-info-circle" aria-hidden="true"></i><span><strong>Perfil de demonstração.</strong> Esta página é mantida pela própria KAZA para mostrar como fica a página de um corretor ou imobiliária. Os anúncios abaixo são exemplos e não estão à venda.</span></div></div>` : ''}
       <section class="adv-head">
         <div class="cnt">
           <div class="adv-top">
@@ -5877,17 +5924,21 @@ async function renderAnunciantePg(id){
               <div class="adv-kind">${esc(kind)}</div>
               <h1 class="adv-name">${esc(name)}</h1>
               <div class="adv-meta">
-                ${a.agency_name && a.name && a.agency_name !== a.name ? `<span>${esc(a.name)}</span>` : ''}
+                ${!isDemo && a.agency_name && a.name && a.agency_name !== a.name ? `<span>${esc(a.name)}</span>` : ''}
                 ${creciTxt ? `<span>${esc(creciTxt)}</span>` : ''}
+                ${isDemo ? '<span class="adv-ex">Aqui aparece o CRECI do corretor</span>' : ''}
+                ${isDemo && cities.length ? `<span><i class="ti ti-map-pin" aria-hidden="true"></i>${esc(cities.slice(0,3).join(', '))}</span>` : ''}
                 ${a.is_verified ? '<span class="ok"><i class="ti ti-rosette-discount-check-filled" aria-hidden="true"></i>Verificado pela KAZA</span>' : ''}
                 ${since ? `<span>Na KAZA desde ${esc(since)}</span>` : ''}
               </div>
             </div>
           </div>
+          ${isDemo ? '<p class="adv-bio">Aqui vai a apresentação do anunciante: há quanto tempo atua, em quais cidades e com que tipo de imóvel trabalha — por exemplo, fazendas e lotes em Barreiras e LEM.</p>' : ''}
           <div class="adv-actions">
-            ${waBtn}
+            ${waBtn || (isDemo ? '<button class="btn btn-whatsapp btn-md" onclick="demoWaInfo()"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>Falar no WhatsApp</button>' : '')}
             <button class="btn btn-outline btn-md" onclick="shareAdvertiser('${jsq(profileUrl)}','${jsq(name)}')"><i class="ti ti-share" aria-hidden="true"></i>Compartilhar perfil</button>
           </div>
+          ${isDemo ? '<p class="adv-note">Quer uma página assim? <a href="#anuncie" style="color:var(--t);font-weight:700">Anuncie grátis na KAZA</a>.</p>' : ''}
           ${creciTxt && !a.is_verified ? '<p class="adv-note">O CRECI foi informado pelo próprio anunciante e ainda não foi conferido pela KAZA.</p>' : ''}
         </div>
       </section>
@@ -6049,6 +6100,8 @@ function renderListingsPg(){
         </div>
       </div>
     </section>
+
+    ${listingStoriesH(res)}
 
     <!-- Toolbar -->
     <section class="sec-cream" style="padding-top:0">
