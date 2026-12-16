@@ -2193,6 +2193,24 @@ select.rdr-fi{appearance:auto}
 /* ═══════════════════════════════════════
    FAVORITOS PAGE
 ═══════════════════════════════════════ */
+/* ── Perfil público do anunciante ── */
+.contact-av-link{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:var(--t1);font-weight:600;color:var(--t);text-decoration:none;min-height:24px}
+.contact-av-link:hover{text-decoration:underline;text-underline-offset:2px}
+.adv-head{background:#fff;border-bottom:1px solid var(--line);padding:var(--s6) 0 var(--s5);margin-bottom:var(--s6)}
+.adv-top{display:flex;gap:var(--s5);align-items:center;flex-wrap:wrap}
+.adv-av{width:88px;height:88px;border-radius:50%;background:var(--v);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:2rem;flex-shrink:0;overflow:hidden}
+.adv-av img{width:100%;height:100%;object-fit:cover}
+.adv-info{flex:1;min-width:0}
+.adv-kind{font-size:var(--t1);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t)}
+.adv-name{font-family:var(--fd);font-size:var(--t6);color:var(--ch);line-height:1.15;margin:2px 0 6px;overflow-wrap:anywhere}
+.adv-meta{display:flex;flex-wrap:wrap;gap:6px var(--s3);font-size:var(--t2);color:var(--cz);align-items:center}
+.adv-meta .ok{color:var(--ok);font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.adv-actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4)}
+.adv-note{font-size:var(--t1);color:var(--cz);margin-top:var(--s3);line-height:1.5;max-width:640px}
+.adv-sec{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s4)}
+.adv-sec h2{font-size:var(--t4);font-weight:700;color:var(--ch);margin:0}
+.adv-sec span{font-size:var(--t2);color:var(--cz)}
+@media(max-width:600px){.adv-av{width:64px;height:64px;font-size:1.5rem}.adv-top{gap:var(--s4)}}
 .favoritos-head{background:#fff;border-bottom:1px solid rgba(30,58,47,.06);padding:var(--s6) 0 var(--s4);margin-bottom:var(--s6)}
 .favoritos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s5)}
 @media(max-width:1024px){.favoritos-grid{grid-template-columns:repeat(2,1fr)}}
@@ -3288,6 +3306,7 @@ h1,h2,h3{text-wrap:balance}
 
 <!-- ──────────── FAVORITOS PAGE (SPA) ──────────── -->
 <main class="page" id="page-favoritos" hidden></main>
+<main class="page" id="page-anunciante" hidden></main>
 
 <!-- ──────────── LOGIN PAGE (SPA) ──────────── -->
 <main class="page" id="page-login" hidden></main>
@@ -3420,6 +3439,8 @@ function mapListing(r){
     user_id:     r.user_id || null,
     main_crop:   r.main_crop || null,
     advertiser:  {
+      id:          advertiser.id || r.user_id || '',
+      created_at:  advertiser.created_at || '',
       name:        advertiser.name || '',
       agency_name: advertiser.agency_name || '',
       type:        advertiser.type || 'person',
@@ -4371,7 +4392,7 @@ function route(){
   if(prevPage === 'listings') S._listScroll = window.scrollY;
   S._routedHash = hash; S._routedAt = Date.now();
   if(hash.startsWith('#listings?')) filtersFromQuery(hash.slice(hash.indexOf('?') + 1));
-  const allPages = ['home','listings','detail','radar','favoritos','login','anunciar','painel','termos','privacidade','lgpd','corretores'];
+  const allPages = ['home','listings','detail','anunciante','radar','favoritos','login','anunciar','painel','termos','privacidade','lgpd','corretores'];
   allPages.forEach(p => {
     const el = document.getElementById('page-' + p);
     if(el) el.hidden = true;
@@ -4381,6 +4402,7 @@ function route(){
   if(!hash || hash === '#home') page = 'home';
   else if(hash.startsWith('#listings')) page = 'listings';
   else if(hash.startsWith('#detail-')){ page = 'detail'; detailId = hash.replace('#detail-',''); }
+  else if(hash.startsWith('#anunciante-')){ page = 'anunciante'; detailId = hash.replace('#anunciante-',''); }
   else if(hash === '#radar') page = 'radar';
   else if(hash === '#favoritos') page = 'favoritos';
   else if(hash === '#login' || hash === '#cadastro') page = 'login';
@@ -4424,6 +4446,7 @@ function route(){
     case 'lgpd':        renderStaticPage('lgpd');        break;
     case 'corretores':  renderStaticPage('corretores');  break;
     case 'detail':      if(detailId) renderDetailPg(detailId); break;
+    case 'anunciante':  if(detailId) renderAnunciantePg(detailId); break;
     case 'radar':       renderRadarPg(); break;
     case 'favoritos':   renderFavoritosPg(); break;
     case 'login':       renderLoginPg(); break;
@@ -4483,6 +4506,7 @@ function advH(a){
         <div class="contact-av-name">${esc(name)}</div>
         <div class="contact-av-creci">${tipo}${creci}</div>
         ${a.verified ? '<div class="contact-av-verif"><i class="ti ti-rosette-discount-check-filled" aria-hidden="true"></i>Verificado pela KAZA</div>' : ''}
+        ${a.id ? `<a class="contact-av-link" href="#anunciante-${esc(a.id)}">Ver todos os anúncios <i class="ti ti-arrow-right" aria-hidden="true"></i></a>` : ''}
       </div>
     </div>`;
 }
@@ -5571,6 +5595,97 @@ async function submitRadar(){
 /* ═══════════════════════════════════════
    FAVORITOS PAGE
 ═══════════════════════════════════════ */
+/* ── Perfil público do anunciante (#anunciante-<id>) ──
+   Só mostra dados profissionais. Selo apenas se a KAZA verificou (is_verified). */
+async function renderAnunciantePg(id){
+  const root = document.getElementById('page-anunciante');
+  if(!root) return;
+  root.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;min-height:50vh"><div class="loading"><div class="sp"></div>Carregando anunciante…</div></div>';
+  let data;
+  try{ data = await apiFetch('/listings/advertiser/' + encodeURIComponent(id)); }
+  catch(e){
+    updateOGTags({ title: 'Anunciante não encontrado | KAZA Imóveis' });
+    root.innerHTML = `<div class="page-enter cnt" style="padding:var(--s8) 0">
+      <div class="empty-state">
+        <div class="empty-state-icon"><i class="ti ti-user-off" aria-hidden="true"></i></div>
+        <h3>Anunciante não encontrado</h3>
+        <p>Este perfil não existe ou não tem anúncios ativos no momento.</p>
+        <div class="empty-state-actions"><button class="btn btn-primary btn-md" onclick="go('listings')"><i class="ti ti-search" aria-hidden="true"></i>Ver imóveis</button></div>
+      </div></div>`;
+    return;
+  }
+  if(S.page !== 'anunciante') return; // a pessoa já saiu da página
+
+  const a = data.advertiser || {};
+  const listings = (data.listings || []).map(mapListing);
+  listings.forEach(m => { if(!L.find(x => String(x.id) === String(m.id))) L.push(m); });
+
+  const name = a.agency_name || a.name || 'Anunciante';
+  const kind = {person:'Proprietário', broker:'Corretor de imóveis', agency:'Imobiliária'}[a.type] || 'Anunciante';
+  const creciVal = String(a.creci || '').trim();
+  const creciTxt = creciVal && a.type !== 'person' ? (/^creci/i.test(creciVal) ? creciVal : 'CRECI ' + creciVal) : '';
+  const since = a.created_at ? new Date(a.created_at).toLocaleDateString('pt-BR', { month:'long', year:'numeric' }) : '';
+  const cities = [...new Set(listings.map(l => l.city).filter(Boolean))];
+  const av = safeUrl(a.avatar_url)
+    ? `<img src="${esc(safeUrl(a.avatar_url))}" alt="">`
+    : esc(name.trim().charAt(0).toUpperCase() || 'K');
+
+  let phone = String(a.phone || '').replace(/\D/g,'');
+  if(phone.length === 10 || phone.length === 11) phone = '55' + phone;
+  const profileUrl = `${location.origin}/#anunciante-${a.id}`;
+  const waMsg = encodeURIComponent(`Olá! Vi seus anúncios no portal KAZA Imóveis e gostaria de mais informações.\n${profileUrl}`);
+  const waBtn = phone.length >= 12
+    ? `<a class="btn btn-whatsapp btn-md" href="https://wa.me/${phone}?text=${waMsg}" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>Falar no WhatsApp</a>` : '';
+
+  updateOGTags({
+    title: `${name} — ${kind} | KAZA Imóveis`,
+    description: `${listings.length} ${listings.length===1?'imóvel anunciado':'imóveis anunciados'} por ${name}${cities.length?' em '+cities.slice(0,3).join(', '):''}. Veja fotos e fale direto com o anunciante.`,
+    url: `/#anunciante-${a.id}`,
+    image: listings[0]?.img || undefined,
+  });
+
+  const n = listings.length;
+  root.innerHTML = `
+    <div class="page-enter">
+      <section class="adv-head">
+        <div class="cnt">
+          <div class="adv-top">
+            <div class="adv-av">${av}</div>
+            <div class="adv-info">
+              <div class="adv-kind">${esc(kind)}</div>
+              <h1 class="adv-name">${esc(name)}</h1>
+              <div class="adv-meta">
+                ${a.agency_name && a.name && a.agency_name !== a.name ? `<span>${esc(a.name)}</span>` : ''}
+                ${creciTxt ? `<span>${esc(creciTxt)}</span>` : ''}
+                ${a.is_verified ? '<span class="ok"><i class="ti ti-rosette-discount-check-filled" aria-hidden="true"></i>Verificado pela KAZA</span>' : ''}
+                ${since ? `<span>Na KAZA desde ${esc(since)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="adv-actions">
+            ${waBtn}
+            <button class="btn btn-outline btn-md" onclick="shareAdvertiser('${jsq(profileUrl)}','${jsq(name)}')"><i class="ti ti-share" aria-hidden="true"></i>Compartilhar perfil</button>
+          </div>
+          ${creciTxt && !a.is_verified ? '<p class="adv-note">O CRECI foi informado pelo próprio anunciante e ainda não foi conferido pela KAZA.</p>' : ''}
+        </div>
+      </section>
+      <div class="cnt" style="padding-bottom:var(--s8)">
+        <div class="adv-sec">
+          <h2>${n === 1 ? 'Imóvel anunciado' : 'Imóveis anunciados'}</h2>
+          <span>${n} ${n===1?'anúncio ativo':'anúncios ativos'}${cities.length?' · '+esc(cities.join(', ')):''}</span>
+        </div>
+        <div class="favoritos-grid">${listings.map(cardH).join('')}</div>
+      </div>
+    </div>`;
+}
+
+function shareAdvertiser(url, name){
+  if(navigator.share){ navigator.share({ title: name + ' | KAZA Imóveis', url }).catch(()=>{}); return; }
+  navigator.clipboard?.writeText(url).then(
+    () => showToast('Link do perfil copiado','success'),
+    () => showToast(url,'info'));
+}
+
 function renderFavoritosPg(){
   const root = document.getElementById('page-favoritos');
   const favList = L.filter(l => !!S.saved[l.id]);
@@ -6846,6 +6961,7 @@ async function renderPainelPg(tab){
             </div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:var(--s2)">
+            ${S.user?.id ? `<a class="btn btn-outline btn-md" href="#anunciante-${esc(S.user.id)}" title="Página pública com todos os seus anúncios ativos" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff"><i class="ti ti-id-badge-2" aria-hidden="true"></i><span class="btn-label">Meu perfil público</span></a>` : ''}
             <button class="btn btn-outline btn-md" onclick="openStoryUploadModal()" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff"><i class="ti ti-video-plus"></i><span class="btn-label">Story</span></button>
             <button class="btn btn-primary btn-md" onclick="go('anunciar')"><i class="ti ti-plus"></i><span class="btn-label">Novo anúncio</span></button>
             <button class="btn btn-md" onclick="doLogout()" title="Sair" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:rgba(255,255,255,.7);padding:10px 14px"><i class="ti ti-logout"></i><span style="margin-left:4px">Sair</span></button>
